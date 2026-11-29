@@ -412,3 +412,26 @@ test('nextOrderAlert avisa con pago tardío (sube count sin subir latest_id) y n
   assert.strictEqual(r.notify, true);
   assert.deepStrictEqual({ ...r.state }, { id: 42, count: 0 });
 });
+
+test('pestaña Nuevos de la tienda incluye pedidos programados (10 y 11) y muestra su horario', () => {
+  const fs = require('fs');
+  const vm = require('vm');
+  const ctx = { window: {} };
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../public/app/js/store-owner.js'), 'utf8'), ctx);
+  assert.strictEqual(ctx.isNewOrder({ orderstatus_id: 10 }), true);
+  assert.strictEqual(ctx.isNewOrder({ orderstatus_id: 11 }), true);
+  assert.strictEqual(ctx.isNewOrder({ orderstatus_id: 1 }), true);
+  assert.strictEqual(ctx.isNewOrder({ orderstatus_id: 2 }), false);
+  assert.strictEqual(ctx.isNewOrder({ orderstatus_id: 8 }), false);
+  assert.strictEqual(ctx.scheduleLabel({ is_scheduled: 1, schedule_date: '"2026-11-30"', schedule_slot: '13:00-14:00' }), '2026-11-30 13:00-14:00');
+  assert.strictEqual(ctx.scheduleLabel({ is_scheduled: 0, schedule_date: '2026-11-30' }), '');
+});
+
+test('getOrders de la tienda incluye el estado programado pendiente (10)', () => {
+  const fs = require('fs');
+  const src = fs.readFileSync(path.join(__dirname, '../src/controllers/storeOwnerController.js'), 'utf8');
+  const m = /exports\.getOrders[\s\S]*?orderstatus_id: \{ \[Op\.in\]: \[([^\]]+)\]/.exec(src);
+  assert.ok(m);
+  assert.ok(m[1].split(',').map(Number).includes(10));
+});
