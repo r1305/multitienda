@@ -975,7 +975,7 @@ const OrderDetailPage = {
       const mapEl = document.getElementById('orderMap');
       if (!mapEl) return;
       const pts = this.mapPoints();
-      this.map = new google.maps.Map(mapEl, { zoom: 14, center: pts[0] || { lat: 0, lng: 0 }, mapId: Store.settings.googleMapId || 'DEMO_MAP_ID', disableDefaultUI: true, zoomControl: true });
+      this.map = Vue.markRaw(new google.maps.Map(mapEl, { zoom: 14, center: pts[0] || { lat: 0, lng: 0 }, mapId: Store.settings.googleMapId || 'DEMO_MAP_ID', disableDefaultUI: true, zoomControl: true }));
       const rest = this.order.restaurant;
       const hasStore = rest && rest.latitude !== null && rest.longitude !== null && isFinite(parseFloat(rest.latitude)) && isFinite(parseFloat(rest.longitude));
       if (hasStore) this.mapDot({ lat: parseFloat(rest.latitude), lng: parseFloat(rest.longitude) }, rest.name || 'Tienda', '#4caf50', 'Tienda');
@@ -993,7 +993,7 @@ const OrderDetailPage = {
           if (gps && gps.delivery_lat && gps.delivery_long) {
             const pos = { lat: parseFloat(gps.delivery_lat), lng: parseFloat(gps.delivery_long) };
             if (this.deliveryMarker) { this.deliveryMarker.position = pos; }
-            else { this.deliveryMarker = new google.maps.marker.AdvancedMarkerElement({ position: pos, map: this.map, title: 'Repartidor', content: window.motoIcon('#ff5722', 'Repartidor') }); }
+            else { this.deliveryMarker = Vue.markRaw(new google.maps.marker.AdvancedMarkerElement({ position: pos, map: this.map, title: 'Repartidor', content: window.motoIcon('#ff5722', 'Repartidor') })); }
             // Draw route when picked up (status 4)
             if (this.order.orderstatus_id === 4) {
               let loc = null;
@@ -1009,7 +1009,7 @@ const OrderDetailPage = {
       new google.maps.DirectionsService().route({ origin, destination: dest, travelMode: google.maps.TravelMode.DRIVING }, (result, status) => {
         if (status === 'OK') {
           if (this.routeLine) this.routeLine.setMap(null);
-          this.routeLine = new google.maps.Polyline({ path: result.routes[0].overview_path, strokeColor: '#ff5722', strokeWeight: 4, strokeOpacity: 0.8, map: this.map });
+          this.routeLine = Vue.markRaw(new google.maps.Polyline({ path: result.routes[0].overview_path, strokeColor: '#ff5722', strokeWeight: 4, strokeOpacity: 0.8, map: this.map }));
         }
       });
     },

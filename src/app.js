@@ -93,7 +93,7 @@ async function createApp() {
   if (process.env.SERVE_STATIC !== 'false') {
     app.use('/uploads', express.static(path.join(__dirname, '../public/uploads'), { maxAge: '7d', etag: true }));
     app.use('/assets', express.static(path.join(__dirname, '../public/assets'), { maxAge: '30d', etag: true, immutable: true }));
-    app.use('/app', express.static(path.join(__dirname, '../public/app'), isProd ? { maxAge: '1h', etag: true } : {}));
+    app.use('/app', express.static(path.join(__dirname, '../public/app'), { maxAge: 0, etag: true }));
   }
 
   app.use(require('./middleware/license').licenseMiddleware);
