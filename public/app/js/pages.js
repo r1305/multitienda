@@ -805,6 +805,7 @@ const OrdersPage = {
                 <span :style="{fontSize:'11px',padding:'3px 8px',borderRadius:'4px',fontWeight:600,background:statusColor(o.orderstatus_id),color:'#fff'}">{{statusText(o.orderstatus_id)}}</span>
               </div>
               <div style="font-size:12px;color:var(--muted);margin-top:6px">{{o.restaurant ? o.restaurant.name : ''}}</div>
+              <div v-if="deliveryTypeLabel(o)" style="font-size:12px;color:var(--muted);margin-top:4px"><i :class="o.delivery_type==2?'fas fa-store':'fas fa-motorcycle'"></i> {{deliveryTypeLabel(o)}}</div>
               <div v-if="o.eta_at" style="font-size:12px;color:var(--muted);margin-top:4px"><i class="fas fa-clock"></i> Llegada estimada: {{new Date(o.eta_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}}</div>
               <div style="display:flex;justify-content:space-between;margin-top:8px">
                 <span style="font-size:13px;color:var(--muted)">{{formatDate(o.created_at)}}</span>
@@ -825,6 +826,7 @@ const OrdersPage = {
     this.loading = false;
   },
   methods: {
+    deliveryTypeLabel,
     statusText(id) { return {1:'Recibida',2:'Aceptado',3:'En camino',4:'En camino',5:'Entregado',6:'Cancelado',7:'Listo para recojo',8:'Pago pendiente',9:'Pago fallido',10:'Programado',11:'Confirmado',12:'En preparacion'}[id] || 'Desconocido'; },
     statusColor(id) { return {1:'#2196f3',2:'#ff9800',3:'#ff9800',4:'#ff9800',5:'#4caf50',6:'#f44336',7:'#4caf50',8:'#9e9e9e',9:'#f44336',10:'#9c27b0',11:'#2196f3',12:'#ff9800'}[id] || '#9e9e9e'; },
     formatDate(d) { if (!d) return ''; return new Date(d).toLocaleDateString('es', { day:'numeric', month:'short', year:'numeric' }); }
@@ -840,6 +842,7 @@ const OrderDetailPage = {
       <template v-else-if="order">
         <div style="padding:16px;text-align:center">
           <div :style="{display:'inline-block',padding:'6px 16px',borderRadius:'20px',fontSize:'13px',fontWeight:600,color:'#fff',background:statusColor(order.orderstatus_id)}">{{statusText(order.orderstatus_id)}}</div>
+          <div v-if="deliveryTypeLabel(order)" style="font-size:13px;color:var(--muted);margin-top:8px"><i :class="order.delivery_type==2?'fas fa-store':'fas fa-motorcycle'"></i> {{deliveryTypeLabel(order)}}</div>
           <div v-if="order.eta_at && isRunning" style="font-size:13px;color:var(--muted);margin-top:8px"><i class="fas fa-clock"></i> Llegada estimada: {{new Date(order.eta_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}}</div>
         </div>
         <div id="orderMap" style="width:calc(100% - 32px);height:250px;background:#eee;border-radius:12px;margin:0 16px 16px"></div>
@@ -942,30 +945,44 @@ const OrderDetailPage = {
       window.__gmapsLoaded = () => { this.googleLoaded = true; this.$nextTick(() => this.initMap()); };
       document.head.appendChild(s);
     },
-    mapDot(position, title, color) {
+    mapDot(position, title, color, label) {
       const el = document.createElement('div');
-      el.textContent = 'R';
-      el.style.cssText = 'width:32px;height:32px;border-radius:50%;border:2px solid #fff;box-sizing:border-box;background:' + color + ';color:#fff;font:700 16px/28px sans-serif;text-align:center';
+      el.textContent = label;
+      el.style.cssText = 'padding:0 10px;height:28px;border-radius:14px;border:2px solid #fff;box-sizing:border-box;background:' + color + ';color:#fff;font:700 13px/24px sans-serif;text-align:center;white-space:nowrap';
       return new google.maps.marker.AdvancedMarkerElement({ position, map: this.map, title, content: el });
+    },
+    mapPoints() {
+      const pts = [];
+      const rest = this.order && this.order.restaurant;
+      if (rest && isFinite(parseFloat(rest.latitude)) && isFinite(parseFloat(rest.longitude)) && rest.latitude !== null && rest.longitude !== null) pts.push({ lat: parseFloat(rest.latitude), lng: parseFloat(rest.longitude) });
+      let loc = null;
+      try { loc = this.order && this.order.location ? JSON.parse(this.order.location) : null; } catch(e) {}
+      if (loc && isFinite(parseFloat(loc.lat)) && isFinite(parseFloat(loc.lng))) pts.push({ lat: parseFloat(loc.lat), lng: parseFloat(loc.lng) });
+      return pts;
+    },
+    fitMap(extra) {
+      const pts = this.mapPoints();
+      if (extra) pts.push(extra);
+      if (!pts.length) return;
+      if (pts.length === 1) { this.map.setCenter(pts[0]); this.map.setZoom(15); return; }
+      const bounds = new google.maps.LatLngBounds();
+      pts.forEach(p => bounds.extend(p));
+      this.map.fitBounds(bounds, 50);
+      google.maps.event.addListenerOnce(this.map, 'idle', () => { if (this.map.getZoom() > 16) this.map.setZoom(16); });
     },
     initMap() {
       if (!this.order || !window.google) return;
       const mapEl = document.getElementById('orderMap');
       if (!mapEl) return;
+      const pts = this.mapPoints();
+      this.map = new google.maps.Map(mapEl, { zoom: 14, center: pts[0] || { lat: 0, lng: 0 }, mapId: Store.settings.googleMapId || 'DEMO_MAP_ID', disableDefaultUI: true, zoomControl: true });
       const rest = this.order.restaurant;
-      let loc = null;
-      try { loc = this.order.location ? JSON.parse(this.order.location) : null; } catch(e) {}
-      const center = rest ? { lat: parseFloat(rest.latitude), lng: parseFloat(rest.longitude) } : (loc ? { lat: loc.lat, lng: loc.lng } : { lat: 0, lng: 0 });
-      this.map = new google.maps.Map(mapEl, { zoom: 14, center, mapId: Store.settings.googleMapId || 'DEMO_MAP_ID', disableDefaultUI: true, zoomControl: true });
-      if (rest) this.mapDot({ lat: parseFloat(rest.latitude), lng: parseFloat(rest.longitude) }, rest.name, '#4caf50');
-      if (loc) this.mapDot({ lat: loc.lat, lng: loc.lng }, 'Tu ubicacion', '#2196f3');
-      // Fit bounds
-      if (rest && loc) {
-        const bounds = new google.maps.LatLngBounds();
-        bounds.extend({ lat: parseFloat(rest.latitude), lng: parseFloat(rest.longitude) });
-        bounds.extend({ lat: loc.lat, lng: loc.lng });
-        this.map.fitBounds(bounds, 50);
-      }
+      const hasStore = rest && rest.latitude !== null && rest.longitude !== null && isFinite(parseFloat(rest.latitude)) && isFinite(parseFloat(rest.longitude));
+      if (hasStore) this.mapDot({ lat: parseFloat(rest.latitude), lng: parseFloat(rest.longitude) }, rest.name || 'Tienda', '#4caf50', 'Tienda');
+      const dest = pts[hasStore ? 1 : 0];
+      if (dest) this.mapDot(dest, 'Tu direccion de envio', '#2196f3', 'Tu direccion');
+      this.fitMap();
+      this._mapFitted = true;
       this.updateMap();
     },
     async updateMap() {
@@ -983,15 +1000,7 @@ const OrderDetailPage = {
               try { loc = this.order.location ? JSON.parse(this.order.location) : null; } catch(e) {}
               if (loc) this.drawRoute(pos, { lat: loc.lat, lng: loc.lng });
             }
-            // Fit all markers
-            const bounds = new google.maps.LatLngBounds();
-            bounds.extend(pos);
-            const rest = this.order.restaurant;
-            if (rest) bounds.extend({ lat: parseFloat(rest.latitude), lng: parseFloat(rest.longitude) });
-            let loc = null;
-            try { loc = this.order.location ? JSON.parse(this.order.location) : null; } catch(e) {}
-            if (loc) bounds.extend({ lat: loc.lat, lng: loc.lng });
-            this.map.fitBounds(bounds, 50);
+            if (!this._gpsFitted) { this._gpsFitted = true; this.fitMap(pos); }
           }
         } catch(e) {}
       }
@@ -1004,6 +1013,7 @@ const OrderDetailPage = {
         }
       });
     },
+    deliveryTypeLabel,
     statusText(id) { return {1:'Recibida',2:'Aceptado',3:'En camino',4:'En camino',5:'Entregado',6:'Cancelado',7:'Listo para recojo',8:'Pago pendiente',9:'Pago fallido',10:'Programado',11:'Confirmado',12:'En preparacion'}[id] || ''; },
     statusColor(id) { return {1:'#2196f3',2:'#ff9800',3:'#ff9800',4:'#ff9800',5:'#4caf50',6:'#f44336',7:'#4caf50',8:'#9e9e9e',9:'#f44336',10:'#9c27b0',11:'#2196f3',12:'#ff9800'}[id] || '#9e9e9e'; },
     async cancelOrder() { if (!confirm('Cancelar esta orden?')) return; try { await API.cancelOrder(Store.user.auth_token, Store.user.id, this.order.id); this.order.orderstatus_id = 6; } catch(e) {} },

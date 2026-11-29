@@ -323,6 +323,7 @@ const StoreOwnerOrdersPage = {
               <div>
                 <strong style="font-size:14px">#{{o.unique_order_id}}</strong>
                 <div style="font-size:12px;color:var(--muted);margin-top:2px">{{o.orderitems ? o.orderitems.length : 0}} items</div>
+                <div v-if="deliveryTypeLabel(o)" style="font-size:12px;color:var(--muted);margin-top:2px"><i :class="o.delivery_type==2?'fas fa-store':'fas fa-motorcycle'"></i> {{deliveryTypeLabel(o)}}</div>
                 <div v-if="scheduleLabel(o)" style="font-size:12px;color:#ff9800;margin-top:2px"><i class="fas fa-clock"></i> Programado: {{scheduleLabel(o)}}</div>
               </div>
               <div style="text-align:right">
@@ -334,7 +335,7 @@ const StoreOwnerOrdersPage = {
         </template>
       </div>
     </div>`,
-  setup() { return { Store, scheduleLabel }; },
+  setup() { return { Store, scheduleLabel, deliveryTypeLabel }; },
   data() { return { orders: [], pastOrders: [], loading: true, activeTab: 'new', tabs: [{ id: 'new', label: 'Nuevos' }, { id: 'preparing', label: 'Preparando' }, { id: 'all', label: 'Todos' }] }; },
   computed: {
     filteredOrders() {
@@ -379,6 +380,7 @@ const StoreOwnerOrderDetailPage = {
         <template v-else-if="order">
           <div style="text-align:center;margin-bottom:16px">
             <span class="so-badge" :class="statusClass(order.orderstatus_id)" style="font-size:13px;padding:6px 14px">{{statusText(order.orderstatus_id)}}</span>
+            <div v-if="deliveryTypeLabel(order)" style="font-size:13px;color:var(--muted);margin-top:8px"><i :class="order.delivery_type==2?'fas fa-store':'fas fa-motorcycle'"></i> {{deliveryTypeLabel(order)}}</div>
             <div v-if="scheduleLabel(order)" style="font-size:13px;color:#ff9800;margin-top:8px"><i class="fas fa-clock"></i> Programado: {{scheduleLabel(order)}}</div>
           </div>
           <div class="so-card">
@@ -415,7 +417,7 @@ const StoreOwnerOrderDetailPage = {
         </template>
       </div>
     </div>`,
-  setup() { return { Store, scheduleLabel }; },
+  setup() { return { Store, scheduleLabel, deliveryTypeLabel }; },
   data() { return { order: null, loading: true, actionLoading: false, successMsg: '', errorMsg: '' }; },
   async mounted() { if (!localStorage.getItem('storeOwnerToken')) { this.$router.push('/store-owner'); return; } await this.loadOrder(); if (window.OrderRealtime && this.order && this.order.unique_order_id) this._stopRealtime = OrderRealtime.watch([this.order.unique_order_id], () => this.loadOrder()); },
   beforeUnmount() { if (this._stopRealtime) this._stopRealtime(); },

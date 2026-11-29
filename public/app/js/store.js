@@ -69,3 +69,8 @@ const Store = Vue.reactive({
     return url;
   },
 });
+
+function deliveryTypeLabel(o) {
+  const t = Number(o && o.delivery_type);
+  return t === 1 ? 'Domicilio' : t === 2 ? 'Recoger en tienda' : '';
+}

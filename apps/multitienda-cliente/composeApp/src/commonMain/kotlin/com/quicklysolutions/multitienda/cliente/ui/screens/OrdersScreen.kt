@@ -96,6 +96,7 @@ private fun OrderCard(o: Order) {
                 StatusChip(o.statusId)
             }
             Text(o.restaurant?.name.orEmpty(), fontSize = 12.sp, color = Color.Gray)
+            o.deliveryTypeLabel?.let { Text(it, fontSize = 12.sp, color = Color.Gray) }
             if (o.etaAt != null && OrderStatus.isRunning(o.statusId)) Text("Llegada estimada: ${formatTime(o.etaAt)}", fontSize = 12.sp, color = Color.Gray)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(formatDate(o.createdAt), fontSize = 13.sp, color = Color.Gray)

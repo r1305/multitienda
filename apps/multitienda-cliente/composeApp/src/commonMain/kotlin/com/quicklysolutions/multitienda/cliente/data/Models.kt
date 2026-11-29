@@ -219,7 +219,7 @@ data class Order(
     @SerialName("payment_mode") val paymentMode: String? = null,
     val address: String? = null,
     val location: String? = null,
-    @SerialName("delivery_type") @Serializable(FlexInt::class) val deliveryType: Int = 1,
+    @SerialName("delivery_type") @Serializable(FlexIntN::class) val deliveryType: Int? = null,
     @SerialName("delivery_pin") @Serializable(FlexStr::class) val deliveryPin: String? = null,
     @SerialName("order_comment") val orderComment: String? = null,
     @SerialName("is_scheduled") @Serializable(FlexBool::class) val isScheduled: Boolean = false,
@@ -231,7 +231,9 @@ data class Order(
     val rating: JsonElement? = null,
     val orderitems: List<OrderItem> = emptyList(),
     val restaurant: RestaurantInfo? = null,
-)
+) {
+    val deliveryTypeLabel: String? get() = when (deliveryType) { 1 -> "Domicilio"; 2 -> "Recoger en tienda"; else -> null }
+}
 
 @Serializable
 data class OrdersPage(

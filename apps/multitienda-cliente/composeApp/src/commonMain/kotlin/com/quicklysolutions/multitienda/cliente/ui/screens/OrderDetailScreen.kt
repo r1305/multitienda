@@ -136,6 +136,7 @@ fun OrderDetailScreen(uniqueId: String, initial: Order?) {
             else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     StatusChip(o.statusId)
+                    o.deliveryTypeLabel?.let { Text(it, Modifier.padding(top = 6.dp), fontSize = 13.sp, color = Color.Gray) }
                     if (o.etaAt != null && OrderStatus.isRunning(o.statusId) && !o.isScheduled) Text("Llegada estimada: ${formatTime(o.etaAt)}", Modifier.padding(top = 6.dp), fontSize = 13.sp, color = Color.Gray)
                     if (o.isScheduled) Text("Programado: ${unquote(o.scheduleDate)} ${unquote(o.scheduleSlot)}", Modifier.padding(top = 6.dp), fontSize = 13.sp, color = Color.Gray)
                     if (app.showDeliveryPin && OrderStatus.isTrackable(o.statusId) && !o.deliveryPin.isNullOrBlank()) {
