@@ -945,11 +945,18 @@ const OrderDetailPage = {
       window.__gmapsLoaded = () => { this.googleLoaded = true; this.$nextTick(() => this.initMap()); };
       document.head.appendChild(s);
     },
-    mapDot(position, title, color, label) {
+    mapDot(position, title, color, kind) {
+      const paths = {
+        store: '<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 6 0 2.5 2.5 0 0 0 5 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-4h4v4"/>',
+        home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'
+      };
       const el = document.createElement('div');
-      el.textContent = label;
-      el.style.cssText = 'padding:0 10px;height:28px;border-radius:14px;border:2px solid #fff;box-sizing:border-box;background:' + color + ';color:#fff;font:700 13px/24px sans-serif;text-align:center;white-space:nowrap';
-      return new google.maps.marker.AdvancedMarkerElement({ position, map: this.map, title, content: el });
+      el.setAttribute('role', 'img');
+      el.setAttribute('aria-label', title);
+      el.title = title;
+      el.style.cssText = 'width:36px;height:36px;border-radius:50%;border:2px solid #fff;box-sizing:border-box;box-shadow:0 1px 4px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;background:' + color;
+      el.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths[kind] + '</svg>';
+      return Vue.markRaw(new google.maps.marker.AdvancedMarkerElement({ position, map: this.map, title, content: el }));
     },
     mapPoints() {
       const pts = [];
@@ -978,9 +985,9 @@ const OrderDetailPage = {
       this.map = Vue.markRaw(new google.maps.Map(mapEl, { zoom: 14, center: pts[0] || { lat: 0, lng: 0 }, mapId: Store.settings.googleMapId || 'DEMO_MAP_ID', disableDefaultUI: true, zoomControl: true }));
       const rest = this.order.restaurant;
       const hasStore = rest && rest.latitude !== null && rest.longitude !== null && isFinite(parseFloat(rest.latitude)) && isFinite(parseFloat(rest.longitude));
-      if (hasStore) this.mapDot({ lat: parseFloat(rest.latitude), lng: parseFloat(rest.longitude) }, rest.name || 'Tienda', '#4caf50', 'Tienda');
+      if (hasStore) this.mapDot({ lat: parseFloat(rest.latitude), lng: parseFloat(rest.longitude) }, 'Tienda', '#4caf50', 'store');
       const dest = pts[hasStore ? 1 : 0];
-      if (dest) this.mapDot(dest, 'Tu direccion de envio', '#2196f3', 'Tu direccion');
+      if (dest) this.mapDot(dest, 'Dirección de envío', '#2196f3', 'home');
       this.fitMap();
       this._mapFitted = true;
       this.updateMap();
