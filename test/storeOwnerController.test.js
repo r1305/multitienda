@@ -42,6 +42,7 @@ stub('src/middleware/auth', { generateToken() { return 't'; } });
 stub('src/helpers/notifications', {
   async notifyDeliveryNewOrder(o) { state.events.push(['delivery', o.id]); },
   async notifyCustomerOrderEvent(o, e) { state.events.push(['customer', e, o.id]); },
+  async notifyDeliveryOrderReady(o) { state.events.push(['delivery_ready', o.id]); },
 });
 
 const controller = require('../src/controllers/storeOwnerController');
@@ -130,6 +131,27 @@ test('markSelfpickupOrderReady exige delivery_type=2', async () => {
   const ok = fakeRes();
   await controller.markSelfpickupOrderReady({ user, body: { order_id: 33 } }, ok);
   assert.strictEqual(ok.body.success, true);
+});
+
+test('markDeliveryOrderReady avisa a cliente y repartidor solo en delivery y estado válido', async () => {
+  state.events = [];
+  const call = async (order) => {
+    state.order = order;
+    const res = fakeRes();
+    await controller.markDeliveryOrderReady({ user, body: { order_id: order.id } }, res);
+    return res;
+  };
+  assert.strictEqual((await call({ id: 40, user_id: 2, delivery_type: 2, orderstatus_id: 2 })).statusCode, 409);
+  for (const bad of [1, 4, 5, 6, 7]) {
+    assert.strictEqual((await call({ id: 40, user_id: 2, delivery_type: 1, orderstatus_id: bad })).statusCode, 409, `estado ${bad}`);
+  }
+  assert.deepStrictEqual(state.events, []);
+  const ok = await call({ id: 41, user_id: 2, delivery_type: 1, orderstatus_id: 3, unique_order_id: 'OD-41' });
+  assert.strictEqual(ok.body.success, true);
+  assert.deepStrictEqual(state.events, [['customer', 'ready', 41], ['delivery_ready', 41]]);
+  const again = await call({ id: 41, user_id: 2, delivery_type: 1, orderstatus_id: 3 });
+  assert.strictEqual(again.statusCode, 429);
+  assert.strictEqual(state.events.length, 2);
 });
 
 test('cancelOrder de la tienda reembolsa y notifica al cliente', async () => {

@@ -165,7 +165,7 @@ const DeliveryOrdersPage = {
     this.tryRegisterPush();
     this._onPushForeground = (ev) => {
       const data = ev.detail?.data || {};
-      if (data.type === 'delivery_assigned' || data.type === 'delivery_order') this.refresh();
+      if (data.type === 'delivery_assigned' || data.type === 'delivery_order' || data.type === 'delivery_order_ready') this.refresh();
     };
     window.addEventListener('app:push-foreground', this._onPushForeground);
     this.getLocation();

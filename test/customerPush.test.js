@@ -123,13 +123,30 @@ test('emitOrderEvent avisa al cliente en cada evento salvo released', async () =
   const notifications = {
     async notifyCustomerOrderEvent(o, ev) { calls.push([ev, o.user_id]); },
     async notifyDeliveryNewOrder() {},
+    async notifyDeliveryOrderReady(o) { calls.push(['delivery_ready', o.id]); },
     async notifyStoreNewOrder() {},
   };
   for (const ev of ['accepted', 'preparing', 'ready', 'cancelled', 'delivered', 'paid', 'scheduled_confirmed', 'released']) {
     await emitOrderEvent(ev, { ...ORDER, delivery_type: 1, orderstatus_id: 2 }, { notifications });
   }
-  assert.deepStrictEqual(calls.map((c) => c[0]), ['accepted', 'preparing', 'ready', 'cancelled', 'delivered', 'paid', 'scheduled_confirmed']);
-  assert.ok(calls.every((c) => c[1] === 5));
+  assert.deepStrictEqual(calls.map((c) => c[0]), ['accepted', 'preparing', 'ready', 'delivery_ready', 'cancelled', 'delivered', 'paid', 'scheduled_confirmed']);
+  assert.ok(calls.filter((c) => c[0] !== 'delivery_ready').every((c) => c[1] === 5));
+});
+
+test('ready a domicilio avisa al repartidor asignado; autorecojo no lo avisa; mensaje al cliente cambia', async () => {
+  const calls = [];
+  const notifications = {
+    async notifyCustomerOrderEvent() {},
+    async notifyDeliveryOrderReady(o) { calls.push(o.id); },
+  };
+  await emitOrderEvent('ready', { ...ORDER, delivery_type: 2, orderstatus_id: 7 }, { notifications });
+  assert.deepStrictEqual(calls, []);
+  reset();
+  await impl.notifyCustomerOrderEvent({ ...ORDER, delivery_type: 1 }, 'ready');
+  assert.match(state.sent[0].data.body || state.sent[0].webpush.notification.body, /repartidor/);
+  reset();
+  await impl.notifyCustomerOrderEvent({ ...ORDER, delivery_type: 2 }, 'ready');
+  assert.match(state.sent[0].data.body || state.sent[0].webpush.notification.body, /para recoger/);
 });
 
 test('initSDK crea la app por defecto aunque ya exista la app orders-rt de OrderRealtime', async () => {

@@ -144,6 +144,7 @@ router.post('/store-owner/mark-order-preparing', auth, storeOnly, storeOwner.mar
 router.get('/store-owner/new-orders-count', auth, storeOnly, storeOwner.newOrdersCount);
 router.post('/store-owner/reply-rating', auth, storeOnly, storeOwner.replyToRating);
 router.post('/store-owner/mark-selfpickup-order-ready', auth, storeOnly, storeOwner.markSelfpickupOrderReady);
+router.post('/store-owner/mark-order-ready', auth, storeOnly, storeOwner.markDeliveryOrderReady);
 router.post('/store-owner/mark-selfpickup-order-completed', auth, storeOnly, storeOwner.markSelfpickupOrderCompleted);
 router.post('/store-owner/confirm-scheduled-order', auth, storeOnly, storeOwner.confirmScheduledOrder);
 router.post('/store-owner/get-menu', auth, storeOnly, storeOwner.getMenu);

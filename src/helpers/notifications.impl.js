@@ -97,7 +97,7 @@ function inferNotificationUrl(data, baseUrl) {
   if (!baseUrl || !data) return null;
   if (data.url || data.web_url || data.link) return data.url || data.web_url || data.link;
   if (data.type === 'new_order' && data.order_id) return `${baseUrl}/store-owner/order/${data.order_id}`;
-  if (data.type === 'delivery_assigned' && data.order_id) return `${baseUrl}/delivery/order/${data.order_id}`;
+  if ((data.type === 'delivery_assigned' || data.type === 'delivery_order_ready') && data.order_id) return `${baseUrl}/delivery/order/${data.order_id}`;
   if (data.type === 'delivery_order') return `${baseUrl}/delivery/orders`;
   if (data.type === 'chat' && data.order_id) {
     if (data.recipient_role === 'delivery') return `${baseUrl}/delivery/order/${data.order_id}`;
@@ -476,6 +476,21 @@ async function notifyDeliveryOrderAssigned(order, deliveryUserId) {
   return pushResult;
 }
 
+// Pedido a domicilio listo en tienda: avisa al repartidor asignado; si aún no hay, a todos los repartidores.
+async function notifyDeliveryOrderReady(order) {
+  const [rows] = await sequelize.query(
+    'SELECT user_id FROM accept_deliveries WHERE order_id = ? ORDER BY id DESC LIMIT 1',
+    { replacements: [order.id] }
+  );
+  const title = 'Pedido listo para recoger';
+  const message = `El pedido #${order.unique_order_id} ya está listo en la tienda`;
+  const data = { type: 'delivery_order_ready', recipient_role: 'delivery', order_id: Number(order.id), unique_order_id: order.unique_order_id };
+  if (!rows[0]) return broadcastToRole('delivery', title, message, data);
+  const uid = Number(rows[0].user_id);
+  await saveNotification(uid, title, message, data);
+  return sendPushNotification(title, message, uid, null, data);
+}
+
 async function notifyAdminNewDelivery(name, phone) {
   const title = 'Nuevo repartidor registrado';
   const message = `${name} (${phone}) solicita ser repartidor.`;
@@ -502,7 +517,12 @@ async function notifyCustomerOrderOnWay(order) {
 const CUSTOMER_ORDER_EVENTS = {
   accepted: { title: 'Pedido aceptado', message: (o) => `La tienda aceptó tu pedido #${o.unique_order_id}` },
   preparing: { title: 'Pedido en preparación', message: (o) => `La tienda está preparando tu pedido #${o.unique_order_id}` },
-  ready: { title: 'Pedido listo', message: (o) => `Tu pedido #${o.unique_order_id} está listo para recoger` },
+  ready: {
+    title: 'Pedido listo',
+    message: (o) => (Number(o.delivery_type) === 1
+      ? `Tu pedido #${o.unique_order_id} está listo; el repartidor lo recogerá`
+      : `Tu pedido #${o.unique_order_id} está listo para recoger`),
+  },
   cancelled: { title: 'Pedido cancelado', message: (o) => `Tu pedido #${o.unique_order_id} fue cancelado` },
   delivered: { title: 'Pedido entregado', message: (o) => `Tu pedido #${o.unique_order_id} fue entregado. ¡Gracias!` },
   paid: { title: 'Pago confirmado', message: (o) => `Recibimos el pago de tu pedido #${o.unique_order_id}` },
@@ -530,6 +550,7 @@ module.exports = {
   notifyStoreNewOrder,
   notifyDeliveryNewOrder,
   notifyDeliveryOrderAssigned,
+  notifyDeliveryOrderReady,
   notifyAdminNewDelivery,
   notifyCustomerDeliveryAccepted,
   notifyCustomerOrderOnWay,

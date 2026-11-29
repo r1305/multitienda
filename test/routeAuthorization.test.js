@@ -94,7 +94,7 @@ test('rutas admin de caja: solo Admin con sesión llega al controlador', async (
 });
 
 test('rutas de tienda: solo Store Owner autenticado llega al controlador', async () => {
-  const urls = ['/store-owner/mark-selfpickup-order-completed', '/store-owner/accept-order'];
+  const urls = ['/store-owner/mark-selfpickup-order-completed', '/store-owner/mark-order-ready', '/store-owner/accept-order'];
   for (const url of urls) {
     const anon = await dispatch(apiRouter, 'POST', url, {});
     assert.strictEqual(anon.res.statusCode, 401);

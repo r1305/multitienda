@@ -9,6 +9,7 @@ function slimOrder(order) {
 
 // Eventos: accepted, preparing, ready, cancelled, delivered, scheduled_confirmed, released, paid.
 // accepted: avisa al cliente y, si es entrega a domicilio, a los repartidores.
+// ready: avisa al cliente y, si es entrega a domicilio, al repartidor asignado (o a todos si aún no hay).
 // released: un programado llegó a su hora; solo se avisa a los repartidores.
 async function emitOrderEvent(event, order, opts = {}) {
   const o = slimOrder(order);
@@ -29,6 +30,7 @@ async function emitOrderEvent(event, order, opts = {}) {
     if (event === 'accepted' && Number(o.delivery_type) === 1 && opts.notifyDelivery !== false) {
       await notifications.notifyDeliveryNewOrder(o);
     }
+    if (event === 'ready' && Number(o.delivery_type) === 1) await notifications.notifyDeliveryOrderReady(o);
   } catch (err) {
     console.error(`[orderEvents] ${event} pedido ${o.id}:`, err.message);
   }
