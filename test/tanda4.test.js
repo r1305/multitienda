@@ -170,7 +170,7 @@ test('sendPasswordResetMail envía solo a cuentas existentes y no revela el OTP'
 // ─── Estados ─────────────────────────────────────────────────────────────────
 test('estado 12: transiciones y actores', () => {
   assert.strictEqual(states.STATUS.PREPARING, 12);
-  assert.deepStrictEqual(states.TRANSITIONS[12], [3, 6, 7]);
+  assert.deepStrictEqual(states.TRANSITIONS[12], [3, 6, 7, 13]);
   assert.ok(states.canTransition(2, 12));
   assert.deepStrictEqual(states.allowedFrom('store', 12, [2]), [2]);
   assert.deepStrictEqual(states.allowedFrom('store', 7, [12]), [12]);
@@ -455,4 +455,20 @@ test('checkout web envía el tipo de entrega elegido y respeta tiendas de un sol
   assert.match(src, /delivery_type: this\.deliveryType/);
   assert.match(src, /checkoutDeliveryType\(appDeliveryMode\(\), this\.storeDeliveryType\)/);
   assert.match(src, /setMode\(m\) \{ this\.mode = m; try \{ localStorage\.setItem\('appDeliveryMode', m\)/);
+});
+
+test('pantallas: con el pedido listo (7 o 13) la tienda no ve "Listo para recojo" ni "Cancelar" y el cliente ve "Listo para recojo"', () => {
+  const fs = require('fs');
+  const so = fs.readFileSync(path.join(__dirname, '..', 'public/app/js/store-owner.js'), 'utf8');
+  const cancelBtn = /v-if="\[([\d,]+)\]\.includes\(order\.orderstatus_id\)&&!order\.ready_at" class="so-btn so-btn-danger"/.exec(so);
+  assert.ok(cancelBtn);
+  assert.deepStrictEqual(cancelBtn[1].split(',').map(Number), [1, 2, 10, 11, 12]);
+  assert.match(so, /\[2,3,12\]\.includes\(order\.orderstatus_id\)&&order\.delivery_type===1&&!order\.ready_at" class="so-btn so-btn-primary" style="flex:1" @click="markDeliveryReady"/);
+  assert.match(so, /\(order\.orderstatus_id===2\|\|order\.orderstatus_id===12\)&&order\.delivery_type===2" class="so-btn so-btn-primary" style="flex:1" @click="markReady"/);
+  assert.match(so, /13:'Listo para recojo'/);
+  assert.match(so, /if \(this\.order\.orderstatus_id !== 3\) this\.order\.orderstatus_id = 13; this\.order\.ready_at = /);
+  const pages = fs.readFileSync(path.join(__dirname, '..', 'public/app/js/pages.js'), 'utf8');
+  assert.strictEqual((pages.match(/13:'Listo para recojo'/g) || []).length, 2);
+  assert.match(pages, /\[1,2,3,4,7,8,12,13\]\.includes\(this\.order\.orderstatus_id\)/);
+  assert.match(pages, /canCancel\(\) \{ return this\.order && \[1,10\]\.includes/);
 });

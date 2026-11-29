@@ -18,6 +18,8 @@ class OrderFlowTest {
     fun `solo se permiten las transiciones del repartidor 2-12 a 3, 3 a 4, 4 a 5`() {
         assertEquals(3, OrderFlow.apply(2, OrderAction.ACCEPT))
         assertEquals(3, OrderFlow.apply(12, OrderAction.ACCEPT))
+        assertEquals(3, OrderFlow.apply(13, OrderAction.ACCEPT))
+        assertNull(OrderFlow.apply(13, OrderAction.PICKUP))
         assertEquals(4, OrderFlow.apply(3, OrderAction.PICKUP))
         assertEquals(5, OrderFlow.apply(4, OrderAction.DELIVER))
         assertNull(OrderFlow.apply(3, OrderAction.ACCEPT))
@@ -31,6 +33,7 @@ class OrderFlowTest {
     fun `la accion siguiente depende del estado`() {
         assertEquals(OrderAction.ACCEPT, OrderFlow.nextAction(2))
         assertEquals(OrderAction.ACCEPT, OrderFlow.nextAction(12))
+        assertEquals(OrderAction.ACCEPT, OrderFlow.nextAction(13))
         assertEquals(OrderAction.PICKUP, OrderFlow.nextAction(3))
         assertEquals(OrderAction.DELIVER, OrderFlow.nextAction(4))
         assertNull(OrderFlow.nextAction(5))
@@ -39,10 +42,10 @@ class OrderFlowTest {
 
     @Test
     fun `board deduplica y excluye ignorados y pedidos ya tomados`() {
-        val available = listOf(order(1, 2), order(1, 2), order(2, 12), order(3, 2), order(4, 5), order(5, 2))
+        val available = listOf(order(1, 2), order(1, 2), order(2, 12), order(3, 2), order(4, 5), order(5, 2), order(6, 13))
         val active = listOf(order(3, 3), order(3, 3), order(9, 4), order(8, 5))
         val b = OrderFlow.board(available, active, ignored = setOf(5))
-        assertEquals(listOf(1, 2), b.available.map { it.id })
+        assertEquals(listOf(1, 2, 6), b.available.map { it.id })
         assertEquals(listOf(3, 9), b.active.map { it.id })
     }
 

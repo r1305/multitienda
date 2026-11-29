@@ -340,7 +340,7 @@ const StoreOwnerOrdersPage = {
   computed: {
     filteredOrders() {
       if (this.activeTab === 'new') return this.orders.filter(isNewOrder);
-      if (this.activeTab === 'preparing') return this.orders.filter(o => [2, 3, 4, 7, 12].includes(o.orderstatus_id));
+      if (this.activeTab === 'preparing') return this.orders.filter(o => [2, 3, 4, 7, 12, 13].includes(o.orderstatus_id));
       return [...this.orders, ...this.pastOrders];
     }
   },
@@ -349,8 +349,8 @@ const StoreOwnerOrdersPage = {
   methods: {
     async loadOrders() { try { const token = localStorage.getItem('storeOwnerToken'); const [res, past] = await Promise.all([API.post('/store-owner/get-orders', { token }), API.post('/store-owner/get-past-orders', { token })]); this.orders = Array.isArray(res) ? res : (res.data || []); this.pastOrders = Array.isArray(past) ? past : (past.data || []); } catch(e) {} this.syncRealtime(); this.loading = false; },
     syncRealtime() { if (!window.OrderRealtime) return; const ids = (this.orders || []).map(o => o.unique_order_id).filter(Boolean).sort(); const key = ids.join(','); if (key === this._rtKey) return; this._rtKey = key; if (this._stopRealtime) this._stopRealtime(); this._stopRealtime = OrderRealtime.watch(ids, () => this.loadOrders()); },
-    statusText(id) { return {1:'Nuevo',2:'Aceptado',3:'En delivery',4:'En camino',5:'Entregado',6:'Cancelado',7:'Listo',8:'Pago pendiente',10:'Programado',11:'Confirmado',12:'En preparacion'}[id] || ''; },
-    statusClass(id) { return [5].includes(id)?'so-badge-success':[6].includes(id)?'so-badge-danger':'so-badge-info'; }
+    statusText(id) { return {1:'Nuevo',2:'Aceptado',3:'En delivery',4:'En camino',5:'Entregado',6:'Cancelado',7:'Listo para recojo',8:'Pago pendiente',10:'Programado',11:'Confirmado',12:'En preparacion',13:'Listo para recojo'}[id] || ''; },
+    statusClass(id) { return [5,7,13].includes(id)?'so-badge-success':[6].includes(id)?'so-badge-danger':'so-badge-info'; }
   }
 };
 
@@ -409,8 +409,8 @@ const StoreOwnerOrderDetailPage = {
             <button v-if="order.orderstatus_id===10" class="so-btn so-btn-success" style="flex:1" @click="confirmScheduled" :disabled="actionLoading"><i class="fas fa-check"></i> Confirmar programado</button>
             <button v-if="order.orderstatus_id===2" class="so-btn so-btn-primary" style="flex:1" @click="markPreparing" :disabled="actionLoading"><i class="fas fa-fire"></i> En preparacion</button>
             <button v-if="(order.orderstatus_id===2||order.orderstatus_id===12)&&order.delivery_type===2" class="so-btn so-btn-primary" style="flex:1" @click="markReady" :disabled="actionLoading"><i class="fas fa-box"></i> Listo para Recoger</button>
-            <button v-if="[2,3,12].includes(order.orderstatus_id)&&order.delivery_type===1" class="so-btn so-btn-primary" style="flex:1" @click="markDeliveryReady" :disabled="actionLoading"><i class="fas fa-box"></i> Listo para recojo</button>
-            <button v-if="[1,2,10,11,12].includes(order.orderstatus_id)" class="so-btn so-btn-danger" style="flex:1" @click="cancelOrder" :disabled="actionLoading"><i class="fas fa-times"></i> {{[1,10,11].includes(order.orderstatus_id)?'Rechazar':'Cancelar'}}</button>
+            <button v-if="[2,3,12].includes(order.orderstatus_id)&&order.delivery_type===1&&!order.ready_at" class="so-btn so-btn-primary" style="flex:1" @click="markDeliveryReady" :disabled="actionLoading"><i class="fas fa-box"></i> Listo para recojo</button>
+            <button v-if="[1,2,10,11,12].includes(order.orderstatus_id)&&!order.ready_at" class="so-btn so-btn-danger" style="flex:1" @click="cancelOrder" :disabled="actionLoading"><i class="fas fa-times"></i> {{[1,10,11].includes(order.orderstatus_id)?'Rechazar':'Cancelar'}}</button>
           </div>
           <div v-if="successMsg" style="margin-top:12px;background:#e8f5e9;color:#2e7d32;padding:10px;border-radius:8px;font-size:13px;text-align:center">{{successMsg}}</div>
           <div v-if="errorMsg" style="margin-top:12px;background:#ffebee;color:#c62828;padding:10px;border-radius:8px;font-size:13px;text-align:center">{{errorMsg}}</div>
@@ -426,11 +426,11 @@ const StoreOwnerOrderDetailPage = {
     async acceptOrder() { this.actionLoading = true; this.errorMsg = ''; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/accept-order', { token, order_id: this.order.id }); this.order.orderstatus_id = 2; this.successMsg = 'Pedido aceptado!'; } catch(e) { this.errorMsg = e.message || 'No se pudo aceptar el pedido'; await this.loadOrder(); } this.actionLoading = false; },
     async confirmScheduled() { this.actionLoading = true; this.errorMsg = ''; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/confirm-scheduled-order', { token, order_id: this.order.id }); await this.loadOrder(); this.successMsg = 'Pedido programado confirmado'; } catch(e) { this.errorMsg = e.message || 'No se pudo confirmar el pedido'; await this.loadOrder(); } this.actionLoading = false; },
     async markPreparing() { this.actionLoading = true; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/mark-order-preparing', { token, order_id: this.order.id }); this.order.orderstatus_id = 12; this.successMsg = 'Pedido en preparacion'; } catch(e) {} this.actionLoading = false; },
-    async markReady() { this.actionLoading = true; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/mark-selfpickup-order-ready', { token, order_id: this.order.id }); this.order.orderstatus_id = 7; this.successMsg = 'Marcado como listo!'; } catch(e) {} this.actionLoading = false; },
-    async markDeliveryReady() { this.actionLoading = true; this.successMsg = ''; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/mark-order-ready', { token, order_id: this.order.id }); this.successMsg = 'Avisamos al cliente y al repartidor'; } catch(e) {} this.actionLoading = false; },
+    async markReady() { this.actionLoading = true; this.errorMsg = ''; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/mark-selfpickup-order-ready', { token, order_id: this.order.id }); this.order.orderstatus_id = 7; this.successMsg = 'Marcado como listo!'; } catch(e) { this.errorMsg = e.message || 'No se pudo marcar como listo'; await this.loadOrder(); } this.actionLoading = false; },
+    async markDeliveryReady() { this.actionLoading = true; this.successMsg = ''; this.errorMsg = ''; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/mark-order-ready', { token, order_id: this.order.id }); if (this.order.orderstatus_id !== 3) this.order.orderstatus_id = 13; this.order.ready_at = new Date().toISOString(); this.successMsg = 'Avisamos al cliente y al repartidor'; } catch(e) { this.errorMsg = e.message || 'No se pudo marcar como listo'; await this.loadOrder(); } this.actionLoading = false; },
     async cancelOrder() { if (!confirm('Rechazar pedido?')) return; this.actionLoading = true; this.errorMsg = ''; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/cancel-order', { token, order_id: this.order.id }); this.order.orderstatus_id = 6; this.successMsg = 'Pedido rechazado'; } catch(e) { this.errorMsg = e.message || 'No se pudo rechazar el pedido'; await this.loadOrder(); } this.actionLoading = false; },
-    statusText(id) { return {1:'Nuevo',2:'Aceptado',3:'En delivery',4:'En camino',5:'Entregado',6:'Cancelado',7:'Listo',8:'Pago pendiente',10:'Programado',11:'Confirmado',12:'En preparacion'}[id] || ''; },
-    statusClass(id) { return [5,7].includes(id)?'so-badge-success':[6].includes(id)?'so-badge-danger':'so-badge-info'; }
+    statusText(id) { return {1:'Nuevo',2:'Aceptado',3:'En delivery',4:'En camino',5:'Entregado',6:'Cancelado',7:'Listo para recojo',8:'Pago pendiente',10:'Programado',11:'Confirmado',12:'En preparacion',13:'Listo para recojo'}[id] || ''; },
+    statusClass(id) { return [5,7,13].includes(id)?'so-badge-success':[6].includes(id)?'so-badge-danger':'so-badge-info'; }
   }
 };
 

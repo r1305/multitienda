@@ -10,14 +10,15 @@ object OrderStatus {
     const val DELIVERED = 5
     const val CANCELLED = 6
     const val PREPARING = 12
+    const val DELIVERY_READY = 13
 }
 
 /**
  * Transiciones que puede ejecutar el repartidor. Espejo de ACTOR_RULES.delivery en orderStates.js:
- * `{ 3: [2, 12], 4: [3], 5: [4] }` (destino: orígenes permitidos).
+ * `{ 3: [2, 12, 13], 4: [3], 5: [4] }` (destino: orígenes permitidos).
  */
 enum class OrderAction(val from: Set<Int>, val to: Int) {
-    ACCEPT(setOf(OrderStatus.ACCEPTED, OrderStatus.PREPARING), OrderStatus.ASSIGNED),
+    ACCEPT(setOf(OrderStatus.ACCEPTED, OrderStatus.PREPARING, OrderStatus.DELIVERY_READY), OrderStatus.ASSIGNED),
     PICKUP(setOf(OrderStatus.ASSIGNED), OrderStatus.PICKED_UP),
     DELIVER(setOf(OrderStatus.PICKED_UP), OrderStatus.DELIVERED),
 }
@@ -25,7 +26,7 @@ enum class OrderAction(val from: Set<Int>, val to: Int) {
 data class Board(val available: List<Order>, val active: List<Order>)
 
 object OrderFlow {
-    fun isAvailable(status: Int) = status == OrderStatus.ACCEPTED || status == OrderStatus.PREPARING
+    fun isAvailable(status: Int) = status == OrderStatus.ACCEPTED || status == OrderStatus.PREPARING || status == OrderStatus.DELIVERY_READY
 
     fun isActive(status: Int) = status == OrderStatus.ASSIGNED || status == OrderStatus.PICKED_UP
 

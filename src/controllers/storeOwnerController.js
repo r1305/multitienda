@@ -74,7 +74,7 @@ exports.getOrders = async (req, res) => {
     await releaseDueScheduledOrders();
 
     const orders = await Order.findAll({
-      where: { restaurant_id: restaurant.id, orderstatus_id: { [Op.in]: [1, 2, 3, 4, 7, 10, 11, 12] } },
+      where: { restaurant_id: restaurant.id, orderstatus_id: { [Op.in]: [1, 2, 3, 4, 7, 10, 11, 12, 13] } },
       include: [{ association: 'orderitems', include: [{ association: 'order_item_addons' }] }],
       order: [['id', 'DESC']],
     });
@@ -196,7 +196,7 @@ exports.markSelfpickupOrderReady = async (req, res) => {
     if (Number(order.delivery_type) !== 2) {
       return res.status(409).json({ success: false, message: 'El pedido no es de recojo en tienda' });
     }
-    await states.transition(order, [states.STATUS.ACCEPTED, states.STATUS.PREPARING], states.STATUS.SELFPICKUP_READY, 'store', null, { where: { restaurant_id: restaurant.id } });
+    await states.transition(order, [states.STATUS.ACCEPTED, states.STATUS.PREPARING], states.STATUS.SELFPICKUP_READY, 'store', null, { where: { restaurant_id: restaurant.id, delivery_type: 2 } });
     await emitOrderEvent('ready', order);
     res.json({ success: true });
   } catch (err) {
@@ -204,10 +204,8 @@ exports.markSelfpickupOrderReady = async (req, res) => {
   }
 };
 
-// Pedidos a domicilio no tienen estado "listo": el repartidor ya los toma en 2/12 -> 3. Solo se avisa al cliente
-// y al repartidor (asignado, o todos si no hay). Cooldown en memoria para no repetir el aviso por doble clic.
-const READY_COOLDOWN_MS = 60 * 1000;
-const readyNotified = new Map();
+// Pedido a domicilio: 2/12 -> 13 (listo para recojo, persistente); con repartidor asignado (3) solo se guarda ready_at y el estado no cambia.
+// Avisa al cliente y al repartidor (asignado, o a todos si no hay). Solo una vez por pedido (orders.ready_at); un segundo intento responde 409.
 exports.markDeliveryOrderReady = async (req, res) => {
   try {
     const restaurant = await getOwnerRestaurant(req.user.id);
@@ -217,15 +215,14 @@ exports.markDeliveryOrderReady = async (req, res) => {
     if (Number(order.delivery_type) !== 1) {
       return res.status(409).json({ success: false, message: 'El pedido no es de entrega a domicilio' });
     }
-    if (![states.STATUS.ACCEPTED, states.STATUS.PREPARING, states.STATUS.ASSIGNED].includes(Number(order.orderstatus_id))) {
-      return res.status(409).json({ success: false, message: 'El pedido no está en un estado válido para marcarlo listo' });
+    if (order.ready_at) {
+      return res.status(409).json({ success: false, message: 'El pedido ya fue marcado como listo' });
     }
-    const now = Date.now();
-    for (const [id, at] of readyNotified) if (now - at >= READY_COOLDOWN_MS) readyNotified.delete(id);
-    if (readyNotified.has(order.id)) {
-      return res.status(429).json({ success: false, message: 'Ya avisaste que el pedido está listo, espera un minuto' });
+    if (Number(order.orderstatus_id) === states.STATUS.ASSIGNED) {
+      await states.markReadyAssigned(order, restaurant.id);
+    } else {
+      await states.transition(order, [states.STATUS.ACCEPTED, states.STATUS.PREPARING], states.STATUS.DELIVERY_READY, 'store', null, { where: { restaurant_id: restaurant.id, delivery_type: 1 } });
     }
-    readyNotified.set(order.id, now);
     await emitOrderEvent('ready', order);
     res.json({ success: true });
   } catch (err) {

@@ -221,7 +221,7 @@ exports.updateUserInfo = async (req, res) => {
       });
     } else {
       runningOrder = await Order.findOne({
-        where: { user_id: user.id, orderstatus_id: [1, 2, 3, 4, 7, 8, 12] },
+        where: { user_id: user.id, orderstatus_id: [1, 2, 3, 4, 7, 8, 12, 13] },
         include: [{ association: 'restaurant' }, { association: 'orderitems' }],
         order: [['id', 'DESC']],
       });
@@ -266,7 +266,7 @@ exports.updateUserInfo = async (req, res) => {
 
 exports.checkRunningOrder = async (req, res) => {
   try {
-    const count = await Order.count({ where: { user_id: req.user.id, orderstatus_id: [1, 2, 3, 4, 7, 12] } });
+    const count = await Order.count({ where: { user_id: req.user.id, orderstatus_id: [1, 2, 3, 4, 7, 12, 13] } });
     res.json(count > 0);
   } catch (err) {
     res.status(500).json(false);

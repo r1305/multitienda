@@ -823,6 +823,7 @@ const columns = [
   { table: 'ratings', column: 'reply', ddl: 'ALTER TABLE ratings ADD COLUMN reply TEXT NULL' },
   { table: 'payment_gateways', column: 'account_number', ddl: 'ALTER TABLE payment_gateways ADD COLUMN account_number VARCHAR(255) NULL' },
   { table: 'payment_gateways', column: 'phone_number', ddl: 'ALTER TABLE payment_gateways ADD COLUMN phone_number VARCHAR(255) NULL' },
+  { table: 'orders', column: 'ready_at', ddl: 'ALTER TABLE orders ADD COLUMN ready_at DATETIME NULL' },
   { table: 'orders', column: 'cash_collection_id', ddl: 'ALTER TABLE orders ADD COLUMN cash_collection_id INT UNSIGNED NULL, ADD INDEX orders_cash_collection_idx (cash_collection_id)' },
   { table: 'delivery_earnings', column: 'payout_id', ddl: 'ALTER TABLE delivery_earnings ADD COLUMN payout_id INT UNSIGNED NULL, ADD INDEX delivery_earnings_payout_idx (payout_id)' },
   { table: 'delivery_earnings', column: 'tip_amount', ddl: 'ALTER TABLE delivery_earnings ADD COLUMN tip_amount DECIMAL(10,2) NOT NULL DEFAULT 0' },

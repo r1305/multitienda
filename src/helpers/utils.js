@@ -26,6 +26,7 @@ function getOrderStatusName(id) {
     1: 'Order Placed', 2: 'Order Accepted', 3: 'Delivery Assigned',
     4: 'Picked Up', 5: 'Completed', 6: 'Canceled', 7: 'Ready to Pickup',
     8: 'Awaiting Payment', 9: 'Payment Failed', 10: 'Scheduled Order', 11: 'Confirmed Scheduled Order',
+    12: 'Preparing', 13: 'Ready for Delivery Pickup',
   };
   return statuses[id] || 'Unknown';
 }

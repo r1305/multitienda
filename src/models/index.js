@@ -137,6 +137,7 @@ const Order = sequelize.define('Order', {
   schedule_date: DataTypes.TEXT,
   schedule_slot: DataTypes.TEXT,
   zone_id: DataTypes.INTEGER,
+  ready_at: DataTypes.DATE,
 }, { tableName: 'orders' });
 
 const Orderitem = sequelize.define('Orderitem', {

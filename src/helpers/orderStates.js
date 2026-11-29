@@ -2,7 +2,10 @@ const { QueryTypes } = require('sequelize');
 const { sequelize } = require('../models');
 const { publishOrderState } = require('./orderRealtime');
 
-// Estados de pedido (tabla orderstatus). 12 = en preparación (entre aceptado y listo/asignado)
+// Estados de pedido (columna orders.orderstatus_id; no hay tabla de estados). 12 = en preparación (entre aceptado y listo/asignado).
+// 13 = listo para recojo de un pedido a domicilio (el 7 es solo del autorecojo); es el primer valor libre tras el 12.
+// Al pasar a 13 (solo desde 2/12, sin repartidor) se guarda orders.ready_at y solo se entra a 13 con ready_at nulo: la tienda marca listo una única vez, aunque el repartidor acepte después (13 -> 3).
+// Con repartidor ya asignado (3) no hay cambio de estado: markReadyAssigned solo guarda ready_at.
 const STATUS = {
   PENDING: 1,
   ACCEPTED: 2,
@@ -16,12 +19,13 @@ const STATUS = {
   SCHEDULED_PENDING: 10,
   SCHEDULED_CONFIRMED: 11,
   PREPARING: 12,
+  DELIVERY_READY: 13,
 };
 
 // Transiciones permitidas (origen -> destinos). 5 y 6 son terminales.
 const TRANSITIONS = {
   1: [2, 6],
-  2: [3, 6, 7, 12],
+  2: [3, 6, 7, 12, 13],
   3: [4, 6],
   4: [5, 6],
   7: [5, 6],
@@ -29,7 +33,8 @@ const TRANSITIONS = {
   9: [6],
   10: [11, 6],
   11: [2, 6],
-  12: [3, 6, 7],
+  12: [3, 6, 7, 13],
+  13: [3, 6],
   5: [],
   6: [],
 };
@@ -37,9 +42,9 @@ const TRANSITIONS = {
 // Qué estados de origen puede usar cada actor para llegar a cada destino.
 const ACTOR_RULES = {
   customer: { 6: [1, 10] },
-  store: { 2: [1], 6: [1, 2, 10, 11, 12], 7: [2, 12], 5: [7], 11: [10], 12: [2] },
-  admin: { 2: [1], 3: [1, 2, 12], 6: [1, 2, 3, 4, 7, 8, 10, 11, 12], 11: [10], 12: [2] },
-  delivery: { 3: [2, 12], 4: [3], 5: [4] },
+  store: { 2: [1], 6: [1, 2, 10, 11, 12], 7: [2, 12], 13: [2, 12], 5: [7], 11: [10], 12: [2] },
+  admin: { 2: [1], 3: [1, 2, 12, 13], 6: [1, 2, 3, 4, 7, 8, 10, 11, 12, 13], 11: [10], 12: [2] },
+  delivery: { 3: [2, 12, 13], 4: [3], 5: [4] },
   system: { 1: [8], 2: [8, 11], 10: [8], 11: [8] },
 };
 
@@ -77,7 +82,8 @@ async function transition(order, from, to, actor, t, opts = {}) {
     throw new OrderStateError('Transición de estado no permitida para este pedido');
   }
 
-  let sql = 'UPDATE orders SET orderstatus_id = ?, updated_at = NOW() WHERE id = ? AND orderstatus_id IN (?)';
+  const markReady = target === STATUS.DELIVERY_READY;
+  let sql = `UPDATE orders SET orderstatus_id = ?${markReady ? ', ready_at = NOW()' : ''}, updated_at = NOW() WHERE id = ? AND orderstatus_id IN (?)${markReady ? ' AND ready_at IS NULL' : ''}`;
   const replacements = [target, orderId, effective];
   const scope = opts.where || {};
   for (const col of Object.keys(scope)) {
@@ -94,4 +100,16 @@ async function transition(order, from, to, actor, t, opts = {}) {
   return { id: orderId, from: effective, to: target };
 }
 
-module.exports = { STATUS, TRANSITIONS, ACTOR_RULES, OrderStateError, canTransition, allowedFrom, transition };
+// Pedido a domicilio ya asignado (3): la tienda solo marca listo (ready_at), el estado no cambia. Una sola vez, o 409.
+async function markReadyAssigned(order, restaurantId, t) {
+  const orderId = Number(order && typeof order === 'object' ? order.id : order);
+  if (!Number.isInteger(orderId) || orderId <= 0) throw new OrderStateError('Pedido inválido', 400);
+  const [, affected] = await sequelize.query(
+    'UPDATE orders SET ready_at = NOW(), updated_at = NOW() WHERE id = ? AND restaurant_id = ? AND orderstatus_id = ? AND delivery_type = 1 AND ready_at IS NULL',
+    { replacements: [orderId, restaurantId, STATUS.ASSIGNED], type: QueryTypes.UPDATE, transaction: t }
+  );
+  if (affected !== 1) throw new OrderStateError('El pedido ya cambió de estado o no se puede modificar');
+  return { id: orderId };
+}
+
+module.exports = { STATUS, TRANSITIONS, ACTOR_RULES, OrderStateError, canTransition, allowedFrom, transition, markReadyAssigned };

@@ -39,6 +39,7 @@ fun DeliveryTheme(content: @Composable () -> Unit) {
 
 fun statusLabel(id: Int) = when (id) {
     OrderStatus.ACCEPTED, OrderStatus.PREPARING -> "Disponible"
+    OrderStatus.DELIVERY_READY -> "Listo para recojo"
     OrderStatus.ASSIGNED -> "Aceptado"
     OrderStatus.PICKED_UP -> "En camino"
     OrderStatus.DELIVERED -> "Entregado"
@@ -48,6 +49,7 @@ fun statusLabel(id: Int) = when (id) {
 
 fun statusColor(id: Int) = when (id) {
     OrderStatus.ACCEPTED, OrderStatus.PREPARING -> Color(0xFFFF9800)
+    OrderStatus.DELIVERY_READY -> Color(0xFF4CAF50)
     OrderStatus.ASSIGNED -> Color(0xFF2196F3)
     OrderStatus.PICKED_UP -> Color(0xFFFF9800)
     OrderStatus.DELIVERED -> Color(0xFF4CAF50)

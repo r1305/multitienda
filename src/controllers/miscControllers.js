@@ -596,7 +596,7 @@ exports.getDeliveryOrders = async (req, res) => {
     const ignoredIds = new Set(ignored.map((i) => i.order_id));
 
     const orders = await Order.findAll({
-      where: { orderstatus_id: [2, 12], delivery_type: 1 },
+      where: { orderstatus_id: [2, 12, 13], delivery_type: 1 },
       attributes: DELIVERY_ORDER_ATTRS,
       include: [
         { association: 'restaurant', attributes: DELIVERY_RESTAURANT_ATTRS },
@@ -635,7 +635,7 @@ exports.getSingleDeliveryOrder = async (req, res) => {
     });
     if (!order) return res.json(null);
     const assignedId = await getAssignedDeliveryId(orderId);
-    const isAvailable = !assignedId && [2, 12].includes(Number(order.orderstatus_id)) && Number(order.delivery_type) === 1;
+    const isAvailable = !assignedId && [2, 12, 13].includes(Number(order.orderstatus_id)) && Number(order.delivery_type) === 1;
     if (assignedId !== Number(req.user.id) && !isAvailable) {
       return res.status(403).json(null);
     }
@@ -708,7 +708,7 @@ exports.acceptToDeliver = async (req, res) => {
       const existing = await AcceptDelivery.findOne({ where: { order_id: orderId }, transaction: t, lock: true });
       if (existing) return false;
       try {
-        await states.transition(orderId, [states.STATUS.ACCEPTED, states.STATUS.PREPARING], states.STATUS.ASSIGNED, 'delivery', t, { where: { delivery_type: 1 } });
+        await states.transition(orderId, [states.STATUS.ACCEPTED, states.STATUS.PREPARING, states.STATUS.DELIVERY_READY], states.STATUS.ASSIGNED, 'delivery', t, { where: { delivery_type: 1 } });
       } catch (err) {
         if (err instanceof states.OrderStateError) return false;
         throw err;

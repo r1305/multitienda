@@ -133,8 +133,8 @@ test('markSelfpickupOrderReady exige delivery_type=2', async () => {
   assert.strictEqual(ok.body.success, true);
 });
 
-test('markDeliveryOrderReady avisa a cliente y repartidor solo en delivery y estado válido', async () => {
-  state.events = [];
+test('markDeliveryOrderReady: 2/12 -> 13 persistente, avisa a cliente y repartidor y solo en domicilio', async () => {
+  state.sql = []; state.events = []; state.affected = 1;
   const call = async (order) => {
     state.order = order;
     const res = fakeRes();
@@ -142,16 +142,72 @@ test('markDeliveryOrderReady avisa a cliente y repartidor solo en delivery y est
     return res;
   };
   assert.strictEqual((await call({ id: 40, user_id: 2, delivery_type: 2, orderstatus_id: 2 })).statusCode, 409);
-  for (const bad of [1, 4, 5, 6, 7]) {
-    assert.strictEqual((await call({ id: 40, user_id: 2, delivery_type: 1, orderstatus_id: bad })).statusCode, 409, `estado ${bad}`);
+  assert.strictEqual(state.sql.filter((s) => /^UPDATE orders/.test(s.sql)).length, 0);
+  assert.deepStrictEqual(state.events, []);
+  const ok = await call({ id: 41, user_id: 2, delivery_type: 1, orderstatus_id: 12, unique_order_id: 'OD-41' });
+  assert.strictEqual(ok.body.success, true);
+  const upd = state.sql.find((s) => /^UPDATE orders/.test(s.sql));
+  assert.deepStrictEqual(upd.opts.replacements, [13, 41, [2, 12], 5, 1]);
+  assert.match(upd.sql, /ready_at = NOW\(\).*ready_at IS NULL/);
+  assert.deepStrictEqual(state.events, [['customer', 'ready', 41], ['delivery_ready', 41]]);
+});
+
+test('markDeliveryOrderReady con repartidor asignado (3): solo guarda ready_at sin cambiar el estado; segunda vez (ready_at puesto) responde 409', async () => {
+  state.sql = []; state.events = []; state.affected = 1;
+  state.order = { id: 45, user_id: 2, delivery_type: 1, orderstatus_id: 3, ready_at: null, unique_order_id: 'OD-45' };
+  const first = fakeRes();
+  await controller.markDeliveryOrderReady({ user, body: { order_id: 45 } }, first);
+  assert.strictEqual(first.body.success, true);
+  const mark = state.sql.find((s) => /^UPDATE orders/.test(s.sql));
+  assert.ok(!/orderstatus_id = \?/.test(mark.sql.split('WHERE')[0]), 'no cambia el estado');
+  assert.match(mark.sql, /SET ready_at = NOW\(\), updated_at = NOW\(\) WHERE id = \? AND restaurant_id = \? AND orderstatus_id = \? AND delivery_type = 1 AND ready_at IS NULL/);
+  assert.deepStrictEqual(mark.opts.replacements, [45, 5, 3]);
+  assert.deepStrictEqual(state.events, [['customer', 'ready', 45], ['delivery_ready', 45]]);
+  state.sql = []; state.events = [];
+  state.order = { id: 45, user_id: 2, delivery_type: 1, orderstatus_id: 3, ready_at: '2026-11-29 10:00:00' };
+  const second = fakeRes();
+  await controller.markDeliveryOrderReady({ user, body: { order_id: 45 } }, second);
+  assert.strictEqual(second.statusCode, 409);
+  assert.strictEqual(state.sql.filter((s) => /^UPDATE orders/.test(s.sql)).length, 0);
+  assert.deepStrictEqual(state.events, []);
+  state.affected = 0;
+  state.order = { id: 45, user_id: 2, delivery_type: 1, orderstatus_id: 3, ready_at: null };
+  const race = fakeRes();
+  await controller.markDeliveryOrderReady({ user, body: { order_id: 45 } }, race);
+  assert.strictEqual(race.statusCode, 409);
+  assert.deepStrictEqual(state.events, []);
+});
+
+test('markDeliveryOrderReady dos veces o desde otro estado responde 409 y no avisa de nuevo', async () => {
+  state.sql = []; state.events = []; state.affected = 0;
+  for (const st of [13, 3, 4, 1]) {
+    state.order = { id: 42, user_id: 2, delivery_type: 1, orderstatus_id: st };
+    const res = fakeRes();
+    await controller.markDeliveryOrderReady({ user, body: { order_id: 42 } }, res);
+    assert.strictEqual(res.statusCode, 409, `estado ${st}`);
   }
   assert.deepStrictEqual(state.events, []);
-  const ok = await call({ id: 41, user_id: 2, delivery_type: 1, orderstatus_id: 3, unique_order_id: 'OD-41' });
-  assert.strictEqual(ok.body.success, true);
-  assert.deepStrictEqual(state.events, [['customer', 'ready', 41], ['delivery_ready', 41]]);
-  const again = await call({ id: 41, user_id: 2, delivery_type: 1, orderstatus_id: 3 });
-  assert.strictEqual(again.statusCode, 429);
-  assert.strictEqual(state.events.length, 2);
+});
+
+test('autorecojo en 7: marcar listo otra vez responde 409', async () => {
+  state.sql = []; state.events = []; state.affected = 0;
+  state.order = { id: 43, user_id: 2, delivery_type: 2, orderstatus_id: 7 };
+  const res = fakeRes();
+  await controller.markSelfpickupOrderReady({ user, body: { order_id: 43 } }, res);
+  assert.strictEqual(res.statusCode, 409);
+  assert.deepStrictEqual(state.events, []);
+});
+
+test('la tienda no puede cancelar un pedido listo: 7 (autorecojo) y 13 (domicilio) responden 409 sin reembolso', async () => {
+  for (const st of [7, 13]) {
+    state.sql = []; state.events = []; state.affected = 1;
+    state.order = { id: 44, user_id: 2, orderstatus_id: st, wallet_amount: '10.00', unique_order_id: 'OD-44' };
+    const res = fakeRes();
+    await controller.cancelOrder({ user, body: { order_id: 44 } }, res);
+    assert.strictEqual(res.statusCode, 409, `estado ${st}`);
+    assert.strictEqual(state.sql.filter((q) => /^UPDATE orders/.test(q.sql)).length, 0);
+    assert.deepStrictEqual(state.events, []);
+  }
 });
 
 test('cancelOrder de la tienda reembolsa y notifica al cliente', async () => {

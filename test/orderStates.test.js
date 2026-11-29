@@ -225,3 +225,86 @@ test('attemptLimiter expira la ventana sin timers', () => {
   assert.strictEqual(l.isBlocked('k', 20), true);
   assert.strictEqual(l.isBlocked('k', 2000), false);
 });
+
+test('estado 13 (domicilio listo): la tienda lo marca solo desde 2/12, el repartidor lo toma, nadie lo cancela salvo admin', async () => {
+  assert.strictEqual(states.STATUS.DELIVERY_READY, 13);
+  assert.notStrictEqual(states.STATUS.DELIVERY_READY, states.STATUS.SELFPICKUP_READY);
+  assert.deepStrictEqual(states.allowedFrom('store', 13, [1, 2, 3, 12, 13]), [2, 12]);
+  assert.ok(!states.canTransition(3, 13));
+  assert.deepStrictEqual(states.TRANSITIONS[3], [4, 6]);
+  assert.deepStrictEqual(states.allowedFrom('delivery', 13, [2, 3, 12]), []);
+  assert.deepStrictEqual(states.allowedFrom('admin', 13, [2, 3, 12]), []);
+  assert.deepStrictEqual(states.allowedFrom('delivery', 3, [13]), [13]);
+  reset();
+  assert.deepStrictEqual(await states.transition({ id: 5 }, [13], 3, 'delivery', null, { where: { delivery_type: 1 } }), { id: 5, from: [13], to: 3 });
+  assert.deepStrictEqual(state.sql[0].opts.replacements, [3, 5, [13], 1]);
+  reset();
+  await states.transition({ id: 5 }, [3], 4, 'delivery', null);
+  assert.deepStrictEqual(state.sql[0].opts.replacements, [4, 5, [3]]);
+  assert.ok(!/ready_at/.test(state.sql[0].sql));
+});
+
+test('2/12 -> 13 por la tienda: guarda ready_at y exige ready_at nulo; 3 no es origen de 13', async () => {
+  reset();
+  assert.deepStrictEqual(await states.transition({ id: 9 }, [2, 3, 12], 13, 'store', null, { where: { restaurant_id: 5, delivery_type: 1 } }), { id: 9, from: [2, 12], to: 13 });
+  assert.match(state.sql[0].sql, /SET orderstatus_id = \?, ready_at = NOW\(\), updated_at = NOW\(\) WHERE id = \? AND orderstatus_id IN \(\?\) AND ready_at IS NULL AND restaurant_id = \? AND delivery_type = \?/);
+  assert.deepStrictEqual(state.sql[0].opts.replacements, [13, 9, [2, 12], 5, 1]);
+  reset();
+  await assert.rejects(states.transition({ id: 9 }, [3], 13, 'store', null), (e) => e instanceof states.OrderStateError && e.status === 409);
+  assert.strictEqual(state.sql.length, 0);
+  reset();
+  state.affected = 0;
+  await assert.rejects(states.transition({ id: 9 }, [2, 12], 13, 'store', null), (e) => e instanceof states.OrderStateError && e.status === 409);
+  reset();
+  await states.transition({ id: 9 }, [13], 3, 'delivery', null);
+  assert.ok(!/ready_at/.test(state.sql[0].sql));
+});
+
+test('markReadyAssigned: 3 con ready_at nulo solo guarda ready_at (estado sigue 3); si ya estaba marcado o cambió, 409', async () => {
+  reset();
+  assert.deepStrictEqual(await states.markReadyAssigned({ id: 9 }, 5), { id: 9 });
+  assert.match(state.sql[0].sql, /^UPDATE orders SET ready_at = NOW\(\), updated_at = NOW\(\) WHERE id = \? AND restaurant_id = \? AND orderstatus_id = \? AND delivery_type = 1 AND ready_at IS NULL$/);
+  assert.ok(!/SET orderstatus_id/.test(state.sql[0].sql));
+  assert.deepStrictEqual(state.sql[0].opts.replacements, [9, 5, 3]);
+  reset();
+  state.affected = 0;
+  await assert.rejects(states.markReadyAssigned({ id: 9 }, 5), (e) => e instanceof states.OrderStateError && e.status === 409);
+  await assert.rejects(states.markReadyAssigned({ id: 0 }, 5), (e) => e.status === 400);
+});
+
+test('repartidor 3 -> 4 (pickedup) no toca ready_at aunque el pedido ya estuviera marcado listo', async () => {
+  reset();
+  await states.transition({ id: 9 }, [3], 4, 'delivery', null);
+  assert.deepStrictEqual(state.sql[0].opts.replacements, [4, 9, [3]]);
+  assert.ok(!/ready_at/.test(state.sql[0].sql));
+});
+
+test('estados listos (7 autorecojo y 13 domicilio): ni tienda ni cliente ni repartidor cancelan; tampoco se vuelve a marcar listo', async () => {
+  for (const from of [7, 13]) {
+    for (const actor of ['store', 'customer', 'delivery']) {
+      reset();
+      await assert.rejects(
+        states.transition({ id: 6 }, [from], 6, actor, null),
+        (e) => e instanceof states.OrderStateError && e.status === 409,
+        `${actor} cancela ${from}`
+      );
+      assert.strictEqual(state.sql.length, 0);
+    }
+  }
+  for (const to of [7, 13]) {
+    reset();
+    await assert.rejects(states.transition({ id: 6 }, [7, 13], to, 'store', null), (e) => e.status === 409);
+    assert.strictEqual(state.sql.length, 0);
+  }
+  reset();
+  await assert.rejects(states.transition({ id: 6 }, [13], 4, 'delivery', null), (e) => e.status === 409);
+  assert.ok(states.canTransition(13, 6), 'el admin conserva la cancelación como excepción');
+  assert.deepStrictEqual(states.allowedFrom('admin', 6, [13]), [13]);
+});
+
+test('13 -> 3 -> 4: el repartidor toma el pedido listo y luego lo recoge', async () => {
+  reset();
+  await states.transition({ id: 8 }, [13], 3, 'delivery', null);
+  await states.transition({ id: 8 }, [3], 4, 'delivery', null);
+  assert.strictEqual(state.sql.length, 2);
+});

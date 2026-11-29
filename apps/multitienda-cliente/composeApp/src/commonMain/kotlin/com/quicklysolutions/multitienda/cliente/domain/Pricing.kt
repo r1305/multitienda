@@ -99,17 +99,17 @@ object OrderStatus {
     fun label(id: Int): String = when (id) {
         1 -> "Recibida"; 2 -> "Aceptado"; 3, 4 -> "En camino"; 5 -> "Entregado"; 6 -> "Cancelado"
         7 -> "Listo para recojo"; 8 -> "Pago pendiente"; 9 -> "Pago fallido"; 10 -> "Programado"; 11 -> "Confirmado"
-        12 -> "En preparación"; else -> "Desconocido"
+        12 -> "En preparación"; 13 -> "Listo para recojo"; else -> "Desconocido"
     }
 
     /** Color ARGB del chip de estado (mismos colores que la web). */
     fun color(id: Int): Long = when (id) {
-        1, 11 -> 0xFF2196F3; 2, 3, 4, 12 -> 0xFFFF9800; 5, 7 -> 0xFF4CAF50
+        1, 11 -> 0xFF2196F3; 2, 3, 4, 12 -> 0xFFFF9800; 5, 7, 13 -> 0xFF4CAF50
         6, 9 -> 0xFFF44336; 10 -> 0xFF9C27B0; else -> 0xFF9E9E9E
     }
 
     /** Pedido en curso (pages.js OrderDetailPage.isRunning). */
-    fun isRunning(id: Int): Boolean = id in listOf(1, 2, 3, 4, 7, 8, 12)
+    fun isRunning(id: Int): Boolean = id in listOf(1, 2, 3, 4, 7, 8, 12, 13)
 
     /** El cliente solo cancela en estado 1 (recibida) o 10 (programada) (orderStates.js ACTOR_RULES.customer). */
     fun canCancel(id: Int): Boolean = id == 1 || id == 10

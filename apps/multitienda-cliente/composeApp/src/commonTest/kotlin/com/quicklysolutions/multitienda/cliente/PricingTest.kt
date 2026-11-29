@@ -137,6 +137,10 @@ class PricingTest {
         assertFalse(OrderStatus.canCancel(2))
         assertFalse(OrderStatus.canCancel(5))
         assertTrue(OrderStatus.isRunning(12))
+        assertTrue(OrderStatus.isRunning(13))
+        assertFalse(OrderStatus.canCancel(7))
+        assertFalse(OrderStatus.canCancel(13))
+        assertFalse(OrderStatus.isTrackable(13))
         assertFalse(OrderStatus.isRunning(5))
         assertFalse(OrderStatus.isRunning(6))
         assertTrue(OrderStatus.isTrackable(4))
@@ -145,6 +149,8 @@ class PricingTest {
         assertFalse(OrderStatus.canRate(Order(statusId = 6)))
         assertEquals("En camino", OrderStatus.label(3))
         assertEquals("Listo para recojo", OrderStatus.label(7))
+        assertEquals("Listo para recojo", OrderStatus.label(13))
+        assertEquals(OrderStatus.color(7), OrderStatus.color(13))
     }
 
     @Test

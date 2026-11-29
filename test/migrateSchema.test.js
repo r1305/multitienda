@@ -26,7 +26,7 @@ const { run } = require('../migrate');
 const REQUIRED_COLUMNS = [
   'restaurants.business_type_id', 'popular_geo_places.is_default', 'users.pin_code',
   'restaurants.is_pureveg', 'restaurants.is_schedulable', 'restaurants.schedule_data', 'delivery_guy_details.commission_type', 'addon_categories.type',
-  'restaurant_category_restaurant.created_at',
+  'restaurant_category_restaurant.created_at', 'orders.ready_at',
 ];
 
 test('migrate: crea tablas faltantes y añade columnas que no existen', async () => {
