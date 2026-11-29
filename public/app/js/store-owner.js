@@ -1,11 +1,17 @@
 // ==================== STORE OWNER APP PAGES ====================
 
+// Avisa si sube el último id (pedido nuevo, también con autoaceptación) o si sube el número por aceptar (pago confirmado tarde de un pedido con id menor).
+function nextOrderAlert(prev, id, count) {
+  return { notify: prev !== null && (id > prev.id || count > prev.count), state: { id: Math.max(prev ? prev.id : 0, id), count } };
+}
+
 // Alerta de pedidos nuevos: sondeo cada 20 s SOLO con la pestaña visible (sin timers en el servidor).
 const StoreOrderAlerts = (() => {
   const POLL_MS = 20000;
+  const SOUND_KEY = 'storeOwnerSoundOn';
   let timer = null;
   let wanted = false;
-  let lastId = null;
+  let last = null;
   let audioCtx = null;
   let bound = false;
   let prompt = null;
@@ -29,17 +35,28 @@ const StoreOrderAlerts = (() => {
 
   function hidePrompt() { if (prompt) { prompt.remove(); prompt = null; } }
 
-  function unlockAudio() {
+  function soundPref() { try { return localStorage.getItem(SOUND_KEY) === '1'; } catch (e) { return false; } }
+
+  function ensureCtx() {
     try {
       if (!audioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (Ctx) audioCtx = new Ctx();
       }
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-      if (audioCtx && pendingBeep) { pendingBeep = false; beep(); }
-      if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+      if (audioCtx && audioCtx.state === 'suspended') return Promise.resolve(audioCtx.resume()).catch(() => {});
     } catch (e) {}
-    hidePrompt();
+    return Promise.resolve();
+  }
+
+  function unlockAudio() {
+    if (audioReady() && !pendingBeep && !prompt) return;
+    ensureCtx().then(() => {
+      if (!audioReady()) { showPrompt('Toca aquí para activar el sonido de pedidos nuevos'); return; }
+      try { localStorage.setItem(SOUND_KEY, '1'); } catch (e) {}
+      if (pendingBeep) { pendingBeep = false; beep(); }
+      hidePrompt();
+    });
+    try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
   }
 
   function beep() {
@@ -65,7 +82,7 @@ const StoreOrderAlerts = (() => {
   function notify(total) {
     if (audioReady()) beep();
     else { pendingBeep = true; showPrompt('Nuevo pedido por aceptar · toca para activar el sonido'); }
-    const body = total > 1 ? `Tienes ${total} pedidos por aceptar` : 'Tienes un pedido nuevo por aceptar';
+    const body = total > 1 ? `Tienes ${total} pedidos por aceptar` : total === 1 ? 'Tienes un pedido nuevo por aceptar' : 'Tienes un pedido nuevo';
     try {
       if (window.PushNotifications && PushNotifications.showLocal) PushNotifications.showLocal('Nuevo pedido', { body, tag: 'store-new-order' });
       else if ('Notification' in window && Notification.permission === 'granted') new Notification('Nuevo pedido', { body });
@@ -81,8 +98,9 @@ const StoreOrderAlerts = (() => {
       const n = Number(res && res.count);
       if (!Number.isFinite(n)) return;
       const id = Number(res && res.latest_id) || 0;
-      if (lastId !== null && id > lastId) notify(n);
-      lastId = Math.max(lastId || 0, id);
+      const r = nextOrderAlert(last, id, n);
+      last = r.state;
+      if (r.notify) notify(n);
     } catch (e) {}
   }
 
@@ -105,13 +123,14 @@ const StoreOrderAlerts = (() => {
       document.addEventListener('keydown', unlockAudio);
       bound = true;
     }
-    if (!audioReady()) showPrompt('Toca aquí para activar el sonido de pedidos nuevos');
+    // Con permiso de audio del sitio el contexto arranca solo; si no, y ya se activó antes, se reanuda en el primer clic sin aviso.
+    ensureCtx().then(() => { if (wanted && !audioReady() && !soundPref()) showPrompt('Toca aquí para activar el sonido de pedidos nuevos'); });
     arm();
   }
 
   function stop() {
     wanted = false;
-    lastId = null;
+    last = null;
     hidePrompt();
     clear();
     if (bound) {

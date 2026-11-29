@@ -169,15 +169,16 @@ exports.markOrderPreparing = async (req, res) => {
   }
 };
 
-// Pedidos que esperan la aceptación de la tienda (1 nuevo, 10 programado sin confirmar); con autoaceptación
-// nunca quedan en esos estados. latest_id permite avisar aunque otro pedido se haya aceptado en el mismo intervalo.
+// count: pedidos que esperan la aceptación de la tienda (1 nuevo, 10 programado sin confirmar).
+// latest_id: último pedido real (ya pagado y no cancelado), para avisar también con autoaceptación.
 exports.newOrdersCount = async (req, res) => {
   try {
     const restaurant = await getOwnerRestaurant(req.user.id);
     if (!restaurant) return res.status(403).json({ success: false, count: 0 });
+    const S = states.STATUS;
     const [[row]] = await sequelize.query(
-      'SELECT COUNT(*) AS c, MAX(id) AS m FROM orders WHERE restaurant_id = ? AND orderstatus_id IN (?, ?)',
-      { replacements: [restaurant.id, states.STATUS.PENDING, states.STATUS.SCHEDULED_PENDING] }
+      'SELECT SUM(orderstatus_id IN (?, ?)) AS c, MAX(CASE WHEN orderstatus_id NOT IN (?, ?, ?) THEN id END) AS m FROM orders WHERE restaurant_id = ?',
+      { replacements: [S.PENDING, S.SCHEDULED_PENDING, S.PAYMENT_PENDING, S.PAYMENT_FAILED, S.CANCELLED, restaurant.id] }
     );
     res.json({ success: true, count: Number(row && row.c) || 0, latest_id: Number(row && row.m) || 0 });
   } catch (err) {

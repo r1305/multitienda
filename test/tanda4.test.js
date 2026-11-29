@@ -208,14 +208,21 @@ test('markOrderPreparing devuelve 409 si el pedido ya no está en estado 2', asy
 });
 
 // ─── Alerta de pedidos nuevos ────────────────────────────────────────────────
-test('newOrdersCount cuenta solo pedidos por aceptar (1 y 10) de la tienda del dueño', async () => {
+test('newOrdersCount cuenta por aceptar (1 y 10) y latest_id ignora pago pendiente/fallido/cancelado', async () => {
   state.queries = [];
-  state.handler = (sql) => (/COUNT\(\*\) AS c, MAX\(id\) AS m FROM orders/.test(sql) ? [[{ c: 3, m: 41 }]] : undefined);
+  state.handler = (sql) => (/AS c, MAX\(CASE WHEN .* AS m FROM orders/.test(sql) ? [[{ c: '3', m: 41 }]] : undefined);
   const res = fakeRes();
   await storeOwner.newOrdersCount({ user: { id: 9 } }, res);
   assert.deepStrictEqual(res.body, { success: true, count: 3, latest_id: 41 });
-  const q = state.queries.find((x) => /FROM orders WHERE restaurant_id = \? AND orderstatus_id IN/.test(x.sql));
-  assert.deepStrictEqual(q.opts.replacements, [5, 1, 10]);
+  const q = state.queries.find((x) => /FROM orders WHERE restaurant_id = \?$/.test(x.sql));
+  assert.deepStrictEqual(q.opts.replacements, [1, 10, 8, 9, 6, 5]);
+});
+
+test('newOrdersCount con autoaceptación: count 0 pero latest_id avanza', async () => {
+  state.handler = (sql) => (/FROM orders WHERE restaurant_id/.test(sql) ? [[{ c: null, m: 50 }]] : undefined);
+  const res = fakeRes();
+  await storeOwner.newOrdersCount({ user: { id: 9 } }, res);
+  assert.deepStrictEqual(res.body, { success: true, count: 0, latest_id: 50 });
 });
 
 // ─── ETA ─────────────────────────────────────────────────────────────────────
@@ -384,4 +391,24 @@ test('replyToRating filtra por restaurant_id de la tienda y exige pedido entrega
   res = fakeRes();
   await storeOwner.replyToRating({ user: { id: 9 }, body: { rating_id: 8, reply: '   ' } }, res);
   assert.strictEqual(res.statusCode, 422);
+});
+
+test('nextOrderAlert avisa con pago tardío (sube count sin subir latest_id) y no en la primera lectura', () => {
+  const fs = require('fs');
+  const vm = require('vm');
+  const ctx = { window: {} };
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../public/app/js/store-owner.js'), 'utf8'), ctx);
+  const next = ctx.nextOrderAlert;
+  let r = next(null, 41, 1);
+  assert.strictEqual(r.notify, false);
+  r = next(r.state, 41, 1);
+  assert.strictEqual(r.notify, false);
+  r = next(r.state, 41, 2);
+  assert.strictEqual(r.notify, true);
+  r = next(r.state, 41, 1);
+  assert.strictEqual(r.notify, false);
+  r = next(r.state, 42, 0);
+  assert.strictEqual(r.notify, true);
+  assert.deepStrictEqual({ ...r.state }, { id: 42, count: 0 });
 });
