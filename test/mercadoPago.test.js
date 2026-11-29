@@ -166,6 +166,9 @@ test('secretBox falla sin MP_ENCRYPTION_KEY o con una clave de largo inválido',
 
 test('place-order con Mercado Pago crea la preferencia con el precio del servidor y no notifica a la tienda', async () => {
   resetOrder();
+  const storeHours = require('../src/helpers/storeHours');
+  const scheduleDate = storeHours.limaDate(Date.now() + 86400000);
+  state.restaurant = { id: 5, auto_acceptable: false, is_schedulable: true, schedule_data: JSON.stringify(Object.fromEntries(storeHours.DAYS.map((d) => [d, [{ open: '00:00', close: '00:00' }]]))) };
   const fetch = mockFetch(() => ({ status: 201, json: { id: 'pref-1', init_point: 'https://www.mercadopago.com.pe/checkout/v1/redirect?pref_id=pref-1' } }));
   const prev = globalThis.fetch;
   globalThis.fetch = fetch;
@@ -176,7 +179,7 @@ test('place-order con Mercado Pago crea la preferencia con el precio del servido
       body: {
         order: [{ id: 1, restaurant_id: 5, quantity: 1, price: 1 }],
         total: { totalPrice: 1 }, method: 'mercadopago', delivery_type: 2, payment_token: 'falso-del-cliente',
-        schedule_date: '2026-10-20', schedule_slot: { open: '10:00' },
+        schedule_date: scheduleDate, schedule_slot: '10:00-11:00',
       },
     }, res);
     assert.strictEqual(res.body.success, true, JSON.stringify(res.body));

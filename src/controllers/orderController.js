@@ -12,6 +12,7 @@ const mp = require('../helpers/mercadoPago');
 const { publishOrderState } = require('../helpers/orderRealtime');
 const chatRealtime = require('../helpers/chatRealtime');
 const firebaseConfig = require('../helpers/firebaseConfig');
+const storeHours = require('../helpers/storeHours');
 
 async function getSettings() {
   const cache = require('../helpers/cache');
@@ -56,6 +57,13 @@ exports.placeOrder = async (req, res) => {
     if (!restaurant_id) throw new rules.OrderValidationError('Tienda inválida');
     const restaurant = await Restaurant.findByPk(restaurant_id);
     if (!restaurant) throw new rules.OrderValidationError('La tienda no existe');
+    const wantsSchedule = !!(schedule_date || schedule_slot);
+    if (wantsSchedule) {
+      if (!restaurant.is_schedulable) return res.status(422).json({ success: false, message: 'Esta tienda no acepta pedidos programados' });
+      if (!storeHours.isValidSlot(restaurant.schedule_data, schedule_date, schedule_slot)) {
+        return res.status(422).json({ success: false, message: 'El horario elegido no está disponible. Elige otro.' });
+      }
+    }
 
     const deliveryType = Number(delivery_type);
     if (![1, 2].includes(deliveryType)) throw new rules.OrderValidationError('Tipo de entrega inválido');
@@ -80,7 +88,7 @@ exports.placeOrder = async (req, res) => {
     } else if (restaurant.auto_acceptable) {
       orderstatus_id = 2;
     }
-    if (schedule_date && schedule_slot) {
+    if (wantsSchedule) {
       is_scheduled = true;
       // Programado: con autoaceptación queda confirmado (11) y se libera a los repartidores a su hora
       orderstatus_id = restaurant.auto_acceptable ? 11 : 10;
@@ -145,8 +153,8 @@ exports.placeOrder = async (req, res) => {
         : location), delivery_type: deliveryType,
       delivery_pin: require('crypto').randomInt(10000, 100000).toString(),
       order_comment, distance, cash_change_amount: cash_change_amount || null,
-      is_scheduled, schedule_date: schedule_date ? JSON.stringify(schedule_date) : null,
-      schedule_slot: schedule_slot ? JSON.stringify(schedule_slot) : null,
+      is_scheduled, schedule_date: is_scheduled ? JSON.stringify(schedule_date.trim()) : null,
+      schedule_slot: is_scheduled ? JSON.stringify(schedule_slot.trim()) : null,
       zone_id: restaurant.zone_id || null, payable,
     }, { transaction: t });
 

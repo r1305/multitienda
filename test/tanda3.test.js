@@ -115,6 +115,22 @@ test('M4 updateStore rechaza cargo negativo y distancia extra <= 0', async () =>
   assert.ok(state.sql.some((s) => /^UPDATE restaurants/.test(s.sql)));
 });
 
+test('updateStore guarda el horario normalizado, rechaza horario inválido y lee checkbox "false" de FormData como 0', async () => {
+  let res = fakeRes();
+  state.sql = [];
+  await owner.updateStore({ user: { id: 9 }, body: { schedule_data: '{"monday":[{"open":"22:00","close":"02:00"}]}' } }, res);
+  assert.strictEqual(res.statusCode, 422);
+  assert.ok(!state.sql.some((s) => /^UPDATE restaurants/.test(s.sql)));
+  res = fakeRes();
+  await owner.updateStore({ user: { id: 9 }, body: { schedule_data: '{"monday":[{"open":"9:00","close":"18:00"}]}', is_schedulable: 'false', auto_acceptable: 'true' } }, res);
+  assert.strictEqual(res.body.success, true);
+  const upd = state.sql.find((s) => /^UPDATE restaurants/.test(s.sql));
+  assert.match(upd.sql, /schedule_data=\?/);
+  const r = upd.opts.replacements;
+  assert.strictEqual(r[r.length - 2], '{"monday":[{"open":"09:00","close":"18:00"}]}');
+  assert.deepStrictEqual(r.slice(18, 20), [1, 0]);
+});
+
 test('M3 el dueno no puede reabrir una tienda deshabilitada por el admin', async () => {
   state.owner = { id: 5, is_accepted: 0, is_active: 0 };
   state.sql = [];

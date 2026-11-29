@@ -994,6 +994,18 @@ const StoreOwnerSettingsPage = {
               <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px"><input type="checkbox" v-model="form.is_schedulable"> Permitir pedidos programados</label>
             </div>
           </div>
+          <div class="so-card">
+            <div class="so-card-header">Horario de atención</div>
+            <div class="so-card-body" style="display:flex;flex-direction:column;gap:8px">
+              <div style="font-size:12px;color:#757575">Hora de Lima. Los pedidos programados se ofrecen en rangos de 1 hora dentro de este horario. Cierre 00:00 = medianoche.</div>
+              <div v-for="h in hours" :key="h.day" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px">
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;width:110px"><input type="checkbox" v-model="h.enabled"> {{h.label}}</label>
+                <input type="time" v-model="h.open" :disabled="!h.enabled" style="padding:6px;border:1px solid #e0e0e0;border-radius:6px">
+                <span>a</span>
+                <input type="time" v-model="h.close" :disabled="!h.enabled" style="padding:6px;border:1px solid #e0e0e0;border-radius:6px">
+              </div>
+            </div>
+          </div>
           <div style="padding:16px 0 20px">
             <button class="so-btn so-btn-primary" style="width:100%;justify-content:center;padding:14px" @click="save" :disabled="saving"><i class="fas fa-save"></i> {{saving?'Guardando...':'Guardar Cambios'}}</button>
           </div>
@@ -1002,7 +1014,7 @@ const StoreOwnerSettingsPage = {
         </template>
       </div>
     </div>`,
-  data() { return { store: {}, form: {}, businessTypes: [], loading: true, saving: false, imageFile: null, successMsg: '', errorMsg: '' }; },
+  data() { return { store: {}, form: {}, hours: [], businessTypes: [], loading: true, saving: false, imageFile: null, successMsg: '', errorMsg: '' }; },
   mounted() { if (!localStorage.getItem('storeOwnerToken')) { this.$router.push('/store-owner'); return; } this.load(); },
   methods: {
     async load() {
@@ -1026,6 +1038,12 @@ const StoreOwnerSettingsPage = {
             auto_acceptable: !!res.restaurant.auto_acceptable, is_schedulable: !!res.restaurant.is_schedulable,
             prep_minutes: res.restaurant.prep_minutes === null || res.restaurant.prep_minutes === undefined ? 20 : res.restaurant.prep_minutes
           };
+          let sched = {};
+          try { sched = JSON.parse(res.restaurant.schedule_data || '{}') || {}; } catch(e) {}
+          this.hours = [['monday','Lunes'],['tuesday','Martes'],['wednesday','Miércoles'],['thursday','Jueves'],['friday','Viernes'],['saturday','Sábado'],['sunday','Domingo']].map(([day, label]) => {
+            const r = Array.isArray(sched[day]) && sched[day][0];
+            return { day, label, enabled: !!r, open: (r && r.open) || '09:00', close: (r && r.close) || '22:00' };
+          });
         }
       } catch(e) { console.error(e); }
       this.loading = false;
@@ -1038,6 +1056,7 @@ const StoreOwnerSettingsPage = {
         const fd = new FormData();
         fd.append('token', token);
         Object.keys(this.form).forEach(k => { fd.append(k, this.form[k]); });
+        if (this.hours.length) fd.append('schedule_data', JSON.stringify(Object.fromEntries(this.hours.filter(h => h.enabled).map(h => [h.day, [{ open: h.open, close: h.close }]]))));
         if (this.imageFile) fd.append('image', this.imageFile);
         const res = await fetch(`${API.publicApiBase()}/store-owner/update-store`, { method: 'POST', headers: { 'Authorization': 'Bearer ' + token }, body: fd }).then(r => r.json());
         if (res.success) this.successMsg = 'Cambios guardados!';

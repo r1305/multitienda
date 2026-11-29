@@ -798,6 +798,8 @@ const columns = [
   { table: 'users', column: 'pin_code', ddl: 'ALTER TABLE users ADD COLUMN pin_code VARCHAR(50) NULL' },
   { table: 'restaurants', column: 'business_type_id', ddl: 'ALTER TABLE restaurants ADD COLUMN business_type_id INT UNSIGNED NULL' },
   { table: 'restaurants', column: 'is_pureveg', ddl: 'ALTER TABLE restaurants ADD COLUMN is_pureveg TINYINT(1) DEFAULT 0' },
+  { table: 'restaurants', column: 'is_schedulable', ddl: 'ALTER TABLE restaurants ADD COLUMN is_schedulable TINYINT(1) DEFAULT 0' },
+  { table: 'restaurants', column: 'schedule_data', ddl: 'ALTER TABLE restaurants ADD COLUMN schedule_data TEXT NULL' },
   { table: 'restaurants', column: 'is_sms_notifiable', ddl: 'ALTER TABLE restaurants ADD COLUMN is_sms_notifiable TINYINT(1) DEFAULT 0' },
   { table: 'restaurants', column: 'custom_featured_name', ddl: 'ALTER TABLE restaurants ADD COLUMN custom_featured_name VARCHAR(255) NULL' },
   { table: 'restaurants', column: 'custom_message_on_list', ddl: 'ALTER TABLE restaurants ADD COLUMN custom_message_on_list TEXT NULL' },

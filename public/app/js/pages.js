@@ -683,9 +683,16 @@ const CheckoutPage = {
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
             <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:14px"><input type="checkbox" v-model="isScheduled"> Programar pedido</label>
           </div>
-          <div v-if="isScheduled" style="display:flex;gap:8px;flex-wrap:wrap">
-            <input type="date" v-model="scheduleDate" :min="todayDate" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:14px">
-            <input type="time" v-model="scheduleTime" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:14px">
+          <div v-if="isScheduled">
+            <div v-if="!scheduleDays.length" style="font-size:13px;color:var(--muted)">La tienda no tiene horarios disponibles para programar.</div>
+            <template v-else>
+              <select v-model="scheduleDate" @change="scheduleTime = ''" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:14px">
+                <option v-for="d in scheduleDays" :key="d.date" :value="d.date">{{dayLabel(d.date)}}</option>
+              </select>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+                <button v-for="s in daySlots" :key="s" type="button" @click="scheduleTime = s" :style="{padding:'8px 10px',borderRadius:'8px',fontSize:'13px',cursor:'pointer',border:'1px solid ' + (scheduleTime === s ? 'var(--primary)' : 'var(--border)'),background:scheduleTime === s ? 'var(--primary)' : 'transparent',color:scheduleTime === s ? '#fff' : 'var(--text)'}">{{slotLabel(s)}}</button>
+              </div>
+            </template>
           </div>
         </div>
         <div class="section-title">Método de pago</div>
@@ -710,10 +717,10 @@ const CheckoutPage = {
     </div>`,
   components: { AppHeader },
   setup() { return { Store }; },
-  data() { return { gateways: [], processing: false, error: '', deliveryCharge: 0, restaurantCharge: 0, addresses: [], selectedAddress: null, isScheduled: false, scheduleDate: '', scheduleTime: '', storeIsSchedulable: false, copied: false }; },
+  data() { return { gateways: [], processing: false, error: '', deliveryCharge: 0, restaurantCharge: 0, addresses: [], selectedAddress: null, isScheduled: false, scheduleDate: '', scheduleTime: '', scheduleDays: [], storeIsSchedulable: false, copied: false }; },
   computed: {
     total() { return Store.cartTotal + this.deliveryCharge + this.restaurantCharge; },
-    todayDate() { return new Date().toISOString().split('T')[0]; }
+    daySlots() { const d = this.scheduleDays.find(x => x.date === this.scheduleDate); return d ? d.slots : []; }
   },
   async mounted() {
     if (!Store.isLoggedIn) return;
@@ -727,13 +734,23 @@ const CheckoutPage = {
         if (info && info.restaurant_charges) this.restaurantCharge = parseFloat(info.restaurant_charges);
         if (info && info.delivery_charges) this.deliveryCharge = parseFloat(info.delivery_charges);
       } catch(e) {}
+      if (this.storeIsSchedulable) {
+        try {
+          const res = await API.post('/get-schedule-slots/' + Store.cart[0].restaurant_id, {});
+          this.scheduleDays = (res && Array.isArray(res.days)) ? res.days : [];
+          if (this.scheduleDays.length) this.scheduleDate = this.scheduleDays[0].date;
+        } catch(e) {}
+      }
     }
   },
   methods: {
+    dayLabel(date) { return new Date(date + 'T12:00:00').toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'short' }); },
+    slotLabel(slot) { return slot.split('-').map(t => { const [h, m] = t.split(':').map(Number); return (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? ' am' : ' pm'); }).join(' - '); },
     gwIcon(name) { return name === 'COD' ? 'fas fa-money-bill' : (name === 'MERCADOPAGO' ? 'fas fa-credit-card' : 'fas fa-wallet'); },
     copyText(text) { navigator.clipboard.writeText(text); this.copied = true; setTimeout(() => { this.copied = false; }, 2000); },
     async pay(method) {
       if (!this.selectedAddress && this.addresses.length) { this.error = 'Selecciona una dirección de entrega'; return; }
+      if (this.isScheduled && (!this.scheduleDate || !this.scheduleTime)) { this.error = 'Elige el día y el horario de tu pedido programado'; return; }
       this.processing = true; this.error = '';
       if (window.PushNotifications && Store.user) PushNotifications.enable(Store.user.id, Store.user.role || 'customer').catch(() => {});
       try {
@@ -753,7 +770,7 @@ const CheckoutPage = {
         if (res && res.success && res.init_point) { Store.clearCart(); window.location.href = res.init_point; }
         else if (res && res.success) { Store.clearCart(); this.$router.push('/order/' + res.data.unique_order_id); }
         else { this.error = res.message || 'Error al procesar la orden'; this.processing = false; }
-      } catch(e) { this.error = 'Error de conexión'; this.processing = false; }
+      } catch(e) { this.error = String(e && e.message).includes('422') ? 'El horario elegido ya no está disponible. Elige otro.' : 'Error de conexión'; this.processing = false; }
     }
   }
 };

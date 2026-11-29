@@ -8,7 +8,7 @@ function stub(relPath, exports) {
   require.cache[file] = { id: file, filename: file, loaded: true, exports };
 }
 
-const state = { orders: {}, addresses: [], created: null, itemsQuery: null, autoAccept: false, notified: [] };
+const state = { orders: {}, addresses: [], created: null, itemsQuery: null, autoAccept: false, notified: [], restaurantExtra: {} };
 
 const fakeTx = () => ({ finished: false, LOCK: { UPDATE: 'UPDATE' }, async commit() { this.finished = 'commit'; }, async rollback() { this.finished = 'rollback'; } });
 
@@ -25,7 +25,7 @@ stub('src/models', {
   OrderItemAddon: { async bulkCreate() {} },
   Restaurant: {
     async findByPk() {
-      return { id: 5, latitude: '-12.0', longitude: '-77.0', delivery_charge_type: 'DYNAMIC', base_delivery_distance: 1, extra_delivery_distance: 1, extra_delivery_charge: 2, base_delivery_charge: '5.00', free_delivery_subtotal: 0, restaurant_charges: 0, auto_acceptable: state.autoAccept, zone_id: null };
+      return { id: 5, latitude: '-12.0', longitude: '-77.0', delivery_charge_type: 'DYNAMIC', base_delivery_distance: 1, extra_delivery_distance: 1, extra_delivery_charge: 2, base_delivery_charge: '5.00', free_delivery_subtotal: 0, restaurant_charges: 0, auto_acceptable: state.autoAccept, zone_id: null, ...state.restaurantExtra };
     },
   },
   Address: { async findAll(q) { return state.addresses.filter((a) => a.user_id === q.where.user_id); } },
@@ -125,6 +125,39 @@ test('placeOrder con autoaceptación avisa a tienda y repartidores; sin ella sol
     assert.deepStrictEqual(state.notified, expected);
   }
   state.autoAccept = false;
+});
+
+test('placeOrder programado: rechaza con 422 si la tienda no lo permite o el slot no es del horario; acepta un slot válido', async () => {
+  const storeHours = require('../src/helpers/storeHours');
+  state.addresses = [farAddress];
+  const allDay = JSON.stringify(Object.fromEntries(storeHours.DAYS.map((d) => [d, [{ open: '00:00', close: '00:00' }]])));
+  const tomorrow = storeHours.limaDate(Date.now() + 86400000);
+  const body = (date, slot) => ({ ...baseBody({ address_id: 9 }), schedule_date: date, schedule_slot: slot });
+  const cases = [
+    [{ is_schedulable: false, schedule_data: allDay }, tomorrow, '10:00-11:00', 422],
+    [{ is_schedulable: true, schedule_data: allDay }, tomorrow, '10:30-11:30', 422],
+    [{ is_schedulable: true, schedule_data: allDay }, '2020-01-01', '10:00-11:00', 422],
+    [{ is_schedulable: true, schedule_data: allDay }, tomorrow, null, 422],
+    [{ is_schedulable: true, schedule_data: null }, tomorrow, '10:00-11:00', 422],
+  ];
+  try {
+    for (const [extra, date, slot, status] of cases) {
+      state.restaurantExtra = extra; state.created = null;
+      const res = fakeRes();
+      await controller.placeOrder({ user: { id: 1, default_address_id: 9 }, body: body(date, slot) }, res);
+      assert.strictEqual(res.statusCode, status, JSON.stringify([extra.is_schedulable, date, slot, res.body]));
+      assert.strictEqual(res.body.success, false);
+      assert.strictEqual(state.created, null);
+    }
+    state.restaurantExtra = { is_schedulable: true, schedule_data: allDay };
+    const res = fakeRes();
+    await controller.placeOrder({ user: { id: 1, default_address_id: 9 }, body: body(tomorrow, '10:00-11:00') }, res);
+    assert.strictEqual(res.body.success, true, res.body.message);
+    assert.strictEqual(state.created.orderstatus_id, 10);
+    assert.strictEqual(state.created.schedule_slot, '"10:00-11:00"');
+  } finally {
+    state.restaurantExtra = {};
+  }
 });
 
 test('pickDeliveryAddress: coincide por coordenadas exactas o usa la predeterminada sin datos', () => {

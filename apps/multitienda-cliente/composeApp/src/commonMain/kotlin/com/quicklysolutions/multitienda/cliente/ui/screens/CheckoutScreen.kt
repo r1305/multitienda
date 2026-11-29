@@ -2,6 +2,7 @@ package com.quicklysolutions.multitienda.cliente.ui.screens
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -44,6 +45,7 @@ import com.quicklysolutions.multitienda.cliente.data.PaymentGateway
 import com.quicklysolutions.multitienda.cliente.data.PlaceOrderRequest
 import com.quicklysolutions.multitienda.cliente.data.PlaceOrderResult
 import com.quicklysolutions.multitienda.cliente.data.RestaurantInfo
+import com.quicklysolutions.multitienda.cliente.data.ScheduleDay
 import com.quicklysolutions.multitienda.cliente.domain.CouponEval
 import com.quicklysolutions.multitienda.cliente.domain.DEFAULT_CASH_METHOD
 import com.quicklysolutions.multitienda.cliente.domain.PENDING_PAYMENT_METHODS
@@ -63,10 +65,16 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
-private data class CheckoutData(val info: RestaurantInfo, val gateways: List<PaymentGateway>, val addresses: List<AddressDto>)
+private data class CheckoutData(val info: RestaurantInfo, val gateways: List<PaymentGateway>, val addresses: List<AddressDto>, val scheduleDays: List<ScheduleDay>)
 
-private val DATE_RE = Regex("""^\d{4}-\d{2}-\d{2}$""")
-private val TIME_RE = Regex("""^\d{1,2}:\d{2}$""")
+private fun slotLabel(slot: String): String = slot.split("-").joinToString(" - ") { t ->
+    val p = t.split(":")
+    val h = p.getOrNull(0)?.toIntOrNull() ?: 0
+    val m = p.getOrNull(1)?.toIntOrNull() ?: 0
+    val minutes = if (m != 0) ":" + m.toString().padStart(2, '0') else ""
+    val suffix = if (h < 12) " am" else " pm"
+    "${if (h % 12 == 0) 12 else h % 12}$minutes$suffix"
+}
 
 @Composable
 fun CheckoutScreen() {
@@ -83,8 +91,9 @@ fun CheckoutScreen() {
                 val gateways = async { app.api.paymentGateways(cart.restaurantId) }
                 val addresses = async { app.api.addresses() }
                 val fresh = async { runCatching { app.refreshUser() } }
+                val schedule = async { info.await().let { i -> if (i.isSchedulable) runCatching { app.api.scheduleSlots(i.id) }.getOrDefault(emptyList()) else emptyList() } }
                 fresh.await()
-                CheckoutData(info.await(), gateways.await(), addresses.await())
+                CheckoutData(info.await(), gateways.await(), addresses.await(), schedule.await())
             }
         }
         LoadView(load) { CheckoutContent(it) }
@@ -109,7 +118,7 @@ private fun CheckoutContent(data: CheckoutData) {
     var comment by remember { mutableStateOf("") }
     var paymentToken by remember { mutableStateOf("") }
     var scheduled by remember { mutableStateOf(false) }
-    var scheduleDate by remember { mutableStateOf("") }
+    var scheduleDate by remember { mutableStateOf(data.scheduleDays.firstOrNull()?.date.orEmpty()) }
     var scheduleTime by remember { mutableStateOf("") }
     var submitting by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -137,7 +146,7 @@ private fun CheckoutContent(data: CheckoutData) {
         if (deliveryType == 1 && operates == false) { error = "Este comercio no entrega en la dirección elegida"; return }
         if (tip == null) { error = "Propina inválida"; return }
         if (split == null) { error = "Saldo insuficiente en la billetera"; return }
-        if (scheduled && (!DATE_RE.matches(scheduleDate.trim()) || !TIME_RE.matches(scheduleTime.trim()))) { error = "Fecha (AAAA-MM-DD) y hora (HH:MM) de programación inválidas"; return }
+        if (scheduled && (scheduleDate.isEmpty() || scheduleTime.isEmpty())) { error = "Elige el día y el horario de tu pedido programado"; return }
         val cash = if (isCash) cashText.trim().replace(',', '.').toDoubleOrNull() else null
         if (cash != null && cash < split.payable) { error = "El monto con el que pagas debe cubrir ${app.price(split.payable)}"; return }
         val where = if (deliveryType == 1) address else null
@@ -209,9 +218,19 @@ private fun CheckoutContent(data: CheckoutData) {
                     Switch(scheduled, { scheduled = it })
                     Text("  Programar pedido")
                 }
-                if (scheduled) Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Field(scheduleDate, { scheduleDate = it }, "Fecha AAAA-MM-DD", Modifier.weight(1f))
-                    Field(scheduleTime, { scheduleTime = it }, "Hora HH:MM", Modifier.weight(1f))
+                if (scheduled && data.scheduleDays.isEmpty()) {
+                    Text("La tienda no tiene horarios disponibles para programar.", Modifier.padding(horizontal = 16.dp), color = Color.Gray)
+                } else if (scheduled) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        data.scheduleDays.forEach { d ->
+                            FilterChip(scheduleDate == d.date, { scheduleDate = d.date; scheduleTime = "" }, { Text(d.date.substring(8, 10) + "/" + d.date.substring(5, 7)) })
+                        }
+                    }
+                    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        data.scheduleDays.firstOrNull { it.date == scheduleDate }?.slots.orEmpty().forEach { s ->
+                            FilterChip(scheduleTime == s, { scheduleTime = s }, { Text(slotLabel(s)) })
+                        }
+                    }
                 }
             }
 

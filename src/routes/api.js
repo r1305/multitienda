@@ -50,6 +50,7 @@ router.post('/get-delivery-restaurants', restaurant.getDeliveryRestaurants);
 router.post('/get-selfpickup-restaurants', restaurant.getSelfPickupRestaurants);
 router.post('/get-restaurant-info/:slug', restaurant.getRestaurantInfo);
 router.post('/get-restaurant-info-by-id/:id', restaurant.getRestaurantInfoById);
+router.post('/get-schedule-slots/:id', restaurant.getScheduleSlots);
 router.post('/get-restaurant-info-and-operational-status', restaurant.getRestaurantInfoAndOperationalStatus);
 router.post('/get-restaurant-items/:slug', restaurant.getRestaurantItems);
 router.post('/search-restaurants', restaurant.searchRestaurants);

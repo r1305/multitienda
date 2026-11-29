@@ -114,6 +114,9 @@ class MultitiendaApi(val client: ApiClient) {
 
     suspend fun storeMenu(slug: String): MenuResponse = client.postOk("/get-restaurant-items/" + slug.encodeURLPathPart()).decode()
 
+    suspend fun scheduleSlots(restaurantId: Int): List<ScheduleDay> =
+        client.postOk("/get-schedule-slots/$restaurantId").decode<ScheduleSlots>().days
+
     suspend fun singleItem(id: Int): Item = client.postOk("/get-single-item", buildJsonObject { put("id", id) }).decode()
 
     suspend fun operatesAt(restaurantId: Int, lat: Double, lng: Double): Boolean {

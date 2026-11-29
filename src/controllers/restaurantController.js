@@ -3,6 +3,7 @@ const { Restaurant, Item, ItemCategory, AddonCategory, Addon, RestaurantCategory
 const rq = require('../helpers/restaurantQueries');
 const { escapeLike } = require('../helpers/utils');
 const businessTypes = require('../helpers/businessTypes');
+const storeHours = require('../helpers/storeHours');
 
 async function applyBusinessTypeFilter(list, businessTypeId) {
   if (businessTypeId === undefined || businessTypeId === null || businessTypeId === '') return list;
@@ -104,6 +105,17 @@ exports.getRestaurantInfoById = async (req, res) => {
     delete data.delivery_areas;
     delete data.commission_rate;
     res.json(data);
+  } catch (err) {
+    console.error('[restaurant]', err.message);
+    res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};
+
+exports.getScheduleSlots = async (req, res) => {
+  try {
+    const r = await Restaurant.findByPk(req.params.id, { attributes: ['id', 'is_schedulable', 'schedule_data'] });
+    if (!r) return res.status(404).json({ error: 'Not found' });
+    res.json({ days: r.is_schedulable ? storeHours.availableDays(r.schedule_data) : [] });
   } catch (err) {
     console.error('[restaurant]', err.message);
     res.status(500).json({ error: 'Error interno del servidor' });

@@ -129,6 +129,17 @@ data class MenuResponse(
 )
 
 @Serializable
+data class ScheduleDay(
+    val date: String = "",
+    val slots: List<String> = emptyList(),
+)
+
+@Serializable
+data class ScheduleSlots(
+    val days: List<ScheduleDay> = emptyList(),
+)
+
+@Serializable
 data class SearchResponse(
     val restaurants: List<StoreSummary> = emptyList(),
     val items: List<Item> = emptyList(),
