@@ -67,6 +67,11 @@ exports.placeOrder = async (req, res) => {
 
     const deliveryType = Number(delivery_type);
     if (![1, 2].includes(deliveryType)) throw new rules.OrderValidationError('Tipo de entrega inválido');
+    // restaurants.delivery_type: 1 solo domicilio, 2 solo recojo, 3 ambos; nulo = sin restricción
+    const offered = Number(restaurant.delivery_type);
+    if ([1, 2].includes(offered) && offered !== deliveryType) {
+      return res.status(422).json({ success: false, message: offered === 1 ? 'Esta tienda solo ofrece entrega a domicilio' : 'Esta tienda solo ofrece recojo en tienda' });
+    }
 
     const paymentMethod = rules.assertMethodAllowed(method, await catalog.getAllowedPaymentMethods());
     const tip = rules.parseTip(tipAmount);

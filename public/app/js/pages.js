@@ -14,8 +14,8 @@ const HomePage = {
             <div v-for="(s, i) in sliders" :key="'sl' + i" class="slider-item" :style="{cursor: s.url ? 'pointer' : 'default'}" @click="openSlider(s)"><img :src="Store.imageUrl(s.image)" :alt="s.name || ''"></div>
           </div>
           <div class="delivery-toggle">
-            <button :class="{active: mode==='delivery'}" @click="mode='delivery'; loadStores()">Delivery</button>
-            <button :class="{active: mode==='pickup'}" @click="mode='pickup'; loadStores()">Recoger</button>
+            <button :class="{active: mode==='delivery'}" @click="setMode('delivery')">Delivery</button>
+            <button :class="{active: mode==='pickup'}" @click="setMode('pickup')">Recoger</button>
           </div>
           <div v-if="businessTypes.length" class="chip-row">
             <button :style="chipStyle(!businessTypeId)" @click="selectBusinessType(null)">Todos</button>
@@ -51,7 +51,7 @@ const HomePage = {
       <cart-float></cart-float>
     </div>`,
   components: { AppHeader, CartFloat },
-  data() { return { loading: false, stores: [], sliders: [], businessTypes: [], businessTypeId: null, mode: 'delivery', favorites: JSON.parse(localStorage.getItem('appFavorites') || '[]') }; },
+  data() { return { loading: false, stores: [], sliders: [], businessTypes: [], businessTypeId: null, mode: appDeliveryMode(), favorites: JSON.parse(localStorage.getItem('appFavorites') || '[]') }; },
   setup() { return { Store }; },
   computed: {
     sortedStores() {
@@ -80,6 +80,7 @@ const HomePage = {
     },
     chipStyle(on) { return { flex: '0 0 auto', padding: '6px 14px', borderRadius: '16px', border: '1px solid var(--border)', background: on ? 'var(--primary)' : 'var(--white)', color: on ? '#fff' : 'var(--text)', fontSize: '13px' }; },
     selectBusinessType(id) { this.businessTypeId = id; this.loadStores(); },
+    setMode(m) { this.mode = m; try { localStorage.setItem('appDeliveryMode', m); } catch (e) {} this.loadStores(); },
     async loadStores() {
       this.loading = true;
       const { lat, lng } = Store.location;
@@ -650,6 +651,16 @@ const AccountPage = {
 
 
 // ==================== 12. CHECKOUT ====================
+function checkoutDeliveryType(chosen, offered) {
+  const only = Number(offered);
+  if (only === 1 || only === 2) return only;
+  return chosen === 'pickup' ? 2 : 1;
+}
+
+function appDeliveryMode() {
+  try { return localStorage.getItem('appDeliveryMode') === 'pickup' ? 'pickup' : 'delivery'; } catch (e) { return 'delivery'; }
+}
+
 const CheckoutPage = {
   template: `
     <div class="page" style="background:var(--white);min-height:100vh">
@@ -675,7 +686,7 @@ const CheckoutPage = {
         </div>
         <div class="bill">
           <div class="bill-row"><span>Subtotal</span><span>{{Store.formatPrice(Store.cartTotal)}}</span></div>
-          <div class="bill-row"><span>Envío</span><span>{{Store.formatPrice(deliveryCharge)}}</span></div>
+          <div v-if="deliveryType !== 2" class="bill-row"><span>Envío</span><span>{{Store.formatPrice(deliveryCharge)}}</span></div>
           <div v-if="restaurantCharge > 0" class="bill-row"><span>Cargo servicio</span><span>{{Store.formatPrice(restaurantCharge)}}</span></div>
           <div class="bill-row total"><span>Total</span><span>{{Store.formatPrice(total)}}</span></div>
         </div>
@@ -717,9 +728,10 @@ const CheckoutPage = {
     </div>`,
   components: { AppHeader },
   setup() { return { Store }; },
-  data() { return { gateways: [], processing: false, error: '', deliveryCharge: 0, restaurantCharge: 0, addresses: [], selectedAddress: null, isScheduled: false, scheduleDate: '', scheduleTime: '', scheduleDays: [], storeIsSchedulable: false, copied: false }; },
+  data() { return { gateways: [], processing: false, error: '', deliveryCharge: 0, restaurantCharge: 0, addresses: [], selectedAddress: null, isScheduled: false, scheduleDate: '', scheduleTime: '', scheduleDays: [], storeIsSchedulable: false, storeDeliveryType: null, copied: false }; },
   computed: {
-    total() { return Store.cartTotal + this.deliveryCharge + this.restaurantCharge; },
+    deliveryType() { return checkoutDeliveryType(appDeliveryMode(), this.storeDeliveryType); },
+    total() { return Store.cartTotal + (this.deliveryType === 2 ? 0 : this.deliveryCharge) + this.restaurantCharge; },
     daySlots() { const d = this.scheduleDays.find(x => x.date === this.scheduleDate); return d ? d.slots : []; }
   },
   async mounted() {
@@ -731,6 +743,7 @@ const CheckoutPage = {
       try {
         const info = await API.post('/get-restaurant-info-by-id/' + Store.cart[0].restaurant_id, {});
         if (info && info.is_schedulable) this.storeIsSchedulable = true;
+        if (info) this.storeDeliveryType = info.delivery_type;
         if (info && info.restaurant_charges) this.restaurantCharge = parseFloat(info.restaurant_charges);
         if (info && info.delivery_charges) this.deliveryCharge = parseFloat(info.delivery_charges);
       } catch(e) {}
@@ -762,7 +775,7 @@ const CheckoutPage = {
           order: Store.cart.map(i => ({ id: i.id, quantity: i.quantity, restaurant_id: i.restaurant_id, name: i.name, price: i.addonTotal || i.price, selectedaddons: (i.selectedaddons || []).map(a => ({ addon_id: a.id, addon_name: a.name, addon_category_name: a.addon_category_name || '', price: a.price })) })),
           location: loc,
           total: { totalPrice: Store.cartTotal }, method, payment_token: '',
-          delivery_type: 1, partial_wallet: false, dis: 0, pending_payment: false,
+          delivery_type: this.deliveryType, partial_wallet: false, dis: 0, pending_payment: false,
           tipAmount: null, cash_change_amount: null, order_comment: '', coupon: Store.appliedCoupon,
           schedule_date: this.isScheduled ? this.scheduleDate : null,
           schedule_slot: this.isScheduled ? this.scheduleTime : null

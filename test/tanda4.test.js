@@ -435,3 +435,24 @@ test('getOrders de la tienda incluye el estado programado pendiente (10)', () =>
   assert.ok(m);
   assert.ok(m[1].split(',').map(Number).includes(10));
 });
+
+test('checkout web envía el tipo de entrega elegido y respeta tiendas de un solo tipo', () => {
+  const fs = require('fs');
+  const vm = require('vm');
+  const file = path.join(__dirname, '../public/app/js/pages.js');
+  const src = fs.readFileSync(file, 'utf8');
+  const ctx = { window: {}, localStorage: { getItem: () => null } };
+  vm.createContext(ctx);
+  assert.throws(() => vm.runInContext(src, ctx), /is not defined/);
+  const pick = ctx.checkoutDeliveryType;
+  assert.strictEqual(pick('pickup', 3), 2);
+  assert.strictEqual(pick('delivery', 3), 1);
+  assert.strictEqual(pick(null, 3), 1);
+  assert.strictEqual(pick('pickup', null), 2);
+  assert.strictEqual(pick(null, 2), 2);
+  assert.strictEqual(pick('delivery', 2), 2);
+  assert.strictEqual(pick('pickup', 1), 1);
+  assert.match(src, /delivery_type: this\.deliveryType/);
+  assert.match(src, /checkoutDeliveryType\(appDeliveryMode\(\), this\.storeDeliveryType\)/);
+  assert.match(src, /setMode\(m\) \{ this\.mode = m; try \{ localStorage\.setItem\('appDeliveryMode', m\)/);
+});

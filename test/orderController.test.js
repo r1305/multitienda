@@ -160,6 +160,24 @@ test('placeOrder programado: rechaza con 422 si la tienda no lo permite o el slo
   }
 });
 
+test('placeOrder valida que la tienda ofrezca el tipo de entrega elegido', async () => {
+  state.addresses = [farAddress];
+  const cases = [
+    [1, 2, 422], [2, 1, 422], [1, 1, 200], [2, 2, 200], [3, 1, 200], [3, 2, 200], [null, 2, 200],
+  ];
+  try {
+    for (const [offered, wanted, status] of cases) {
+      state.restaurantExtra = { delivery_type: offered }; state.created = null;
+      const res = fakeRes();
+      await controller.placeOrder({ user: { id: 1, default_address_id: 9 }, body: { ...baseBody({ address_id: 9 }), delivery_type: wanted } }, res);
+      assert.strictEqual(res.statusCode, status, JSON.stringify([offered, wanted, res.body]));
+      assert.strictEqual(state.created === null, status === 422);
+    }
+  } finally {
+    state.restaurantExtra = {};
+  }
+});
+
 test('pickDeliveryAddress: coincide por coordenadas exactas o usa la predeterminada sin datos', () => {
   const list = [farAddress, { id: 10, latitude: '-12.1', longitude: '-77.1' }];
   assert.strictEqual(rules.pickDeliveryAddress(list, { lat: -12.1, lng: -77.1 }).id, 10);
