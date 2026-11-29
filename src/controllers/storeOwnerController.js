@@ -413,7 +413,7 @@ exports.updateStore = async (req, res) => {
         return res.status(422).json({ success: false, message: `El valor de ${campo} no puede ser negativo` });
       }
     }
-    if (extra_delivery_distance !== undefined && extra_delivery_distance !== null && extra_delivery_distance !== '') {
+    if (delivery_charge_type === 'DYNAMIC' && extra_delivery_distance !== undefined && extra_delivery_distance !== null && extra_delivery_distance !== '') {
       const d = Number(extra_delivery_distance);
       if (!Number.isFinite(d) || d <= 0) {
         return res.status(422).json({ success: false, message: 'La distancia extra de entrega debe ser mayor que 0' });

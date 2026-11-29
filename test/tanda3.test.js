@@ -102,8 +102,12 @@ test('M4 updateStore rechaza cargo negativo y distancia extra <= 0', async () =>
   await owner.updateStore({ user: { id: 9 }, body: { delivery_charges: '-3' } }, res);
   assert.strictEqual(res.statusCode, 422);
   res = fakeRes();
-  await owner.updateStore({ user: { id: 9 }, body: { extra_delivery_distance: '0' } }, res);
+  await owner.updateStore({ user: { id: 9 }, body: { delivery_charge_type: 'DYNAMIC', extra_delivery_distance: '0' } }, res);
   assert.strictEqual(res.statusCode, 422);
+  state.sql = [];
+  res = fakeRes();
+  await owner.updateStore({ user: { id: 9 }, body: { delivery_charge_type: 'FIXED', extra_delivery_distance: '0', auto_acceptable: false } }, res);
+  assert.strictEqual(res.body.success, true);
   state.sql = [];
   res = fakeRes();
   await owner.updateStore({ user: { id: 9 }, body: { delivery_charges: '2', extra_delivery_distance: '1.5' } }, res);
