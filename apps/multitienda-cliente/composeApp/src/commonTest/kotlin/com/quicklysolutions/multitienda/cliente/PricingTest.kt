@@ -144,6 +144,7 @@ class PricingTest {
         assertTrue(OrderStatus.canRate(Order(statusId = 5)))
         assertFalse(OrderStatus.canRate(Order(statusId = 6)))
         assertEquals("En camino", OrderStatus.label(3))
+        assertEquals("Listo para recojo", OrderStatus.label(7))
     }
 
     @Test

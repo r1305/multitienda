@@ -98,7 +98,7 @@ data class WalletSplit(val walletAmount: Double, val payable: Double)
 object OrderStatus {
     fun label(id: Int): String = when (id) {
         1 -> "Recibida"; 2 -> "Aceptado"; 3, 4 -> "En camino"; 5 -> "Entregado"; 6 -> "Cancelado"
-        7 -> "Listo"; 8 -> "Pago pendiente"; 9 -> "Pago fallido"; 10 -> "Programado"; 11 -> "Confirmado"
+        7 -> "Listo para recojo"; 8 -> "Pago pendiente"; 9 -> "Pago fallido"; 10 -> "Programado"; 11 -> "Confirmado"
         12 -> "En preparación"; else -> "Desconocido"
     }
 
