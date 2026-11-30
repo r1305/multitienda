@@ -491,3 +491,21 @@ test('pantallas: con el pedido listo (7 o 13) la tienda no ve "Listo para recojo
   assert.strictEqual((pages.match(/statusText\(id, readyAt\) \{ if \(id === 3 && readyAt\) return 'Listo para recojo';/g) || []).length, 2);
   assert.match(pages, /canCancel\(\) \{ return this\.order && \[1,10\]\.includes/);
 });
+
+test('recojo: muestra la dirección de la tienda en checkout y en el detalle del pedido', () => {
+  const fs = require('fs');
+  const vm = require('vm');
+  const src = fs.readFileSync(path.join(__dirname, '../public/app/js/pages.js'), 'utf8');
+  const ctx = { window: {}, localStorage: { getItem: () => null } };
+  vm.createContext(ctx);
+  assert.throws(() => vm.runInContext(src, ctx), /is not defined/);
+  const addr = ctx.orderPickupAddress;
+  assert.strictEqual(addr({ delivery_type: 2, restaurant: { address: ' Av. Tienda 456 ' } }), 'Av. Tienda 456');
+  assert.strictEqual(addr({ delivery_type: 2, restaurant: { address: null } }), '');
+  assert.strictEqual(addr({ delivery_type: 2 }), '');
+  assert.strictEqual(addr({ delivery_type: 1, restaurant: { address: 'Av. Tienda 456' } }), '');
+  assert.match(src, /v-if="orderPickupAddress\(order\)"/);
+  assert.match(src, /v-if="deliveryType === 2"[^>]*>\s*<div[^>]*>Recoger en tienda<\/div>/);
+  assert.match(src, /if \(this\.deliveryType !== 2 && !this\.selectedAddress/);
+  assert.match(fs.readFileSync(path.join(__dirname, '../src/models/index.js'), 'utf8'), /image: DataTypes\.STRING,\s*address: DataTypes\.TEXT,\s*latitude/);
+});

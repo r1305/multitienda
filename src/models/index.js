@@ -31,6 +31,7 @@ const Restaurant = sequelize.define('Restaurant', {
   description: DataTypes.TEXT,
   slug: DataTypes.STRING,
   image: DataTypes.STRING,
+  address: DataTypes.TEXT,
   latitude: DataTypes.DECIMAL(10, 8),
   longitude: DataTypes.DECIMAL(11, 8),
   delivery_radius: DataTypes.DECIMAL(8, 2),

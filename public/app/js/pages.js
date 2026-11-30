@@ -667,6 +667,11 @@ function orderAddressText(o) {
   return a === 'NA' ? '' : a;
 }
 
+function orderPickupAddress(o) {
+  if (!o || Number(o.delivery_type) !== 2) return '';
+  return String((o.restaurant && o.restaurant.address) || '').trim();
+}
+
 const CheckoutPage = {
   template: `
     <div class="page" style="background:var(--white);min-height:100vh">
@@ -674,8 +679,13 @@ const CheckoutPage = {
       <div v-if="!Store.isLoggedIn" class="empty-state"><i class="fas fa-lock"></i><p>Inicia sesión para pagar</p><button class="btn-primary" style="margin-top:16px;width:auto;padding:10px 24px;display:inline-block" @click="$router.push('/login')">Iniciar Sesión</button></div>
       <div v-else-if="processing" class="loading" style="padding-top:80px"><div class="spinner"></div><p style="text-align:center;margin-top:16px;color:var(--muted)">Procesando tu orden...</p></div>
       <template v-else>
-        <div v-if="addresses.length" style="padding:12px 16px;border-bottom:1px solid var(--border)">
-          <div style="font-size:12px;color:var(--muted);margin-bottom:8px">{{deliveryType === 2 ? 'Recoger en tienda. Tu ubicación:' : 'Entregar en:'}}</div>
+        <div v-if="deliveryType === 2" style="padding:12px 16px;border-bottom:1px solid var(--border)">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Recoger en tienda</div>
+          <div v-if="storeAddress" style="font-size:14px;font-weight:500"><i class="fas fa-store" style="color:var(--primary);margin-right:6px"></i>{{storeAddress}}</div>
+          <div v-else style="font-size:13px;color:var(--muted)">La tienda aún no tiene dirección registrada</div>
+        </div>
+        <div v-else-if="addresses.length" style="padding:12px 16px;border-bottom:1px solid var(--border)">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Entregar en:</div>
           <div v-for="a in addresses" :key="a.id" style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;margin-bottom:6px;cursor:pointer" :style="{border: selectedAddress && selectedAddress.id===a.id ? '2px solid var(--primary)' : '1px solid var(--border)'}" @click="selectedAddress=a">
             <i class="fas fa-map-marker-alt" :style="{color: selectedAddress && selectedAddress.id===a.id ? 'var(--primary)' : 'var(--muted)'}"></i>
             <div style="flex:1">
@@ -734,7 +744,7 @@ const CheckoutPage = {
     </div>`,
   components: { AppHeader },
   setup() { return { Store }; },
-  data() { return { gateways: [], processing: false, error: '', deliveryCharge: 0, restaurantCharge: 0, addresses: [], selectedAddress: null, isScheduled: false, scheduleDate: '', scheduleTime: '', scheduleDays: [], storeIsSchedulable: false, storeDeliveryType: null, copied: false }; },
+  data() { return { gateways: [], processing: false, error: '', deliveryCharge: 0, restaurantCharge: 0, addresses: [], selectedAddress: null, isScheduled: false, scheduleDate: '', scheduleTime: '', scheduleDays: [], storeIsSchedulable: false, storeDeliveryType: null, storeAddress: '', copied: false }; },
   computed: {
     deliveryType() { return checkoutDeliveryType(appDeliveryMode(), this.storeDeliveryType); },
     total() { return Store.cartTotal + (this.deliveryType === 2 ? 0 : this.deliveryCharge) + this.restaurantCharge; },
@@ -750,6 +760,7 @@ const CheckoutPage = {
         const info = await API.post('/get-restaurant-info-by-id/' + Store.cart[0].restaurant_id, {});
         if (info && info.is_schedulable) this.storeIsSchedulable = true;
         if (info) this.storeDeliveryType = info.delivery_type;
+        if (info && info.address) this.storeAddress = String(info.address).trim();
         if (info && info.restaurant_charges) this.restaurantCharge = parseFloat(info.restaurant_charges);
         if (info && info.delivery_charges) this.deliveryCharge = parseFloat(info.delivery_charges);
       } catch(e) {}
@@ -768,7 +779,7 @@ const CheckoutPage = {
     gwIcon(name) { return name === 'COD' ? 'fas fa-money-bill' : (name === 'MERCADOPAGO' ? 'fas fa-credit-card' : 'fas fa-wallet'); },
     copyText(text) { navigator.clipboard.writeText(text); this.copied = true; setTimeout(() => { this.copied = false; }, 2000); },
     async pay(method) {
-      if (!this.selectedAddress && this.addresses.length) { this.error = 'Selecciona una dirección de entrega'; return; }
+      if (this.deliveryType !== 2 && !this.selectedAddress && this.addresses.length) { this.error = 'Selecciona una dirección de entrega'; return; }
       if (this.isScheduled && (!this.scheduleDate || !this.scheduleTime)) { this.error = 'Elige el día y el horario de tu pedido programado'; return; }
       this.processing = true; this.error = '';
       if (window.PushNotifications && Store.user) PushNotifications.enable(Store.user.id, Store.user.role || 'customer').catch(() => {});
@@ -868,6 +879,7 @@ const OrderDetailPage = {
         <div style="padding:0 16px">
           <div style="background:var(--bg);border-radius:8px;padding:12px;margin-bottom:12px"><div style="font-size:12px;color:var(--muted)">Comercio</div><div style="font-size:14px;font-weight:500">{{order.restaurant ? order.restaurant.name : '-'}}</div></div>
           <div style="background:var(--bg);border-radius:8px;padding:12px;margin-bottom:12px"><div style="font-size:12px;color:var(--muted)">Pago</div><div style="font-size:14px;font-weight:500">{{order.payment_mode || 'COD'}}</div></div>
+          <div v-if="orderPickupAddress(order)" style="background:var(--bg);border-radius:8px;padding:12px;margin-bottom:12px"><div style="font-size:12px;color:var(--muted)">Dirección de la tienda para recoger</div><div style="font-size:14px">{{orderPickupAddress(order)}}</div></div>
           <div v-if="orderAddressText(order)" style="background:var(--bg);border-radius:8px;padding:12px;margin-bottom:12px"><div style="font-size:12px;color:var(--muted)">Direccion</div><div style="font-size:14px">{{orderAddressText(order)}}</div></div>
         </div>
         <div v-if="canCancel" style="padding:16px"><button style="width:100%;padding:12px;border-radius:8px;background:#ffebee;color:#c62828;font-weight:600;font-size:14px" @click="showCancelModal=true">Cancelar Orden</button></div>
@@ -1038,6 +1050,7 @@ const OrderDetailPage = {
     },
     deliveryTypeLabel,
     orderAddressText,
+    orderPickupAddress,
     statusText(id, readyAt) { if (id === 3 && readyAt) return 'Listo para recojo'; return {1:'Recibida',2:'Aceptado',3:'En camino',4:'En camino',5:'Entregado',6:'Cancelado',7:'Listo para recojo',8:'Pago pendiente',9:'Pago fallido',10:'Programado',11:'Confirmado',12:'En preparacion',13:'Listo para recojo'}[id] || ''; },
     statusColor(id) { return {1:'#2196f3',2:'#ff9800',3:'#ff9800',4:'#ff9800',5:'#4caf50',6:'#f44336',7:'#4caf50',8:'#9e9e9e',9:'#f44336',10:'#9c27b0',11:'#2196f3',12:'#ff9800',13:'#4caf50'}[id] || '#9e9e9e'; },
     closeCancelModal() { if (!this.cancelling) this.showCancelModal = false; },
