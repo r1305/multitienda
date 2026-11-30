@@ -57,6 +57,20 @@ class DeliveryApiTest {
     }
 
     @Test
+    fun `settings exige PIN solo con enableDeliveryPin true`() = runTest {
+        val on = api(HttpStatusCode.OK, """[{"id":1,"key":"enableDeliveryPin","value":"true"},{"id":2,"key":"currencySymbol","value":"S/"}]""").settings()
+        val off = api(HttpStatusCode.OK, """[{"id":1,"key":"enableDeliveryPin","value":"false"}]""").settings()
+        assertTrue(assertIs<ApiResult.Ok<com.quicklysolutions.multitienda.delivery.model.AppSettings>>(on).value.pinRequired)
+        assertEquals(false, assertIs<ApiResult.Ok<com.quicklysolutions.multitienda.delivery.model.AppSettings>>(off).value.pinRequired)
+    }
+
+    @Test
+    fun `deliver con PIN incorrecto devuelve el mensaje del servidor`() = runTest {
+        val r = api(HttpStatusCode.BadRequest, """{"success":false,"message":"PIN de entrega incorrecto"}""").deliver(5, "000")
+        assertTrue(assertIs<ApiResult.Fail>(r).message.contains("PIN"))
+    }
+
+    @Test
     fun `login con 401 es credenciales incorrectas y no envia Authorization`() = runTest {
         val reqs = mutableListOf<HttpRequestData>()
         val r = api(HttpStatusCode.Unauthorized, """{"success":false,"data":"DONOTMATCH"}""", reqs).login("999", "x")

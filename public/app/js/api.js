@@ -112,12 +112,20 @@ const API = {
         });
         clearTimeout(timer);
         if (!res.ok) {
+          if (res.status !== 404 && res.status < 500 && (res.headers.get('content-type') || '').includes('application/json')) {
+            this._base = base;
+            const payload = await res.json().catch(() => ({}));
+            const rejected = new Error((payload && payload.message) || ('HTTP ' + res.status));
+            rejected.status = res.status;
+            throw rejected;
+          }
           lastError = new Error('HTTP ' + res.status);
           continue;
         }
         this._base = base;
         return await res.json();
       } catch (err) {
+        if (err && err.status) throw err;
         lastError = err;
         if (this._base === base) this._base = null;
       }

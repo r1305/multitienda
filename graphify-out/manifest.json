@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "migrate.js": {
-    "mtime": 1793586925.107416,
-    "seen": 1793587185.4868338,
-    "ast_hash": "2744fcfacb908ec4da16a86df5d14eac",
+    "mtime": 1796050491.2211876,
+    "seen": 1796060051.5959241,
+    "ast_hash": "6769b5edcbfee65285d53a7f61dd187d",
     "semantic_hash": ""
   },
   "package.json": {
@@ -42,9 +42,9 @@
     "semantic_hash": ""
   },
   "public/app/js/api.js": {
-    "mtime": 1792361810.752656,
-    "seen": 1792379005.154033,
-    "ast_hash": "8aa359d2fcde0e0428ae06dd1859433d",
+    "mtime": 1796059780.1418452,
+    "seen": 1796060051.5964956,
+    "ast_hash": "cbf9d7e7925627b8a5a879801b18714e",
     "semantic_hash": ""
   },
   "public/app/js/app.js": {
@@ -60,33 +60,33 @@
     "semantic_hash": ""
   },
   "public/app/js/delivery.js": {
-    "mtime": 1792384220.9798682,
-    "seen": 1793163517.2931917,
-    "ast_hash": "8dd89226966891a6cdeeae98d9ae6781",
+    "mtime": 1796059796.6156404,
+    "seen": 1796060051.5968874,
+    "ast_hash": "368535f053cc139559c2b1d87588a688",
     "semantic_hash": ""
   },
   "public/app/js/pages.js": {
-    "mtime": 1793586885.3612258,
-    "seen": 1793587185.488256,
-    "ast_hash": "5c16e1f792232455c3051672a131172e",
+    "mtime": 1796001321.9208105,
+    "seen": 1796001423.2449067,
+    "ast_hash": "d286d04cbe2bdf51a7fb670b31434703",
     "semantic_hash": ""
   },
   "public/app/js/pushNotifications.js": {
-    "mtime": 1779946112.470227,
-    "seen": 1792293139.6454983,
-    "ast_hash": "4e27f46533a4342b505ac39c4487a0f9",
+    "mtime": 1795414782.3080606,
+    "seen": 1795414992.0729468,
+    "ast_hash": "b6d5d5c57d65e9c4cf69a26da2362813",
     "semantic_hash": ""
   },
   "public/app/js/store-owner.js": {
-    "mtime": 1792384494.914725,
-    "seen": 1793163517.293473,
-    "ast_hash": "e09b3f620626dac69927647607e41366",
+    "mtime": 1796050491.223139,
+    "seen": 1796060051.597488,
+    "ast_hash": "8249ed62c4d15269d8f585a6dbf0155a",
     "semantic_hash": ""
   },
   "public/app/js/store.js": {
-    "mtime": 1779946511.299754,
-    "seen": 1792293139.645506,
-    "ast_hash": "3a7cebbe7b912d886d7f72f44c460c20",
+    "mtime": 1795986615.5018153,
+    "seen": 1795986731.4201057,
+    "ast_hash": "aa0c5347e9e17c95d9bcacc67cdb7df9",
     "semantic_hash": ""
   },
   "public/assets/backend/global_assets/js/main/bootstrap.bundle.min.js": {
@@ -8424,9 +8424,9 @@
     "semantic_hash": ""
   },
   "public/firebase-messaging-sw.js": {
-    "mtime": 1779861776.8311093,
-    "seen": 1792107025.6673222,
-    "ast_hash": "73bc52a72118eab76a8090b07004123c",
+    "mtime": 1795413428.9668596,
+    "seen": 1795413608.122195,
+    "ast_hash": "37413ab7f9a99ae7f16567fb63196b45",
     "semantic_hash": ""
   },
   "scripts/fix-pages-encoding.js": {
@@ -8442,9 +8442,9 @@
     "semantic_hash": ""
   },
   "src/admin/controllers/adminController.js": {
-    "mtime": 1793586921.2720375,
-    "seen": 1793587185.760897,
-    "ast_hash": "89dc5d334eb96adf481de50acd9dc56f",
+    "mtime": 1796002389.9984498,
+    "seen": 1796002487.7198074,
+    "ast_hash": "d9b81d30daeed3fa8ef2deb20229c2ae",
     "semantic_hash": ""
   },
   "src/admin/controllers/authController.js": {
@@ -8454,15 +8454,15 @@
     "semantic_hash": ""
   },
   "src/admin/routes/admin.js": {
-    "mtime": 1793587020.6572027,
-    "seen": 1793587185.76119,
-    "ast_hash": "12a662ef8e5cde30e02889416fa6d531",
+    "mtime": 1795419360.210256,
+    "seen": 1795419581.1641593,
+    "ast_hash": "47b4f1ee29cd8ba69238fbb96e9dea48",
     "semantic_hash": ""
   },
   "src/app.js": {
-    "mtime": 1792382290.5046308,
-    "seen": 1793163517.585182,
-    "ast_hash": "8fd5082e9accf4aac43f74358216e9cd",
+    "mtime": 1795989346.4319956,
+    "seen": 1795989431.7128801,
+    "ast_hash": "56ef4968977513c5ed0c5a4e447af9c0",
     "semantic_hash": ""
   },
   "src/config/database.js": {
@@ -8478,33 +8478,33 @@
     "semantic_hash": ""
   },
   "src/controllers/miscControllers.js": {
-    "mtime": 1793586922.572945,
-    "seen": 1793587185.7618906,
-    "ast_hash": "1f367390efea0c9a87c04cbd64f48fa4",
+    "mtime": 1795987975.6099494,
+    "seen": 1795988203.4283772,
+    "ast_hash": "f64be3d775d6052411048feb68986962",
     "semantic_hash": ""
   },
   "src/controllers/orderController.js": {
-    "mtime": 1792378666.015715,
-    "seen": 1792379005.3911102,
-    "ast_hash": "58d7b144abb5c1193fd31ad88e21db69",
+    "mtime": 1796050184.1680486,
+    "seen": 1796060051.8013246,
+    "ast_hash": "249757233a7e393b40167001c8091e86",
     "semantic_hash": ""
   },
   "src/controllers/restaurantController.js": {
-    "mtime": 1792361793.3086152,
-    "seen": 1792379005.391115,
-    "ast_hash": "9d9c7fec82a8956ee8ace9c534af0310",
+    "mtime": 1796050479.7426538,
+    "seen": 1796060051.801328,
+    "ast_hash": "799b39414c59e00284b6eebd052ce74f",
     "semantic_hash": ""
   },
   "src/controllers/storeOwnerController.js": {
-    "mtime": 1792384480.8740087,
-    "seen": 1793163517.58681,
-    "ast_hash": "3f7404fc1b6c416c35df43eb36e28602",
+    "mtime": 1796050557.7966778,
+    "seen": 1796060051.80133,
+    "ast_hash": "f75bb9c6861af4c4a314a85e79d136b3",
     "semantic_hash": ""
   },
   "src/controllers/userController.js": {
-    "mtime": 1792304541.32769,
-    "seen": 1792379005.3911216,
-    "ast_hash": "ebb0fa49b0700bdce323505a3f2973f7",
+    "mtime": 1795987975.6109488,
+    "seen": 1795988203.428599,
+    "ast_hash": "67c0347db21f0aae95c7ab8ba7a24ed2",
     "semantic_hash": ""
   },
   "src/helpers/appBasePath.js": {
@@ -8532,15 +8532,15 @@
     "semantic_hash": ""
   },
   "src/helpers/notifications.impl.js": {
-    "mtime": 1792378628.3189776,
-    "seen": 1792379005.391948,
-    "ast_hash": "7688062ebec3153251e0cff8458ba758",
+    "mtime": 1796002389.9385457,
+    "seen": 1796002487.7215855,
+    "ast_hash": "d7a81251b9f3278783ab9b317f013317",
     "semantic_hash": ""
   },
   "src/helpers/notifications.js": {
-    "mtime": 1792298447.833442,
-    "seen": 1792299495.747387,
-    "ast_hash": "f293a07e2288b9e0e97c8448e2769958",
+    "mtime": 1795983092.895472,
+    "seen": 1795983220.692182,
+    "ast_hash": "2e703e51fc351383b1add1c734c02249",
     "semantic_hash": ""
   },
   "src/helpers/orderDuration.js": {
@@ -8562,9 +8562,9 @@
     "semantic_hash": ""
   },
   "src/helpers/utils.js": {
-    "mtime": 1792298987.482728,
-    "seen": 1792299495.747835,
-    "ast_hash": "2e770dfdcb63b96c5e67e954e7bc9ed4",
+    "mtime": 1795987975.613948,
+    "seen": 1795988203.4311197,
+    "ast_hash": "823480c0746ab8b2811dbe1bba88dfd2",
     "semantic_hash": ""
   },
   "src/middleware/auth.js": {
@@ -8580,15 +8580,15 @@
     "semantic_hash": ""
   },
   "src/models/index.js": {
-    "mtime": 1792361671.5812151,
-    "seen": 1792379005.393457,
-    "ast_hash": "f829a7b6371ffcde9a415c56fb5187f1",
+    "mtime": 1796050491.2201383,
+    "seen": 1796060051.8117893,
+    "ast_hash": "220a38080800d37bcd39aed0a144cc8a",
     "semantic_hash": ""
   },
   "src/routes/api.js": {
-    "mtime": 1792384056.8970315,
-    "seen": 1793163517.5941572,
-    "ast_hash": "9bcb73dacae8717321c2ee314e2b33fb",
+    "mtime": 1795983104.793781,
+    "seen": 1795983220.694525,
+    "ast_hash": "627e13c9247cd38ef5da67c761aa39fa",
     "semantic_hash": ""
   },
   "src/routes/install.js": {
@@ -8616,21 +8616,21 @@
     "semantic_hash": ""
   },
   "views/admin/dashboard.ejs": {
-    "mtime": 1793165144.9985178,
-    "seen": 1793165857.4489682,
-    "ast_hash": "66d6de4177b00e45eae2452cb7e0c561",
+    "mtime": 1795987990.4306388,
+    "seen": 1795988203.4339132,
+    "ast_hash": "a0e67383fbf2f78b63eea8f776859653",
     "semantic_hash": ""
   },
   "views/admin/deliveryEarnings.ejs": {
-    "mtime": 1793165145.0005171,
-    "seen": 1793165857.448981,
-    "ast_hash": "df3edc5993adc5c2d9b6f0bca9147f5f",
+    "mtime": 1795405669.5178993,
+    "seen": 1795408154.3502543,
+    "ast_hash": "d871c0a1518b1acef043ebc5b0519080",
     "semantic_hash": ""
   },
   "views/admin/deliveryGuys.ejs": {
-    "mtime": 1793586908.4949627,
-    "seen": 1793587185.7728524,
-    "ast_hash": "1aa12ab205a36ffff4a89e021694eb36",
+    "mtime": 1795408420.7081518,
+    "seen": 1795413608.1407206,
+    "ast_hash": "d1304b88279cb9b78d0ebf0568509b1f",
     "semantic_hash": ""
   },
   "views/admin/editAddonCategory.ejs": {
@@ -8688,9 +8688,9 @@
     "semantic_hash": ""
   },
   "views/admin/layouts/master.ejs": {
-    "mtime": 1793586939.259539,
-    "seen": 1793587185.7741964,
-    "ast_hash": "af935d84543f8d7c2146361f5bab4377",
+    "mtime": 1795391511.1498225,
+    "seen": 1795392893.2248938,
+    "ast_hash": "d4742408a14537937559a1ef137d7f4b",
     "semantic_hash": ""
   },
   "views/admin/notifications.ejs": {
@@ -8700,9 +8700,9 @@
     "semantic_hash": ""
   },
   "views/admin/orders.ejs": {
-    "mtime": 1793165145.0035164,
-    "seen": 1793165857.45086,
-    "ast_hash": "3d73047751ae56e72815c2ac1704f3e7",
+    "mtime": 1795987990.4306388,
+    "seen": 1795988203.4349492,
+    "ast_hash": "911909f9640e2f3c241b314ffa21c37d",
     "semantic_hash": ""
   },
   "views/admin/pages.ejs": {
@@ -8724,21 +8724,21 @@
     "semantic_hash": ""
   },
   "views/admin/settings.ejs": {
-    "mtime": 1793586914.0149174,
-    "seen": 1793587185.774951,
-    "ast_hash": "c4b5aa58fc6ae145870eaa8f4ba6f4d4",
+    "mtime": 1795411533.548705,
+    "seen": 1795413608.1448243,
+    "ast_hash": "7cc2f3057895aababf032ab43d9b2b79",
     "semantic_hash": ""
   },
   "views/admin/sliders.ejs": {
-    "mtime": 1793165145.0055163,
-    "seen": 1793165857.450894,
-    "ast_hash": "ae6b5cfbed0b01e3fc48ebe2f04c3c6a",
+    "mtime": 1795419364.1687129,
+    "seen": 1795419581.183654,
+    "ast_hash": "e26e64a2ae3cad569f2907aa7ebb0126",
     "semantic_hash": ""
   },
   "views/admin/storeEarnings.ejs": {
-    "mtime": 1793165145.006809,
-    "seen": 1793165857.4509003,
-    "ast_hash": "3ffddef863c0d93e496833d26ef2b7d8",
+    "mtime": 1795405669.5188992,
+    "seen": 1795408154.3532248,
+    "ast_hash": "53f678c292ae6af09c1dcf9029871ed1",
     "semantic_hash": ""
   },
   "views/admin/storeOwnerStores.ejs": {
@@ -8778,9 +8778,9 @@
     "semantic_hash": ""
   },
   "views/admin/viewOrder.ejs": {
-    "mtime": 1792304337.314266,
-    "seen": 1792379005.3973978,
-    "ast_hash": "fe72032e9160884ee700c9c72c6b24ef",
+    "mtime": 1795987990.4306388,
+    "seen": 1795988203.4357612,
+    "ast_hash": "527b987a31107db9416c413200b21fbe",
     "semantic_hash": ""
   },
   "views/admin/viewPayout.ejs": {
@@ -8802,9 +8802,9 @@
     "semantic_hash": ""
   },
   "CPANEL.md": {
-    "mtime": 1792416661.8805282,
-    "seen": 1793163517.6007438,
-    "ast_hash": "0ae7f6d380bb62ace3c9adf22cd7ccdf",
+    "mtime": 1795411640.6570835,
+    "seen": 1795413608.1480823,
+    "ast_hash": "4cea0fa2fddc8f825727038e1bf335d8",
     "semantic_hash": ""
   },
   "README.md": {
@@ -8814,9 +8814,9 @@
     "semantic_hash": ""
   },
   "public/app/index.html": {
-    "mtime": 1792381110.2652986,
-    "seen": 1793163517.600752,
-    "ast_hash": "c31aa5183e9355e2cc81e297e34d910a",
+    "mtime": 1795409263.3900013,
+    "seen": 1795413608.1491876,
+    "ast_hash": "4df2f02100d29c9dab8e65cc696b4acf",
     "semantic_hash": ""
   },
   "public/assets/backend/global_assets/js/plugins/editors/ckeditor/CHANGES.md": {
@@ -10038,9 +10038,9 @@
     "semantic_hash": ""
   },
   "src/helpers/orderRules.js": {
-    "mtime": 1792383988.528709,
-    "seen": 1793163517.5912955,
-    "ast_hash": "7569f9d6067a28ad6fc6e6471c1fe2fc",
+    "mtime": 1795391511.1403623,
+    "seen": 1795392893.2164812,
+    "ast_hash": "3d5fcb94c7760af4839d504044deecfd",
     "semantic_hash": ""
   },
   "test/orderRules.test.js": {
@@ -10062,15 +10062,15 @@
     "semantic_hash": ""
   },
   "src/helpers/orderEvents.js": {
-    "mtime": 1792378636.8140461,
-    "seen": 1792379005.392314,
-    "ast_hash": "3b2dfe44ec75d394804b8a121a844c34",
+    "mtime": 1795983092.895472,
+    "seen": 1795983220.6925888,
+    "ast_hash": "71d6c5c657df59f205083ea5252da64f",
     "semantic_hash": ""
   },
   "src/helpers/orderStates.js": {
-    "mtime": 1792378609.372507,
-    "seen": 1792379005.3924398,
-    "ast_hash": "ef7df15a09b4d73684ed6709d4ed1aab",
+    "mtime": 1796001321.919809,
+    "seen": 1796001423.4211845,
+    "ast_hash": "b65e7f6e5b2c07634f9bb985e35a009c",
     "semantic_hash": ""
   },
   "src/helpers/orderWallet.js": {
@@ -10092,9 +10092,9 @@
     "semantic_hash": ""
   },
   "src/helpers/uploadFilter.js": {
-    "mtime": 1793586962.2247925,
-    "seen": 1793587185.765949,
-    "ast_hash": "f72be27ff487dad2283d5e407bf9f275",
+    "mtime": 1793587346.622788,
+    "seen": 1793598905.6834853,
+    "ast_hash": "e4cb6c9c11c4d7baf47f36e7b7942b89",
     "semantic_hash": ""
   },
   "test/miscControllers.test.js": {
@@ -10104,27 +10104,27 @@
     "semantic_hash": ""
   },
   "test/orderController.test.js": {
-    "mtime": 1792297702.217634,
-    "seen": 1792299495.7481482,
-    "ast_hash": "db6f0ce47fc8516675cae7a8c0f96272",
+    "mtime": 1796050184.1700494,
+    "seen": 1796060051.8137426,
+    "ast_hash": "9eec07b6a5a3fcc076e95bdf875145cd",
     "semantic_hash": ""
   },
   "test/orderStates.test.js": {
-    "mtime": 1792298449.6372154,
-    "seen": 1792299495.7482827,
-    "ast_hash": "f25426bd618255794853e81a7fb5a18d",
+    "mtime": 1795988709.2151847,
+    "seen": 1795988802.7120543,
+    "ast_hash": "31424ff82d6c6fb650c5d1ef75760d2d",
     "semantic_hash": ""
   },
   "test/storeOwnerController.test.js": {
-    "mtime": 1792298449.8426387,
-    "seen": 1792299495.7482877,
-    "ast_hash": "2a34ac21d6cf5b4f515369557e6eb56b",
+    "mtime": 1795988709.2151847,
+    "seen": 1795988802.7129002,
+    "ast_hash": "0eec89a45f4c64fd2374367ea3c0c116",
     "semantic_hash": ""
   },
   "test/tanda3.test.js": {
-    "mtime": 1792299207.033419,
-    "seen": 1792299495.7482922,
-    "ast_hash": "38d5e8bb4b914fa95987b6c9b35514b6",
+    "mtime": 1796050525.79473,
+    "seen": 1796060051.8153853,
+    "ast_hash": "04cfa456d8430b90461f3c1ebd1dea71",
     "semantic_hash": ""
   },
   "src/controllers/favoritesController.js": {
@@ -10194,9 +10194,9 @@
     "semantic_hash": ""
   },
   "test/mercadoPago.test.js": {
-    "mtime": 1792378814.3779452,
-    "seen": 1792379005.3935893,
-    "ast_hash": "d1c5df3059ca8e1e8283276c652bd75f",
+    "mtime": 1796050202.3321297,
+    "seen": 1796060051.8133602,
+    "ast_hash": "40f9ce91d8a2fab2d227a25fa4705087",
     "semantic_hash": ""
   },
   "test/mercadoPagoAdmin.test.js": {
@@ -10206,9 +10206,9 @@
     "semantic_hash": ""
   },
   "test/tanda4.test.js": {
-    "mtime": 1792304898.543854,
-    "seen": 1792379005.3943076,
-    "ast_hash": "db933001e71c5a1b38401f8b9d699ffd",
+    "mtime": 1796001463.205037,
+    "seen": 1796001553.1937017,
+    "ast_hash": "acd1796a77d840943d8e3dbbadf665d8",
     "semantic_hash": ""
   },
   "views/admin/businessTypes.ejs": {
@@ -10242,9 +10242,9 @@
     "semantic_hash": ""
   },
   "test/routeAuthorization.test.js": {
-    "mtime": 1792416789.2551875,
-    "seen": 1793163517.5959795,
-    "ast_hash": "fc9865b13e546d9b3d1798efb7964580",
+    "mtime": 1795983125.1784744,
+    "seen": 1795983220.6965466,
+    "ast_hash": "1a07bd69084942196f42bacc2f2da9be",
     "semantic_hash": ""
   },
   "test/settlementsDeliver.test.js": {
@@ -10290,15 +10290,555 @@
     "semantic_hash": ""
   },
   "test/migrateSchema.test.js": {
-    "mtime": 1793585704.4193785,
-    "seen": 1793586220.4076042,
-    "ast_hash": "a2e80a0cc89decc8161fa88c46503294",
+    "mtime": 1795988328.9129307,
+    "seen": 1795988458.40886,
+    "ast_hash": "f67d349189dbfc9b37342401a901035f",
     "semantic_hash": ""
   },
   "test/adminUploadCsrf.test.js": {
-    "mtime": 1793587009.1759334,
-    "seen": 1793587185.7674425,
-    "ast_hash": "ef511f832f6d7c7420e213658f527435",
+    "mtime": 1793587346.622788,
+    "seen": 1793598905.6843257,
+    "ast_hash": "cad6d3e6cc4dc8135ffbb610e799030d",
+    "semantic_hash": ""
+  },
+  "db/translation-es.json": {
+    "mtime": 1795988067.805009,
+    "seen": 1795988203.2304573,
+    "ast_hash": "89b9462d782845baa7ee9541e6077a8c",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/build.gradle.kts": {
+    "mtime": 1795391511.0542834,
+    "seen": 1795392892.9023714,
+    "ast_hash": "93dd6ea4267a01b0e8a1591d08140391",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/build.gradle.kts": {
+    "mtime": 1795391511.0542834,
+    "seen": 1795392892.9023786,
+    "ast_hash": "98159ee4990d300b4f9c10ec9fccf39e",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/androidMain/kotlin/com/quicklysolutions/multitienda/cliente/AndroidPlatform.kt": {
+    "mtime": 1795391511.0574775,
+    "seen": 1795392892.902383,
+    "ast_hash": "2f1d9b321fb06c3b3354dbfd7f87471e",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/androidMain/kotlin/com/quicklysolutions/multitienda/cliente/MainActivity.kt": {
+    "mtime": 1795391511.0574775,
+    "seen": 1795392892.9023883,
+    "ast_hash": "e22a045da683a543ba15327d14f048d9",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/cliente/App.kt": {
+    "mtime": 1795391511.0604787,
+    "seen": 1795392892.9023955,
+    "ast_hash": "4269fafa717e845ffdb21ae38ca23ca0",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/cliente/AppState.kt": {
+    "mtime": 1795391511.0614772,
+    "seen": 1795392892.9023998,
+    "ast_hash": "370e58a5e9fd402e5e7226e3c9fe90ff",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/cliente/Platform.kt": {
+    "mtime": 1795391511.0614772,
+    "seen": 1795392892.9024048,
+    "ast_hash": "b7c84996895e695bc040b46743ed1672",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/cliente/data/ApiClient.kt": {
+    "mtime": 1795391511.063476,
+    "seen": 1795392892.9024096,
+    "ast_hash": "b07489f54d536d0c95addda8ca72bf55",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/cliente/data/Flex.kt": {
+    "mtime": 1795391511.063476,
+    "seen": 1795392892.9024143,
+    "ast_hash": "cc7225519d9a77bb337f7b30a2a82214",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/cliente/data/Models.kt": {
+    "mtime": 1796050505.2295675,
+    "seen": 1796060051.5888157,
+    "ast_hash": "881d5ceb714ce222aa80bd6e693c59f2",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/cliente/data/MultitiendaApi.kt": {
+    "mtime": 1795982205.1967802,
+    "seen": 1795982464.6865091,
+    "ast_hash": "7aef353e5cec83de8235e26be181b15f",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/cliente/domain/Cart.kt": {
+    "mtime": 1795391511.0664804,
+    "seen": 1795392892.9024267,
+    "ast_hash": "0dc7cc66c62ea800c71aa63e47fd9847",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/cliente/domain/Format.kt": {
+    "mtime": 1795391511.0674794,
+    "seen": 1795392892.90243,
+    "ast_hash": "ee3b4ff43372fbde4fa9f1175b76a6c1",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/cliente/domain/Pricing.kt": {
+    "mtime": 1795988042.3235197,
+    "seen": 1795988203.2229676,
+    "ast_hash": "3022cb72506ecd03422d338d87dbf0cc",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/cliente/ui/Components.kt": {
+    "mtime": 1795391511.0684786,
+    "seen": 1795392892.902437,
+    "ast_hash": "7edba0c72910a57457df669bc76d4378",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/cliente/ui/screens/AccountScreen.kt": {
+    "mtime": 1795391511.0694757,
+    "seen": 1795392892.9024427,
+    "ast_hash": "e2857a8ebd49bca9db4e7e0c494166ac",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/cliente/ui/screens/AuthScreens.kt": {
+    "mtime": 1795391511.0704794,
+    "seen": 1795392892.9024475,
+    "ast_hash": "56fe0bebc3ff2b0bc514c7e485a002e7",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/cliente/ui/screens/CartScreen.kt": {
+    "mtime": 1795391511.0714831,
+    "seen": 1795392892.9024508,
+    "ast_hash": "27c878f94e895a16857871cdb476bf90",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/cliente/ui/screens/CheckoutScreen.kt": {
+    "mtime": 1796050184.1278794,
+    "seen": 1796060051.589984,
+    "ast_hash": "14aac22dc8a58d4cb2323cbb9d13aaaa",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/cliente/ui/screens/HomeScreen.kt": {
+    "mtime": 1795391511.072483,
+    "seen": 1795392892.9024594,
+    "ast_hash": "d11f758024bbfcb245a9345f4ce54acb",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/cliente/ui/screens/ListScreens.kt": {
+    "mtime": 1795391511.0734804,
+    "seen": 1795392892.9024632,
+    "ast_hash": "7d03ca41ca21f96d2515f65392cfbd49",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/cliente/ui/screens/LocationScreen.kt": {
+    "mtime": 1795391511.074477,
+    "seen": 1795392892.9024668,
+    "ast_hash": "439db215b4424c1d4021e17983b52133",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/cliente/ui/screens/OrderDetailScreen.kt": {
+    "mtime": 1795986642.5632582,
+    "seen": 1795986731.4125051,
+    "ast_hash": "c1067e14f35275c8abd26ed5afaf4bd0",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/cliente/ui/screens/OrdersScreen.kt": {
+    "mtime": 1795986642.5622585,
+    "seen": 1795986731.4125094,
+    "ast_hash": "e3fbe90d570d5c81984f157b68c64579",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/cliente/ui/screens/RateScreen.kt": {
+    "mtime": 1795391511.0756772,
+    "seen": 1795392892.9024787,
+    "ast_hash": "3cd990f17ee2ef4442a23c9806957ad2",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/cliente/ui/screens/SearchScreen.kt": {
+    "mtime": 1795391511.0772762,
+    "seen": 1795392892.9024825,
+    "ast_hash": "ad6f73e642e9d5418718914bd8e16a3e",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/cliente/ui/screens/StoreScreen.kt": {
+    "mtime": 1796050505.2295675,
+    "seen": 1796060051.5910504,
+    "ast_hash": "72274b455ff761abb4fba471c59d015e",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/commonTest/kotlin/com/quicklysolutions/multitienda/cliente/ApiTest.kt": {
+    "mtime": 1795391511.080289,
+    "seen": 1795392892.9024901,
+    "ast_hash": "d5878fda4da976d4a241d8ea15581014",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/composeApp/src/commonTest/kotlin/com/quicklysolutions/multitienda/cliente/PricingTest.kt": {
+    "mtime": 1795988042.324517,
+    "seen": 1795988203.225237,
+    "ast_hash": "3945b469b295c1acd7043bdcde639fd3",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/gradlew": {
+    "mtime": 1795391511.0845287,
+    "seen": 1795392892.9024968,
+    "ast_hash": "ab3b64d197bb9227a0da6e4cbe1ffd8a",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/settings.gradle.kts": {
+    "mtime": 1795391511.086527,
+    "seen": 1795392892.9025,
+    "ast_hash": "9827ff73a4655dab9fbbf2f9c7c8b0e5",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/build.gradle.kts": {
+    "mtime": 1795391511.087528,
+    "seen": 1795392892.9025042,
+    "ast_hash": "5e37fe9f575e053b4b656e8bd5b06e9a",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/composeApp/build.gradle.kts": {
+    "mtime": 1795391511.0885324,
+    "seen": 1795392892.9025085,
+    "ast_hash": "d5fbfa944b3676e91d14d4a25b52a026",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/composeApp/src/androidMain/kotlin/com/quicklysolutions/multitienda/delivery/DeliveryApplication.kt": {
+    "mtime": 1795391511.0905275,
+    "seen": 1795392892.902512,
+    "ast_hash": "08d8eb4c297287fb4d1e19d830d2ddfd",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/composeApp/src/androidMain/kotlin/com/quicklysolutions/multitienda/delivery/MainActivity.kt": {
+    "mtime": 1795391511.0915263,
+    "seen": 1795392892.9025161,
+    "ast_hash": "d8b6e550c1ce9bd2c2bfb794638683e2",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/composeApp/src/androidMain/kotlin/com/quicklysolutions/multitienda/delivery/platform/AndroidPlatform.kt": {
+    "mtime": 1795391511.0925264,
+    "seen": 1795392892.9025202,
+    "ast_hash": "b541d691c7760eab7276d21fb6801148",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/composeApp/src/androidMain/kotlin/com/quicklysolutions/multitienda/delivery/platform/TrackingService.kt": {
+    "mtime": 1795391511.0925264,
+    "seen": 1795392892.9025245,
+    "ast_hash": "ea6bab243b77e844069f1b195528d7fc",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/delivery/App.kt": {
+    "mtime": 1795391511.0967386,
+    "seen": 1795392892.9025283,
+    "ast_hash": "88acb5e47c544f4625acab7083adb4e3",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/delivery/api/ApiResult.kt": {
+    "mtime": 1795391511.097738,
+    "seen": 1795392892.9025316,
+    "ast_hash": "d58a780a4d99e2b56024e717abf7214c",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/delivery/api/DeliveryApi.kt": {
+    "mtime": 1795391511.098737,
+    "seen": 1795392892.9025369,
+    "ast_hash": "49765449e69057fb7827d24e32f93bf2",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/delivery/config/AppConfig.kt": {
+    "mtime": 1795391511.098737,
+    "seen": 1795392892.9025419,
+    "ast_hash": "0e14e368f4ecca3862cdd1897cfa3715",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/delivery/domain/OrderFlow.kt": {
+    "mtime": 1795988052.1479318,
+    "seen": 1795988203.227229,
+    "ast_hash": "fff6f26c18fd496a3b9e7bd886d32149",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/delivery/model/Lenient.kt": {
+    "mtime": 1795391511.100742,
+    "seen": 1795392892.9025488,
+    "ast_hash": "1ee52d833cdfed8349eea1dfd6aac8b4",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/delivery/model/Models.kt": {
+    "mtime": 1795391511.100742,
+    "seen": 1795392892.9025526,
+    "ast_hash": "e2908bd91932ba76ca606744dde4694a",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/delivery/platform/PlatformServices.kt": {
+    "mtime": 1795391511.1017396,
+    "seen": 1795392892.9025557,
+    "ast_hash": "5ca11900c72c44eb271652428e4028e1",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/delivery/state/AppContainer.kt": {
+    "mtime": 1795391511.1017396,
+    "seen": 1795392892.90256,
+    "ast_hash": "1dd6dd3246b7443ecca3de5e84d61a17",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/delivery/state/AppViewModel.kt": {
+    "mtime": 1795391511.1027386,
+    "seen": 1795392892.9025636,
+    "ast_hash": "abf1d6c70e6184b99d07eaba4529a8da",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/delivery/ui/AuthScreens.kt": {
+    "mtime": 1795391511.103739,
+    "seen": 1795392892.902568,
+    "ast_hash": "7ee7bc489de80bfa3f50c1e8337b1b35",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/delivery/ui/Components.kt": {
+    "mtime": 1795988052.1479318,
+    "seen": 1795988203.2292154,
+    "ast_hash": "6700d17c7c0312b505e10df6c00d1b89",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/delivery/ui/DetailScreen.kt": {
+    "mtime": 1795391511.103739,
+    "seen": 1795392892.9025767,
+    "ast_hash": "82be48648fdfbfdb6182408cc335e7f5",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/delivery/ui/HomeScreen.kt": {
+    "mtime": 1795391511.1047375,
+    "seen": 1795392892.902583,
+    "ast_hash": "629047e38000e7179501baff6d3b86b2",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/delivery/ui/NotificationsScreen.kt": {
+    "mtime": 1795391511.1047375,
+    "seen": 1795392892.902587,
+    "ast_hash": "4fa7b96166430ad587f67389ce9a7326",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/delivery/util/Formatters.kt": {
+    "mtime": 1795391511.1057382,
+    "seen": 1795392892.9025908,
+    "ast_hash": "ee45fe0f627d89d7f498435d94b18dfc",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/composeApp/src/commonTest/kotlin/com/quicklysolutions/multitienda/delivery/DeliveryApiTest.kt": {
+    "mtime": 1796059804.728165,
+    "seen": 1796060051.594916,
+    "ast_hash": "5a1943077a4bc37023a912b1a277a6f7",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/composeApp/src/commonTest/kotlin/com/quicklysolutions/multitienda/delivery/ModelParsingTest.kt": {
+    "mtime": 1795391511.1077404,
+    "seen": 1795392892.9025984,
+    "ast_hash": "07851625a58e092c5e3ff31d57d7b673",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/composeApp/src/commonTest/kotlin/com/quicklysolutions/multitienda/delivery/OrderFlowTest.kt": {
+    "mtime": 1795988052.1489353,
+    "seen": 1795988203.2301345,
+    "ast_hash": "c0451aeb3aba07e2ccab57743427766e",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/gradlew": {
+    "mtime": 1795391511.1117418,
+    "seen": 1795392892.902605,
+    "ast_hash": "ab3b64d197bb9227a0da6e4cbe1ffd8a",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/settings.gradle.kts": {
+    "mtime": 1795391511.1127405,
+    "seen": 1795392892.9026098,
+    "ast_hash": "482db93e516cd380b4cb41ac643e7883",
+    "semantic_hash": ""
+  },
+  "src/helpers/license.js": {
+    "mtime": 1795391511.1363528,
+    "seen": 1795392893.2149098,
+    "ast_hash": "e43eee50b1e98b95a9998bfdfab34bc6",
+    "semantic_hash": ""
+  },
+  "src/middleware/license.js": {
+    "mtime": 1795391511.141361,
+    "seen": 1795392893.2180736,
+    "ast_hash": "20d57dea20891d8542dc2c3026676995",
+    "semantic_hash": ""
+  },
+  "test/license.test.js": {
+    "mtime": 1795391511.1438177,
+    "seen": 1795392893.2191057,
+    "ast_hash": "435f8c24c328d4a58dce602891f220ac",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-cliente/README.md": {
+    "mtime": 1795391511.0542834,
+    "seen": 1795392893.22754,
+    "ast_hash": "6ac46502f55b93f37d948fd07cf539ba",
+    "semantic_hash": ""
+  },
+  "apps/multitienda-delivery/README.md": {
+    "mtime": 1795391511.087528,
+    "seen": 1795392893.227545,
+    "ast_hash": "e7e8186664ed5b35cfa4f96143c7ff93",
+    "semantic_hash": ""
+  },
+  "src/admin/controllers/licenseController.js": {
+    "mtime": 1795391511.1280835,
+    "seen": 1795392893.213016,
+    "ast_hash": "5f82ad85ed4babbe6aad0235224096c8",
+    "semantic_hash": ""
+  },
+  "views/admin/license.ejs": {
+    "mtime": 1795391511.1508195,
+    "seen": 1795392893.2248986,
+    "ast_hash": "c1115fe0a982e9f59b21a00cb0847071",
+    "semantic_hash": ""
+  },
+  "redeploy.sh": {
+    "mtime": 1795391712.3258562,
+    "seen": 1795392893.21225,
+    "ast_hash": "c7ad3c26f4de574b27beacdb9d2113cb",
+    "semantic_hash": ""
+  },
+  "test/licenseBanner.test.js": {
+    "mtime": 1795391511.1448236,
+    "seen": 1795392893.2191093,
+    "ast_hash": "7a95fa6aca0065ba797ef3d7bb156d92",
+    "semantic_hash": ""
+  },
+  "src/helpers/sliderLink.js": {
+    "mtime": 1795391511.1403623,
+    "seen": 1795392893.2177036,
+    "ast_hash": "11a15ffa17ce5b5f168063bd6a68b7bc",
+    "semantic_hash": ""
+  },
+  "test/sliderAndPush.test.js": {
+    "mtime": 1795391511.1458175,
+    "seen": 1795392893.220765,
+    "ast_hash": "c0cf767c03a9350168ff85d3c872cc42",
+    "semantic_hash": ""
+  },
+  "test/imageUrl.test.js": {
+    "mtime": 1795391511.1423624,
+    "seen": 1795392893.219102,
+    "ast_hash": "cbf8c53c033b6b4e3f1845f5d0168578",
+    "semantic_hash": ""
+  },
+  "test/sliderAdmin.test.js": {
+    "mtime": 1795391511.1448236,
+    "seen": 1795392893.2207608,
+    "ast_hash": "3966b9a07f948085767b5065782d4b04",
+    "semantic_hash": ""
+  },
+  "database.rules.json": {
+    "mtime": 1795409290.6027622,
+    "seen": 1795413607.7775612,
+    "ast_hash": "4e9425d5e07bab326097a40dfc5faf67",
+    "semantic_hash": ""
+  },
+  "public/app/js/motoIcon.js": {
+    "mtime": 1795407939.595385,
+    "seen": 1795408154.0519319,
+    "ast_hash": "02056b8108d6f027390ce7eb994719ab",
+    "semantic_hash": ""
+  },
+  "public/app/js/orderRealtime.js": {
+    "mtime": 1795394831.4348853,
+    "seen": 1795408154.0519354,
+    "ast_hash": "bb24aafd51944ba8245c1ab8cc86cc13",
+    "semantic_hash": ""
+  },
+  "src/helpers/orderRealtime.js": {
+    "mtime": 1796001321.919809,
+    "seen": 1796001423.420978,
+    "ast_hash": "c7f51652532e0d38cd1d69d3a67f15a2",
+    "semantic_hash": ""
+  },
+  "test/orderRealtime.test.js": {
+    "mtime": 1796001328.424168,
+    "seen": 1796001423.4260943,
+    "ast_hash": "3bd4afa4475088998bf14c62ac40fab8",
+    "semantic_hash": ""
+  },
+  "public/app/js/chatRealtime.js": {
+    "mtime": 1795409272.2358553,
+    "seen": 1795413607.7793849,
+    "ast_hash": "37ae1b0f83b25aeb6da5758f7d1beaf1",
+    "semantic_hash": ""
+  },
+  "src/helpers/chatRealtime.js": {
+    "mtime": 1795411482.3887188,
+    "seen": 1795413608.1256974,
+    "ast_hash": "04764fd565e9b02b55922f679616918d",
+    "semantic_hash": ""
+  },
+  "src/helpers/firebaseConfig.js": {
+    "mtime": 1795411443.1181931,
+    "seen": 1795413608.1258829,
+    "ast_hash": "2a078af038bfa06061760e8c50574e30",
+    "semantic_hash": ""
+  },
+  "test/chatRealtime.test.js": {
+    "mtime": 1795409362.2301505,
+    "seen": 1795413608.1344166,
+    "ast_hash": "8298fd35c675eb62d0acd36f0a254505",
+    "semantic_hash": ""
+  },
+  "test/customerPush.test.js": {
+    "mtime": 1795983117.5786366,
+    "seen": 1795983220.6951122,
+    "ast_hash": "3c91c1e7432bae407c6c02f7aa70892f",
+    "semantic_hash": ""
+  },
+  "test/firebaseConfig.test.js": {
+    "mtime": 1795413967.0585234,
+    "seen": 1795414162.207338,
+    "ast_hash": "09e11029fa1967fe1182e40dbe882237",
+    "semantic_hash": ""
+  },
+  "test/pushTokenCleanup.test.js": {
+    "mtime": 1795415359.0669785,
+    "seen": 1795415547.6851885,
+    "ast_hash": "8bf92950f34e6381d83105c2dc7a551d",
+    "semantic_hash": ""
+  },
+  "test/cspFirebase.test.js": {
+    "mtime": 1795417745.274932,
+    "seen": 1795419581.1733227,
+    "ast_hash": "824f830e2ce77080a4e32754da418c25",
+    "semantic_hash": ""
+  },
+  "test/sliderSlides.test.js": {
+    "mtime": 1795419404.5230412,
+    "seen": 1795419581.1790419,
+    "ast_hash": "fcb01966bd67c38976c5c49aea138179",
+    "semantic_hash": ""
+  },
+  "src/helpers/storeHours.js": {
+    "mtime": 1796050473.533779,
+    "seen": 1796060051.8110552,
+    "ast_hash": "0b81dfa163a9269290874bf79f4ffa33",
+    "semantic_hash": ""
+  },
+  "test/storeHours.test.js": {
+    "mtime": 1796050512.858603,
+    "seen": 1796060051.8151412,
+    "ast_hash": "f3c4dfeb078a4099fd69d9bb079847a1",
+    "semantic_hash": ""
+  },
+  "src/helpers/uploadUrl.js": {
+    "mtime": 1796002389.853719,
+    "seen": 1796002487.7235553,
+    "ast_hash": "0609a0d32f5bde5a757f0370def44478",
+    "semantic_hash": ""
+  },
+  "test/uploadUrl.test.js": {
+    "mtime": 1796002397.35352,
+    "seen": 1796002487.7270608,
+    "ast_hash": "243d0bd84b47f601c469665520814c8e",
     "semantic_hash": ""
   }
 }

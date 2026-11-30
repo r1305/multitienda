@@ -340,10 +340,23 @@ const DeliveryOrderDetailPage = {
         <div style="padding:16px">
           <button v-if="[2, 12, 13].includes(order.orderstatus_id)" class="btn-primary" @click="acceptOrder" :disabled="actionLoading"><i class="fas fa-check"></i> {{actionLoading ? 'Procesando...' : 'Aceptar Pedido'}}</button>
           <button v-else-if="order.orderstatus_id === 3" class="btn-primary" style="background:#ff9800" @click="pickupOrder" :disabled="actionLoading"><i class="fas fa-box"></i> {{actionLoading ? 'Procesando...' : 'Recogido del Comercio'}}</button>
-          <button v-else-if="order.orderstatus_id === 4" class="btn-primary" style="background:#4caf50" @click="deliverOrder" :disabled="actionLoading"><i class="fas fa-check-double"></i> {{actionLoading ? 'Procesando...' : 'Marcar como Entregado'}}</button>
+          <button v-else-if="order.orderstatus_id === 4" class="btn-primary" style="background:#4caf50" @click="requestDeliver" :disabled="actionLoading"><i class="fas fa-check-double"></i> {{actionLoading ? 'Procesando...' : 'Marcar como Entregado'}}</button>
           <div v-else-if="order.orderstatus_id === 5" style="text-align:center;padding:20px;color:#4caf50;font-weight:600"><i class="fas fa-check-circle" style="font-size:24px"></i><p>Pedido entregado</p></div>
         </div>
         <div v-if="successMsg" style="padding:0 16px"><div style="background:#e8f5e9;color:#2e7d32;padding:10px;border-radius:8px;font-size:13px;text-align:center">{{successMsg}}</div></div>
+        <div v-if="errorMsg && !pinOpen" style="padding:0 16px 8px"><div style="background:#ffebee;color:#c62828;padding:10px;border-radius:8px;font-size:13px;text-align:center">{{errorMsg}}</div></div>
+        <div v-if="pinOpen" style="position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px" @click.self="pinOpen = false">
+          <div style="background:var(--white);border-radius:12px;padding:20px;width:100%;max-width:360px">
+            <div style="font-size:16px;font-weight:600;margin-bottom:6px">PIN de entrega</div>
+            <div style="font-size:13px;color:var(--muted);margin-bottom:12px">Pide al cliente el PIN de entrega.</div>
+            <input v-model="pin" inputmode="numeric" maxlength="8" autocomplete="one-time-code" @input="pin = pin.replace(/\\D/g, '')" @keyup.enter="pin && deliverOrder()" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:18px;letter-spacing:4px;text-align:center;box-sizing:border-box">
+            <div v-if="errorMsg" style="color:#c62828;font-size:12px;margin-top:8px">{{errorMsg}}</div>
+            <div style="display:flex;gap:8px;margin-top:16px">
+              <button @click="pinOpen = false" :disabled="actionLoading" style="flex:1;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--white)">Cancelar</button>
+              <button @click="deliverOrder" :disabled="actionLoading || !pin" style="flex:1;padding:10px;border-radius:8px;background:#4caf50;color:#fff;font-weight:600">{{actionLoading ? 'Procesando...' : 'Confirmar entrega'}}</button>
+            </div>
+          </div>
+        </div>
         <div v-if="[3,4].includes(order.orderstatus_id)" style="padding:0 16px 16px">
           <div style="font-size:14px;font-weight:600;margin-bottom:8px"><i class="fas fa-comments" style="color:var(--primary)"></i> Chat con el cliente</div>
           <div ref="chatBox" style="background:var(--bg);border-radius:8px;padding:12px;max-height:250px;overflow-y:auto;margin-bottom:8px">
@@ -361,7 +374,7 @@ const DeliveryOrderDetailPage = {
     </div>`,
   components: { AppHeader },
   setup() { return { Store }; },
-  data() { return { order: null, loading: true, actionLoading: false, successMsg: '', gpsInterval: null, gpsWatcherId: null, gpsWatcherPending: false, gpsWatcherCancel: false, messages: [], chatMsg: '', chatInterval: null }; },
+  data() { return { order: null, loading: true, actionLoading: false, successMsg: '', gpsInterval: null, gpsWatcherId: null, gpsWatcherPending: false, gpsWatcherCancel: false, messages: [], chatMsg: '', chatInterval: null, errorMsg: '', pinOpen: false, pin: '' }; },
   computed: {
     statusText() { return {2:'Esperando repartidor',12:'Esperando repartidor',13:'Listo para recojo',3:'Asignado',4:'En camino',5:'Entregado'}[this.order?.orderstatus_id] || ''; },
     statusColor() { return {2:'#ff9800',12:'#ff9800',13:'#4caf50',3:'#2196f3',4:'#ff9800',5:'#4caf50'}[this.order?.orderstatus_id] || '#9e9e9e'; },
@@ -385,7 +398,8 @@ const DeliveryOrderDetailPage = {
     async loadOrder() { try { const token = localStorage.getItem('deliveryToken'); const res = await API.post('/delivery/get-single-delivery-order', { token, order_id: this.$route.params.id }); this.order = res; } catch(e) {} this.loading = false; },
     async acceptOrder() { this.actionLoading = true; try { const token = localStorage.getItem('deliveryToken'); await API.post('/delivery/accept-to-deliver', { token, order_id: this.order.id }); this.order.orderstatus_id = 3; this.successMsg = 'Pedido aceptado!'; this.startGpsTracking(); this.loadMessages(); this.chatInterval = setInterval(() => this.loadMessages(), 20000); this.startChatRealtime(); } catch(e) {} this.actionLoading = false; },
     async pickupOrder() { this.actionLoading = true; try { const token = localStorage.getItem('deliveryToken'); await API.post('/delivery/pickedup-order', { token, order_id: this.order.id }); this.order.orderstatus_id = 4; this.successMsg = 'Pedido recogido!'; } catch(e) {} this.actionLoading = false; },
-    async deliverOrder() { this.actionLoading = true; try { const token = localStorage.getItem('deliveryToken'); await API.post('/delivery/deliver-order', { token, order_id: this.order.id }); this.order.orderstatus_id = 5; this.successMsg = 'Pedido entregado!'; this.stopGpsTracking(); this.stopChatRealtime(); if (this.chatInterval) clearInterval(this.chatInterval); } catch(e) {} this.actionLoading = false; },
+    requestDeliver() { this.errorMsg = ''; if (String(Store.settings.enableDeliveryPin) === 'true') { this.pin = ''; this.pinOpen = true; } else this.deliverOrder(); },
+    async deliverOrder() { if (this.actionLoading) return; this.actionLoading = true; this.errorMsg = ''; try { const token = localStorage.getItem('deliveryToken'); await API.post('/delivery/deliver-order', { token, order_id: this.order.id, delivery_pin: this.pin.trim() || undefined }); this.pinOpen = false; this.order.orderstatus_id = 5; this.successMsg = 'Pedido entregado!'; this.stopGpsTracking(); this.stopChatRealtime(); if (this.chatInterval) { clearInterval(this.chatInterval); this.chatInterval = null; } } catch(e) { this.errorMsg = (e && e.message) || 'No se pudo marcar como entregado'; if (/PIN/i.test(this.errorMsg)) this.pinOpen = true; else { this.pinOpen = false; await this.loadOrder(); } } this.actionLoading = false; },
     nativeBgGeo() { const C = window.Capacitor; if (!(C && C.isNativePlatform && C.isNativePlatform())) return null; return (C.Plugins && C.Plugins.BackgroundGeolocation) || (C.registerPlugin ? C.registerPlugin('BackgroundGeolocation') : null) || null; },
     startNativeWatcher() {
       const bg = this.nativeBgGeo(); if (!bg || typeof bg.addWatcher !== 'function') return false;
