@@ -410,7 +410,17 @@ const StoreOwnerOrderDetailPage = {
             <button v-if="order.orderstatus_id===2" class="so-btn so-btn-primary" style="flex:1" @click="markPreparing" :disabled="actionLoading"><i class="fas fa-fire"></i> En preparacion</button>
             <button v-if="(order.orderstatus_id===2||order.orderstatus_id===12)&&order.delivery_type===2" class="so-btn so-btn-primary" style="flex:1" @click="markReady" :disabled="actionLoading"><i class="fas fa-box"></i> Listo para Recoger</button>
             <button v-if="[2,3,12].includes(order.orderstatus_id)&&order.delivery_type===1&&!order.ready_at" class="so-btn so-btn-primary" style="flex:1" @click="markDeliveryReady" :disabled="actionLoading"><i class="fas fa-box"></i> Listo para recojo</button>
-            <button v-if="[1,2,10,11,12].includes(order.orderstatus_id)&&!order.ready_at" class="so-btn so-btn-danger" style="flex:1" @click="cancelOrder" :disabled="actionLoading"><i class="fas fa-times"></i> {{[1,10,11].includes(order.orderstatus_id)?'Rechazar':'Cancelar'}}</button>
+            <button v-if="[1,2,10,11,12].includes(order.orderstatus_id)&&!order.ready_at" class="so-btn so-btn-danger" style="flex:1" @click="showCancelModal=true" :disabled="actionLoading"><i class="fas fa-times"></i> {{[1,10,11].includes(order.orderstatus_id)?'Rechazar':'Cancelar'}}</button>
+          </div>
+          <div v-if="showCancelModal" class="so-modal" @click.self="closeCancelModal">
+            <div class="so-modal-content" role="dialog" aria-modal="true">
+              <div class="so-modal-title">{{[1,10,11].includes(order.orderstatus_id)?'Rechazar pedido':'Cancelar pedido'}}</div>
+              <p style="font-size:14px;margin-bottom:16px">{{[1,10,11].includes(order.orderstatus_id)?'Seguro que quieres rechazar este pedido?':'Seguro que quieres cancelar este pedido?'}} Esta accion no se puede deshacer.</p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <button class="so-btn so-btn-danger" style="flex:1;justify-content:center" @click="cancelOrder" :disabled="actionLoading"><i class="fas fa-times"></i> {{actionLoading?'Procesando...':([1,10,11].includes(order.orderstatus_id)?'Si, rechazar':'Si, cancelar')}}</button>
+                <button class="so-btn so-btn-outline" style="flex:1;justify-content:center" @click="closeCancelModal" :disabled="actionLoading">Volver</button>
+              </div>
+            </div>
           </div>
           <div v-if="successMsg" style="margin-top:12px;background:#e8f5e9;color:#2e7d32;padding:10px;border-radius:8px;font-size:13px;text-align:center">{{successMsg}}</div>
           <div v-if="errorMsg" style="margin-top:12px;background:#ffebee;color:#c62828;padding:10px;border-radius:8px;font-size:13px;text-align:center">{{errorMsg}}</div>
@@ -418,7 +428,7 @@ const StoreOwnerOrderDetailPage = {
       </div>
     </div>`,
   setup() { return { Store, scheduleLabel, deliveryTypeLabel }; },
-  data() { return { order: null, loading: true, actionLoading: false, successMsg: '', errorMsg: '' }; },
+  data() { return { order: null, loading: true, actionLoading: false, showCancelModal: false, successMsg: '', errorMsg: '' }; },
   async mounted() { if (!localStorage.getItem('storeOwnerToken')) { this.$router.push('/store-owner'); return; } await this.loadOrder(); if (window.OrderRealtime && this.order && this.order.unique_order_id) this._stopRealtime = OrderRealtime.watch([this.order.unique_order_id], () => this.loadOrder()); },
   beforeUnmount() { if (this._stopRealtime) this._stopRealtime(); },
   methods: {
@@ -428,7 +438,8 @@ const StoreOwnerOrderDetailPage = {
     async markPreparing() { this.actionLoading = true; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/mark-order-preparing', { token, order_id: this.order.id }); this.order.orderstatus_id = 12; this.successMsg = 'Pedido en preparacion'; } catch(e) {} this.actionLoading = false; },
     async markReady() { this.actionLoading = true; this.errorMsg = ''; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/mark-selfpickup-order-ready', { token, order_id: this.order.id }); this.order.orderstatus_id = 7; this.successMsg = 'Marcado como listo!'; } catch(e) { this.errorMsg = e.message || 'No se pudo marcar como listo'; await this.loadOrder(); } this.actionLoading = false; },
     async markDeliveryReady() { this.actionLoading = true; this.successMsg = ''; this.errorMsg = ''; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/mark-order-ready', { token, order_id: this.order.id }); if (this.order.orderstatus_id !== 3) this.order.orderstatus_id = 13; this.order.ready_at = new Date().toISOString(); this.successMsg = 'Avisamos al cliente y al repartidor'; } catch(e) { this.errorMsg = e.message || 'No se pudo marcar como listo'; await this.loadOrder(); } this.actionLoading = false; },
-    async cancelOrder() { if (!confirm('Rechazar pedido?')) return; this.actionLoading = true; this.errorMsg = ''; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/cancel-order', { token, order_id: this.order.id }); this.order.orderstatus_id = 6; this.successMsg = 'Pedido rechazado'; } catch(e) { this.errorMsg = e.message || 'No se pudo rechazar el pedido'; await this.loadOrder(); } this.actionLoading = false; },
+    closeCancelModal() { if (!this.actionLoading) this.showCancelModal = false; },
+    async cancelOrder() { this.actionLoading = true; this.errorMsg = ''; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/cancel-order', { token, order_id: this.order.id }); this.order.orderstatus_id = 6; this.successMsg = 'Pedido rechazado'; } catch(e) { this.errorMsg = e.message || 'No se pudo rechazar el pedido'; await this.loadOrder(); } this.actionLoading = false; this.showCancelModal = false; },
     statusText(id) { return {1:'Nuevo',2:'Aceptado',3:'En delivery',4:'En camino',5:'Entregado',6:'Cancelado',7:'Listo para recojo',8:'Pago pendiente',10:'Programado',11:'Confirmado',12:'En preparacion',13:'Listo para recojo'}[id] || ''; },
     statusClass(id) { return [5,7,13].includes(id)?'so-badge-success':[6].includes(id)?'so-badge-danger':'so-badge-info'; }
   }

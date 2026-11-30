@@ -864,7 +864,15 @@ const OrderDetailPage = {
           <div style="background:var(--bg);border-radius:8px;padding:12px;margin-bottom:12px"><div style="font-size:12px;color:var(--muted)">Pago</div><div style="font-size:14px;font-weight:500">{{order.payment_mode || 'COD'}}</div></div>
           <div v-if="order.address" style="background:var(--bg);border-radius:8px;padding:12px;margin-bottom:12px"><div style="font-size:12px;color:var(--muted)">Direccion</div><div style="font-size:14px">{{order.address}}</div></div>
         </div>
-        <div v-if="canCancel" style="padding:16px"><button style="width:100%;padding:12px;border-radius:8px;background:#ffebee;color:#c62828;font-weight:600;font-size:14px" @click="cancelOrder">Cancelar Orden</button></div>
+        <div v-if="canCancel" style="padding:16px"><button style="width:100%;padding:12px;border-radius:8px;background:#ffebee;color:#c62828;font-weight:600;font-size:14px" @click="showCancelModal=true">Cancelar Orden</button></div>
+        <div v-if="showCancelModal" class="modal-overlay" @click.self="closeCancelModal">
+          <div class="modal-content" role="dialog" aria-modal="true" style="box-sizing:border-box">
+            <div class="modal-title">Cancelar orden</div>
+            <p style="font-size:14px;color:var(--muted);margin-bottom:16px">Seguro que quieres cancelar esta orden? Esta accion no se puede deshacer.</p>
+            <button :disabled="cancelling" style="width:100%;padding:12px;border-radius:8px;background:#c62828;color:#fff;font-weight:600;font-size:14px;margin-bottom:8px" @click="cancelOrder">{{cancelling ? 'Cancelando...' : 'Si, cancelar orden'}}</button>
+            <button :disabled="cancelling" style="width:100%;padding:12px;border-radius:8px;background:var(--bg);font-weight:600;font-size:14px" @click="closeCancelModal">Volver</button>
+          </div>
+        </div>
         <div v-if="canRate" style="padding:0 16px 16px"><button class="btn-primary" @click="$router.push('/rate/'+order.id)">Calificar Orden</button></div>
         <div v-if="isRunning && (pushState === 'default' || pushMsg)" style="padding:0 16px 16px">
           <div style="display:flex;align-items:center;gap:8px;background:#e3f2fd;border-radius:8px;padding:8px 12px;font-size:12px;color:#1565c0">
@@ -889,7 +897,7 @@ const OrderDetailPage = {
     </div>`,
   components: { AppHeader },
   setup() { return { Store }; },
-  data() { return { order: null, loading: true, refreshInterval: null, map: null, deliveryMarker: null, routeLine: null, googleLoaded: false, messages: [], chatMsg: '', chatInterval: null, pushState: (window.PushNotifications && PushNotifications.getBrowserPermission()) || 'unsupported', pushMsg: '' }; },
+  data() { return { showCancelModal: false, cancelling: false, order: null, loading: true, refreshInterval: null, map: null, deliveryMarker: null, routeLine: null, googleLoaded: false, messages: [], chatMsg: '', chatInterval: null, pushState: (window.PushNotifications && PushNotifications.getBrowserPermission()) || 'unsupported', pushMsg: '' }; },
   computed: {
     isRunning() { return this.order && [1,2,3,4,7,8,12,13].includes(this.order.orderstatus_id); },
     canCancel() { return this.order && [1,10].includes(this.order.orderstatus_id); },
@@ -1025,7 +1033,8 @@ const OrderDetailPage = {
     deliveryTypeLabel,
     statusText(id, readyAt) { if (id === 3 && readyAt) return 'Listo para recojo'; return {1:'Recibida',2:'Aceptado',3:'En camino',4:'En camino',5:'Entregado',6:'Cancelado',7:'Listo para recojo',8:'Pago pendiente',9:'Pago fallido',10:'Programado',11:'Confirmado',12:'En preparacion',13:'Listo para recojo'}[id] || ''; },
     statusColor(id) { return {1:'#2196f3',2:'#ff9800',3:'#ff9800',4:'#ff9800',5:'#4caf50',6:'#f44336',7:'#4caf50',8:'#9e9e9e',9:'#f44336',10:'#9c27b0',11:'#2196f3',12:'#ff9800',13:'#4caf50'}[id] || '#9e9e9e'; },
-    async cancelOrder() { if (!confirm('Cancelar esta orden?')) return; try { await API.cancelOrder(Store.user.auth_token, Store.user.id, this.order.id); this.order.orderstatus_id = 6; } catch(e) {} },
+    closeCancelModal() { if (!this.cancelling) this.showCancelModal = false; },
+    async cancelOrder() { this.cancelling = true; try { await API.cancelOrder(Store.user.auth_token, Store.user.id, this.order.id); this.order.orderstatus_id = 6; } catch(e) {} this.cancelling = false; this.showCancelModal = false; },
     addMessage(m) { if (!m || this.messages.some((x) => String(x.id) === String(m.id))) return; this.messages = [...this.messages, m].sort((a, b) => Number(a.id) - Number(b.id)); },
     async loadMessages() { try { const res = await API.post('/conversation/chat', { token: Store.user.auth_token, order_id: this.order.id }); this.messages = Array.isArray(res) ? res : []; } catch(e) {} },
     async sendMessage() { if (!this.chatMsg.trim()) return; try { await API.post('/conversation/send', { token: Store.user.auth_token, order_id: this.order.id, message: this.chatMsg.trim() }); this.chatMsg = ''; await this.loadMessages(); } catch(e) {} },
