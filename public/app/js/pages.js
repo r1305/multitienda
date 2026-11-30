@@ -802,7 +802,7 @@ const OrdersPage = {
             <div class="card-body">
               <div style="display:flex;justify-content:space-between;align-items:center">
                 <span style="font-weight:600;font-size:14px">#{{o.unique_order_id}}</span>
-                <span :style="{fontSize:'11px',padding:'3px 8px',borderRadius:'4px',fontWeight:600,background:statusColor(o.orderstatus_id),color:'#fff'}">{{statusText(o.orderstatus_id)}}</span>
+                <span :style="{fontSize:'11px',padding:'3px 8px',borderRadius:'4px',fontWeight:600,background:statusColor(o.orderstatus_id),color:'#fff'}">{{statusText(o.orderstatus_id, o.ready_at)}}</span>
               </div>
               <div style="font-size:12px;color:var(--muted);margin-top:6px">{{o.restaurant ? o.restaurant.name : ''}}</div>
               <div v-if="deliveryTypeLabel(o)" style="font-size:12px;color:var(--muted);margin-top:4px"><i :class="o.delivery_type==2?'fas fa-store':'fas fa-motorcycle'"></i> {{deliveryTypeLabel(o)}}</div>
@@ -827,7 +827,7 @@ const OrdersPage = {
   },
   methods: {
     deliveryTypeLabel,
-    statusText(id) { return {1:'Recibida',2:'Aceptado',3:'En camino',4:'En camino',5:'Entregado',6:'Cancelado',7:'Listo para recojo',8:'Pago pendiente',9:'Pago fallido',10:'Programado',11:'Confirmado',12:'En preparacion',13:'Listo para recojo'}[id] || 'Desconocido'; },
+    statusText(id, readyAt) { if (id === 3 && readyAt) return 'Listo para recojo'; return {1:'Recibida',2:'Aceptado',3:'En camino',4:'En camino',5:'Entregado',6:'Cancelado',7:'Listo para recojo',8:'Pago pendiente',9:'Pago fallido',10:'Programado',11:'Confirmado',12:'En preparacion',13:'Listo para recojo'}[id] || 'Desconocido'; },
     statusColor(id) { return {1:'#2196f3',2:'#ff9800',3:'#ff9800',4:'#ff9800',5:'#4caf50',6:'#f44336',7:'#4caf50',8:'#9e9e9e',9:'#f44336',10:'#9c27b0',11:'#2196f3',12:'#ff9800',13:'#4caf50'}[id] || '#9e9e9e'; },
     formatDate(d) { if (!d) return ''; return new Date(d).toLocaleDateString('es', { day:'numeric', month:'short', year:'numeric' }); }
   }
@@ -841,7 +841,7 @@ const OrderDetailPage = {
       <div v-if="loading" class="loading"><div class="spinner"></div></div>
       <template v-else-if="order">
         <div style="padding:16px;text-align:center">
-          <div :style="{display:'inline-block',padding:'6px 16px',borderRadius:'20px',fontSize:'13px',fontWeight:600,color:'#fff',background:statusColor(order.orderstatus_id)}">{{statusText(order.orderstatus_id)}}</div>
+          <div :style="{display:'inline-block',padding:'6px 16px',borderRadius:'20px',fontSize:'13px',fontWeight:600,color:'#fff',background:statusColor(order.orderstatus_id)}">{{statusText(order.orderstatus_id, order.ready_at)}}</div>
           <div v-if="deliveryTypeLabel(order)" style="font-size:13px;color:var(--muted);margin-top:8px"><i :class="order.delivery_type==2?'fas fa-store':'fas fa-motorcycle'"></i> {{deliveryTypeLabel(order)}}</div>
           <div v-if="order.eta_at && isRunning" style="font-size:13px;color:var(--muted);margin-top:8px"><i class="fas fa-clock"></i> Llegada estimada: {{new Date(order.eta_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}}</div>
         </div>
@@ -1021,7 +1021,7 @@ const OrderDetailPage = {
       });
     },
     deliveryTypeLabel,
-    statusText(id) { return {1:'Recibida',2:'Aceptado',3:'En camino',4:'En camino',5:'Entregado',6:'Cancelado',7:'Listo para recojo',8:'Pago pendiente',9:'Pago fallido',10:'Programado',11:'Confirmado',12:'En preparacion',13:'Listo para recojo'}[id] || ''; },
+    statusText(id, readyAt) { if (id === 3 && readyAt) return 'Listo para recojo'; return {1:'Recibida',2:'Aceptado',3:'En camino',4:'En camino',5:'Entregado',6:'Cancelado',7:'Listo para recojo',8:'Pago pendiente',9:'Pago fallido',10:'Programado',11:'Confirmado',12:'En preparacion',13:'Listo para recojo'}[id] || ''; },
     statusColor(id) { return {1:'#2196f3',2:'#ff9800',3:'#ff9800',4:'#ff9800',5:'#4caf50',6:'#f44336',7:'#4caf50',8:'#9e9e9e',9:'#f44336',10:'#9c27b0',11:'#2196f3',12:'#ff9800',13:'#4caf50'}[id] || '#9e9e9e'; },
     async cancelOrder() { if (!confirm('Cancelar esta orden?')) return; try { await API.cancelOrder(Store.user.auth_token, Store.user.id, this.order.id); this.order.orderstatus_id = 6; } catch(e) {} },
     addMessage(m) { if (!m || this.messages.some((x) => String(x.id) === String(m.id))) return; this.messages = [...this.messages, m].sort((a, b) => Number(a.id) - Number(b.id)); },

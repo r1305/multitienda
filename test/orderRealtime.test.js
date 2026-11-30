@@ -155,3 +155,27 @@ test('con URL pero sin credencial es no-op', async () => {
     if (prevCred === undefined) delete process.env.FIREBASE_CREDENTIALS; else process.env.FIREBASE_CREDENTIALS = prevCred;
   }
 });
+
+test('markReadyAssigned publica estado 3 con ready:true tras el commit y no publica en 409', async () => {
+  reset();
+  const db = fakeDb();
+  realtime._setDb(db);
+  const hooks = [];
+  const t = { afterCommit: (fn) => hooks.push(fn) };
+  await states.markReadyAssigned(order, 5, t);
+  await tick();
+  assert.strictEqual(db.calls.length, 0);
+  hooks[0]();
+  await tick();
+  assert.strictEqual(db.calls.length, 1);
+  assert.strictEqual(db.calls[0].path, 'orders/OD-11-22-AB12-XYZ12');
+  assert.strictEqual(db.calls[0].value.estado, A.ASSIGNED);
+  assert.strictEqual(db.calls[0].value.ready, true);
+  reset();
+  state.affected = 0;
+  const db2 = fakeDb();
+  realtime._setDb(db2);
+  await assert.rejects(() => states.markReadyAssigned(order, 5), /ya cambió/);
+  await tick();
+  assert.strictEqual(db2.calls.length, 0);
+});

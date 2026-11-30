@@ -109,6 +109,7 @@ async function markReadyAssigned(order, restaurantId, t) {
     { replacements: [orderId, restaurantId, STATUS.ASSIGNED], type: QueryTypes.UPDATE, transaction: t }
   );
   if (affected !== 1) throw new OrderStateError('El pedido ya cambió de estado o no se puede modificar');
+  publishOrderState({ id: orderId, unique_order_id: order && order.unique_order_id }, STATUS.ASSIGNED, t, { ready: true });
   return { id: orderId };
 }
 

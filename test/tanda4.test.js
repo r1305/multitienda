@@ -470,5 +470,6 @@ test('pantallas: con el pedido listo (7 o 13) la tienda no ve "Listo para recojo
   const pages = fs.readFileSync(path.join(__dirname, '..', 'public/app/js/pages.js'), 'utf8');
   assert.strictEqual((pages.match(/13:'Listo para recojo'/g) || []).length, 2);
   assert.match(pages, /\[1,2,3,4,7,8,12,13\]\.includes\(this\.order\.orderstatus_id\)/);
+  assert.strictEqual((pages.match(/statusText\(id, readyAt\) \{ if \(id === 3 && readyAt\) return 'Listo para recojo';/g) || []).length, 2);
   assert.match(pages, /canCancel\(\) \{ return this\.order && \[1,10\]\.includes/);
 });

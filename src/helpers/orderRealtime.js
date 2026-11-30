@@ -46,13 +46,13 @@ async function resolveKey(order) {
   return rows && rows[0] ? String(rows[0].unique_order_id || '') : null;
 }
 
-async function write(order, status) {
+async function write(order, status, extra) {
   try {
     const db = await getDb();
     if (!db) return;
     const key = await resolveKey(order);
     if (!key || !KEY_RE.test(key)) return;
-    await db.ref(`orders/${key}`).update({ estado: Number(status), updatedAt: Date.now() });
+    await db.ref(`orders/${key}`).update({ estado: Number(status), updatedAt: Date.now(), ...(extra && extra.ready ? { ready: true } : {}) });
   } catch (err) {
     console.error('[orderRealtime] pedido', order && order.id, err.message);
   }
@@ -60,9 +60,9 @@ async function write(order, status) {
 
 // order: { id, unique_order_id? }. Con transacción abierta publica tras el commit (si se revierte, no se publica).
 // No devuelve promesa: el llamador no espera ni puede fallar por RTDB.
-function publishOrderState(order, status, t) {
+function publishOrderState(order, status, t, extra) {
   try {
-    const run = () => { write(order, status); };
+    const run = () => { write(order, status, extra); };
     if (t && typeof t.afterCommit === 'function') t.afterCommit(run);
     else run();
   } catch (err) {
