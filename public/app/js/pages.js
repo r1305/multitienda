@@ -783,7 +783,7 @@ const CheckoutPage = {
         if (res && res.success && res.init_point) { Store.clearCart(); window.location.href = res.init_point; }
         else if (res && res.success) { Store.clearCart(); this.$router.push('/order/' + res.data.unique_order_id); }
         else { this.error = res.message || 'Error al procesar la orden'; this.processing = false; }
-      } catch(e) { this.error = String(e && e.message).includes('422') ? 'El horario elegido ya no está disponible. Elige otro.' : 'Error de conexión'; this.processing = false; }
+      } catch(e) { this.error = (e && e.status && e.message) || 'Error de conexión'; this.processing = false; }
     }
   }
 };
