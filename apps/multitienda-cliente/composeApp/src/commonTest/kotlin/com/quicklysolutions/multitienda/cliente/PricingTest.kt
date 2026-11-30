@@ -14,6 +14,7 @@ import com.quicklysolutions.multitienda.cliente.domain.OrderStatus
 import com.quicklysolutions.multitienda.cliente.domain.Pricing
 import com.quicklysolutions.multitienda.cliente.domain.WalletSplit
 import com.quicklysolutions.multitienda.cliente.domain.fixed2
+import com.quicklysolutions.multitienda.cliente.domain.hasPrice
 import com.quicklysolutions.multitienda.cliente.domain.matchAvailability
 import com.quicklysolutions.multitienda.cliente.domain.repriceLines
 import com.quicklysolutions.multitienda.cliente.domain.resolveImageUrl
@@ -194,5 +195,11 @@ class PricingTest {
         assertNull(resolveImageUrl("null", site))
         assertNull(resolveImageUrl(null, site))
         assertEquals("https://x.com", siteBaseFromApi("https://x.com/public/api"))
+    }
+
+    @Test
+    fun hasPriceHidesZeroBase() {
+        assertEquals(false, hasPrice(0.0))
+        assertEquals(true, hasPrice(0.01))
     }
 }

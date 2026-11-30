@@ -68,6 +68,7 @@ import com.quicklysolutions.multitienda.cliente.domain.CartAddon
 import com.quicklysolutions.multitienda.cliente.domain.CartLine
 import com.quicklysolutions.multitienda.cliente.domain.CartRules
 import com.quicklysolutions.multitienda.cliente.domain.formatDate
+import com.quicklysolutions.multitienda.cliente.domain.hasPrice
 import com.quicklysolutions.multitienda.cliente.domain.unitPriceOf
 import com.quicklysolutions.multitienda.cliente.ui.AppBar
 import com.quicklysolutions.multitienda.cliente.ui.Banner
@@ -248,8 +249,8 @@ private fun ItemRow(item: Item, canOrder: Boolean, onOpen: () -> Unit, onAdd: (C
             Text(item.name, fontWeight = FontWeight.Medium)
             if (!item.description.isNullOrBlank()) Text(item.description, fontSize = 12.sp, color = Color.Gray, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(app.price(item.price), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
-                if (item.oldPrice > 0) Text("  " + app.price(item.oldPrice), fontSize = 12.sp, color = Color.Gray, textDecoration = TextDecoration.LineThrough)
+                if (hasPrice(item.price)) Text(app.price(item.price), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+                if (hasPrice(item.price) && item.oldPrice > 0) Text("  " + app.price(item.oldPrice), fontSize = 12.sp, color = Color.Gray, textDecoration = TextDecoration.LineThrough)
             }
         }
         Spacer(Modifier.width(10.dp))

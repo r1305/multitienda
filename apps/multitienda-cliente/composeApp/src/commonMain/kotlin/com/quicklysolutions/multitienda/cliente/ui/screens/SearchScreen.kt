@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quicklysolutions.multitienda.cliente.Screen
 import com.quicklysolutions.multitienda.cliente.data.SearchResponse
+import com.quicklysolutions.multitienda.cliente.domain.hasPrice
 import com.quicklysolutions.multitienda.cliente.ui.AppBar
 import com.quicklysolutions.multitienda.cliente.ui.EmptyBox
 import com.quicklysolutions.multitienda.cliente.ui.Field
@@ -88,7 +89,7 @@ fun SearchScreen() {
                                     Text(item.name, fontWeight = FontWeight.Medium)
                                     Text(item.restaurant?.name.orEmpty(), fontSize = 12.sp, color = Color.Gray)
                                 }
-                                Text(app.price(item.price), fontWeight = FontWeight.SemiBold)
+                                if (hasPrice(item.price)) Text(app.price(item.price), fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }

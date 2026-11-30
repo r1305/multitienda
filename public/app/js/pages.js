@@ -195,7 +195,7 @@ const StoreDetailPage = {
               <div class="item-card-info">
                 <div class="item-card-name">{{item.name}}</div>
                 <div class="item-card-desc">{{item.description}}</div>
-                <div class="item-card-price">
+                <div v-if="Store.hasPrice(item.price)" class="item-card-price">
                   {{Store.formatPrice(item.price)}}
                   <span v-if="item.old_price > 0" class="item-card-old-price">{{Store.formatPrice(item.old_price)}}</span>
                 </div>
@@ -385,7 +385,7 @@ const ExplorePage = {
           <div class="section-title">Items</div>
           <div style="padding:0 16px">
             <div v-for="item in results.items" :key="item.id" class="item-card" @click="$router.push('/store/'+item.restaurant.slug)">
-              <div class="item-card-info"><div class="item-card-name">{{item.name}}</div><div class="item-card-desc">{{item.restaurant.name}}</div><div class="item-card-price">{{Store.formatPrice(item.price)}}</div></div>
+              <div class="item-card-info"><div class="item-card-name">{{item.name}}</div><div class="item-card-desc">{{item.restaurant.name}}</div><div v-if="Store.hasPrice(item.price)" class="item-card-price">{{Store.formatPrice(item.price)}}</div></div>
               <div v-if="item.image" class="item-card-img"><img :src="Store.imageUrl(item.image)" style="width:100%;height:100%;object-fit:cover;border-radius:10px" alt=""></div>
             </div>
           </div>

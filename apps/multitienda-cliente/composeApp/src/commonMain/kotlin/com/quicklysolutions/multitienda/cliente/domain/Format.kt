@@ -25,6 +25,9 @@ fun fixed2(v: Double): String {
 fun formatMoney(value: Double, symbol: String, symbolLeft: Boolean = true): String =
     if (symbolLeft) symbol + fixed2(value) else fixed2(value) + symbol
 
+/** Igual que Store.hasPrice de la web: un precio base 0 no se muestra al cliente (el precio real esta en los complementos). */
+fun hasPrice(value: Double): Boolean = value > 0
+
 /** Distancia en km (misma formula que src/helpers/utils.js getDistance). */
 fun distanceKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
     fun rad(v: Double) = v * kotlin.math.PI / 180
