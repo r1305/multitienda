@@ -457,6 +457,24 @@ test('checkout web envía el tipo de entrega elegido y respeta tiendas de un sol
   assert.match(src, /setMode\(m\) \{ this\.mode = m; try \{ localStorage\.setItem\('appDeliveryMode', m\)/);
 });
 
+test('detalle del pedido web: no muestra "NA" como dirección y en recojo no hay dirección de envío', () => {
+  const fs = require('fs');
+  const vm = require('vm');
+  const src = fs.readFileSync(path.join(__dirname, '../public/app/js/pages.js'), 'utf8');
+  const ctx = { window: {}, localStorage: { getItem: () => null } };
+  vm.createContext(ctx);
+  assert.throws(() => vm.runInContext(src, ctx), /is not defined/);
+  const text = ctx.orderAddressText;
+  assert.strictEqual(text({ delivery_type: 1, address: 'Av. Siempre Viva 123' }), 'Av. Siempre Viva 123');
+  assert.strictEqual(text({ delivery_type: 1, address: '' }), '');
+  assert.strictEqual(text({ delivery_type: 1, address: null }), '');
+  assert.strictEqual(text({ delivery_type: 2, address: 'NA' }), '');
+  assert.strictEqual(text({ delivery_type: 2, address: 'Av. Siempre Viva 123' }), '');
+  assert.strictEqual(text(null), '');
+  assert.match(src, /v-if="orderAddressText\(order\)"/);
+  assert.match(src, /if \(loc && Number\(this\.order\.delivery_type\) !== 2 && /);
+});
+
 test('pantallas: con el pedido listo (7 o 13) la tienda no ve "Listo para recojo" ni "Cancelar" y el cliente ve "Listo para recojo"', () => {
   const fs = require('fs');
   const so = fs.readFileSync(path.join(__dirname, '..', 'public/app/js/store-owner.js'), 'utf8');

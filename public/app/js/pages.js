@@ -661,6 +661,12 @@ function appDeliveryMode() {
   try { return localStorage.getItem('appDeliveryMode') === 'pickup' ? 'pickup' : 'delivery'; } catch (e) { return 'delivery'; }
 }
 
+function orderAddressText(o) {
+  if (!o || Number(o.delivery_type) === 2) return '';
+  const a = String(o.address || '').trim();
+  return a === 'NA' ? '' : a;
+}
+
 const CheckoutPage = {
   template: `
     <div class="page" style="background:var(--white);min-height:100vh">
@@ -669,7 +675,7 @@ const CheckoutPage = {
       <div v-else-if="processing" class="loading" style="padding-top:80px"><div class="spinner"></div><p style="text-align:center;margin-top:16px;color:var(--muted)">Procesando tu orden...</p></div>
       <template v-else>
         <div v-if="addresses.length" style="padding:12px 16px;border-bottom:1px solid var(--border)">
-          <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Entregar en:</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px">{{deliveryType === 2 ? 'Recoger en tienda. Tu ubicación:' : 'Entregar en:'}}</div>
           <div v-for="a in addresses" :key="a.id" style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;margin-bottom:6px;cursor:pointer" :style="{border: selectedAddress && selectedAddress.id===a.id ? '2px solid var(--primary)' : '1px solid var(--border)'}" @click="selectedAddress=a">
             <i class="fas fa-map-marker-alt" :style="{color: selectedAddress && selectedAddress.id===a.id ? 'var(--primary)' : 'var(--muted)'}"></i>
             <div style="flex:1">
@@ -862,7 +868,7 @@ const OrderDetailPage = {
         <div style="padding:0 16px">
           <div style="background:var(--bg);border-radius:8px;padding:12px;margin-bottom:12px"><div style="font-size:12px;color:var(--muted)">Comercio</div><div style="font-size:14px;font-weight:500">{{order.restaurant ? order.restaurant.name : '-'}}</div></div>
           <div style="background:var(--bg);border-radius:8px;padding:12px;margin-bottom:12px"><div style="font-size:12px;color:var(--muted)">Pago</div><div style="font-size:14px;font-weight:500">{{order.payment_mode || 'COD'}}</div></div>
-          <div v-if="order.address" style="background:var(--bg);border-radius:8px;padding:12px;margin-bottom:12px"><div style="font-size:12px;color:var(--muted)">Direccion</div><div style="font-size:14px">{{order.address}}</div></div>
+          <div v-if="orderAddressText(order)" style="background:var(--bg);border-radius:8px;padding:12px;margin-bottom:12px"><div style="font-size:12px;color:var(--muted)">Direccion</div><div style="font-size:14px">{{orderAddressText(order)}}</div></div>
         </div>
         <div v-if="canCancel" style="padding:16px"><button style="width:100%;padding:12px;border-radius:8px;background:#ffebee;color:#c62828;font-weight:600;font-size:14px" @click="showCancelModal=true">Cancelar Orden</button></div>
         <div v-if="showCancelModal" class="modal-overlay" @click.self="closeCancelModal">
@@ -974,7 +980,7 @@ const OrderDetailPage = {
       if (rest && isFinite(parseFloat(rest.latitude)) && isFinite(parseFloat(rest.longitude)) && rest.latitude !== null && rest.longitude !== null) pts.push({ lat: parseFloat(rest.latitude), lng: parseFloat(rest.longitude) });
       let loc = null;
       try { loc = this.order && this.order.location ? JSON.parse(this.order.location) : null; } catch(e) {}
-      if (loc && isFinite(parseFloat(loc.lat)) && isFinite(parseFloat(loc.lng))) pts.push({ lat: parseFloat(loc.lat), lng: parseFloat(loc.lng) });
+      if (loc && Number(this.order.delivery_type) !== 2 && isFinite(parseFloat(loc.lat)) && isFinite(parseFloat(loc.lng))) pts.push({ lat: parseFloat(loc.lat), lng: parseFloat(loc.lng) });
       return pts;
     },
     fitMap(extra) {
@@ -1031,6 +1037,7 @@ const OrderDetailPage = {
       });
     },
     deliveryTypeLabel,
+    orderAddressText,
     statusText(id, readyAt) { if (id === 3 && readyAt) return 'Listo para recojo'; return {1:'Recibida',2:'Aceptado',3:'En camino',4:'En camino',5:'Entregado',6:'Cancelado',7:'Listo para recojo',8:'Pago pendiente',9:'Pago fallido',10:'Programado',11:'Confirmado',12:'En preparacion',13:'Listo para recojo'}[id] || ''; },
     statusColor(id) { return {1:'#2196f3',2:'#ff9800',3:'#ff9800',4:'#ff9800',5:'#4caf50',6:'#f44336',7:'#4caf50',8:'#9e9e9e',9:'#f44336',10:'#9c27b0',11:'#2196f3',12:'#ff9800',13:'#4caf50'}[id] || '#9e9e9e'; },
     closeCancelModal() { if (!this.cancelling) this.showCancelModal = false; },
