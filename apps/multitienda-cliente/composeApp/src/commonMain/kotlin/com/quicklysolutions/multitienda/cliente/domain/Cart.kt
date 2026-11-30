@@ -29,7 +29,7 @@ data class CartLine(
 }
 
 fun unitPriceOf(basePrice: Double, addons: List<CartAddon>): Double =
-    if (addons.isEmpty()) toMoney(basePrice) else toMoney(addons.sumOf { toMoney(it.price) })
+    toMoney(toMoney(basePrice) + addons.sumOf { toMoney(it.price) })
 
 @Serializable
 data class CartState(
@@ -99,9 +99,9 @@ fun matchAvailability(lines: List<CartLine>, rows: List<com.quicklysolutions.mul
     return out
 }
 
-/** Alinea el precio de renglones sin complementos con el vigente en el servidor. */
+/** Alinea el precio base de los renglones con el vigente en el servidor. */
 fun repriceLines(lines: List<CartLine>, status: Map<String, LineStatus>): List<CartLine> =
     lines.map { l ->
         val s = status[l.key]
-        if (s != null && s.available && l.addons.isEmpty() && s.serverPrice != null && toMoney(s.serverPrice) != l.unitPrice) l.copy(basePrice = s.serverPrice) else l
+        if (s != null && s.available && s.serverPrice != null && toMoney(s.serverPrice) != toMoney(l.basePrice)) l.copy(basePrice = s.serverPrice) else l
     }

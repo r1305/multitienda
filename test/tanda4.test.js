@@ -275,7 +275,7 @@ test('reorder: filtra productos y complementos no vigentes y reprecia con el cat
   assert.strictEqual(unavailable.length, 2);
   const links = addonRows.map((r) => ({ item_id: r.item_id, addon_category_id: r.addon_category_id }));
   const priced = rules.priceLines(lines, { items, addons: addonRows, links, restaurantId: 5 });
-  assert.strictEqual(priced.sub_total, 6);
+  assert.strictEqual(priced.sub_total, 204);
 });
 
 // ─── Favoritos ───────────────────────────────────────────────────────────────

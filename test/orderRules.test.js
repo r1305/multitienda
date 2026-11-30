@@ -24,9 +24,9 @@ test('precio del servidor ignora precios del cliente', () => {
     { id: 2, quantity: 3, price: 0 },
   ]);
   const r = rules.priceLines(lines, catalog);
-  assert.strictEqual(r.lines[0].unit_price, 10);
+  assert.strictEqual(r.lines[0].unit_price, 30);
   assert.strictEqual(r.lines[1].unit_price, 3.5);
-  assert.strictEqual(r.sub_total, 30.5);
+  assert.strictEqual(r.sub_total, 70.5);
 });
 
 test('cantidad debe ser entero entre 1 y 99', () => {

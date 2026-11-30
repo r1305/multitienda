@@ -112,9 +112,7 @@ function priceLines(lines, catalog) {
       }
       return addon;
     });
-    const unitPrice = lineAddons.length
-      ? toMoney(lineAddons.reduce((s, a) => s + toMoney(a.price), 0))
-      : toMoney(item.price);
+    const unitPrice = toMoney(toMoney(item.price) + lineAddons.reduce((s, a) => s + toMoney(a.price), 0));
     const lineTotal = toMoney(unitPrice * line.quantity);
     subTotal += lineTotal;
     return { item, quantity: line.quantity, unit_price: unitPrice, line_total: lineTotal, addons: lineAddons };

@@ -34,8 +34,8 @@ class PricingTest {
     fun unitPriceUsesAddonsSumWhenPresent() {
         assertEquals(5.0, line(price = 5.0).unitPrice)
         val l = line(price = 5.0, addons = listOf(CartAddon(1, "Grande", 8.5), CartAddon(2, "Queso", 1.25)), qty = 2)
-        assertEquals(9.75, l.unitPrice)
-        assertEquals(19.5, l.lineTotal)
+        assertEquals(14.75, l.unitPrice)
+        assertEquals(29.5, l.lineTotal)
     }
 
     @Test

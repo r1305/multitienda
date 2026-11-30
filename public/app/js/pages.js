@@ -268,8 +268,8 @@ const StoreDetailPage = {
       }
     },
     confirmAddons() {
-      const addonTotal = this.selectedAddons.reduce((s, a) => s + parseFloat(a.price), 0);
-      Store.addItem({ id: this.selectedItem.id, name: this.selectedItem.name, price: 0, image: this.selectedItem.image, restaurant_id: this.selectedItem.restaurant_id, selectedaddons: this.selectedAddons, addonTotal });
+      const addonTotal = parseFloat(this.selectedItem.price) + this.selectedAddons.reduce((s, a) => s + parseFloat(a.price), 0);
+      Store.addItem({ id: this.selectedItem.id, name: this.selectedItem.name, price: parseFloat(this.selectedItem.price), image: this.selectedItem.image, restaurant_id: this.selectedItem.restaurant_id, selectedaddons: this.selectedAddons, addonTotal });
       this.showAddonModal = false;
     },
     toggleAddon(cat, addon) {
