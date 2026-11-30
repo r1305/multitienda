@@ -79,4 +79,45 @@ function isValidSlot(schedule, date, slot, now = Date.now()) {
   return availableDays(schedule, now).some((day) => day.date === d && day.slots.includes(s));
 }
 
-module.exports = { DAYS, parseSchedule, slotsForDate, availableDays, isValidSlot, limaDate };
+function nextTransition(schedule, at) {
+  const first = Date.parse(`${limaDate(at)}T00:00:00${BUSINESS_UTC_OFFSET}`);
+  let best = Infinity;
+  for (let d = 0; d <= DAYS_AHEAD; d++) {
+    const base = first + d * 86400000;
+    const ranges = schedule[DAYS[new Date(`${limaDate(base)}T00:00:00Z`).getUTCDay()]] || [];
+    for (const r of ranges) {
+      for (const t of [base + toMin(r.open, false) * 60000, base + toMin(r.close, true) * 60000]) {
+        if (t > at && t < best) best = t;
+      }
+    }
+  }
+  return best;
+}
+
+// Estado derivado al leer: override manual (manual_status 1/0 + manual_status_at) vale hasta el siguiente cambio de horario.
+function storeStatus(restaurant, now = Date.now()) {
+  const schedule = parseSchedule(restaurant.schedule_data);
+  const hasSchedule = Object.keys(schedule).length > 0;
+  const lima = new Date(now - OFFSET_MS);
+  const ranges = schedule[DAYS[lima.getUTCDay()]] || [];
+  const minute = lima.getUTCHours() * 60 + lima.getUTCMinutes();
+  const scheduleOpen = !hasSchedule || ranges.some((r) => minute >= toMin(r.open, false) && minute < toMin(r.close, true));
+  const at = restaurant.manual_status_at ? new Date(restaurant.manual_status_at).getTime() : NaN;
+  const hasOverride = hasSchedule && restaurant.manual_status != null && Number.isFinite(at) && now < nextTransition(schedule, at);
+  const override = hasOverride ? Number(restaurant.manual_status) === 1 : null;
+  const open = !!restaurant.is_accepted && (hasOverride ? override : !!restaurant.is_active && scheduleOpen);
+  const today = ranges.length ? `Horario de hoy: ${ranges.map((r) => `${r.open}-${r.close}`).join(', ')}.` : hasSchedule ? 'Hoy no atiende.' : '';
+  return {
+    open,
+    hasSchedule,
+    scheduleOpen,
+    closed: open ? null : `La tienda está cerrada en este momento. ${today}`.trim(),
+    notice: open && hasOverride && !scheduleOpen ? `La tienda está abierta fuera de su horario de atención. ${today}`.trim() : null,
+  };
+}
+
+function closedMessage(restaurant, now = Date.now()) {
+  return storeStatus(restaurant, now).closed;
+}
+
+module.exports = { DAYS, parseSchedule, slotsForDate, availableDays, isValidSlot, limaDate, closedMessage, storeStatus };

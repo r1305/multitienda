@@ -44,7 +44,7 @@ exports.dashboard = async (req, res) => {
     const [[{ pendingOrders }]] = await sequelize.query('SELECT COUNT(*) as pendingOrders FROM orders WHERE restaurant_id = ? AND orderstatus_id = 1', { replacements: [restaurant.id] });
     const [[{ todayEarnings }]] = await sequelize.query('SELECT COALESCE(SUM(net_amount), 0) as todayEarnings FROM store_earnings WHERE restaurant_id = ? AND created_at >= ?', { replacements: [restaurant.id, today] });
 
-    res.json({ success: true, store: restaurant, stats: { todayOrders, pendingOrders, todayEarnings: parseFloat(todayEarnings) } });
+    res.json({ success: true, store: { ...restaurant, is_open: storeHours.storeStatus(restaurant).open ? 1 : 0 }, stats: { todayOrders, pendingOrders, todayEarnings: parseFloat(todayEarnings) } });
   } catch (err) {
     console.error('Store owner dashboard error:', err.message);
     res.status(500).json({ success: false });
@@ -59,9 +59,22 @@ exports.toggleStoreStatus = async (req, res) => {
     if (!restaurant.is_accepted) {
       return res.status(403).json({ success: false, message: 'Tu tienda fue deshabilitada por el administrador' });
     }
-    const newStatus = restaurant.is_active ? 0 : 1;
-    await sequelize.query('UPDATE restaurants SET is_active = ? WHERE id = ?', { replacements: [newStatus, restaurant.id] });
-    res.json({ success: true, is_active: newStatus });
+    const st = storeHours.storeStatus(restaurant);
+    const open = !st.open;
+    const override = st.hasSchedule && open !== st.scheduleOpen;
+    if (override && !(req.body && (req.body.confirm === true || req.body.confirm === 'true'))) {
+      return res.json({
+        success: false,
+        needs_confirm: true,
+        message: open ? 'Estás abriendo la tienda fuera de tu horario de atención. ¿Continuar?' : 'Estás cerrando la tienda dentro de tu horario de atención. ¿Continuar?',
+      });
+    }
+    const isActive = open || st.hasSchedule ? (open ? 1 : (restaurant.is_active ? 1 : 0)) : 0;
+    await sequelize.query(
+      'UPDATE restaurants SET is_active = ?, manual_status = ?, manual_status_at = ? WHERE id = ?',
+      { replacements: [isActive, override ? (open ? 1 : 0) : null, override ? new Date() : null, restaurant.id] }
+    );
+    res.json({ success: true, is_active: open ? 1 : 0 });
   } catch (err) {
     console.error('toggleStoreStatus error:', err.message);
     res.status(500).json({ success: false });

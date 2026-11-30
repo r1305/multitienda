@@ -25,7 +25,7 @@ stub('src/models', {
   OrderItemAddon: { async bulkCreate() {} },
   Restaurant: {
     async findByPk() {
-      return { id: 5, latitude: '-12.0', longitude: '-77.0', delivery_charge_type: 'DYNAMIC', base_delivery_distance: 1, extra_delivery_distance: 1, extra_delivery_charge: 2, base_delivery_charge: '5.00', free_delivery_subtotal: 0, restaurant_charges: 0, auto_acceptable: state.autoAccept, zone_id: null, ...state.restaurantExtra };
+      return { id: 5, is_active: 1, is_accepted: 1, latitude: '-12.0', longitude: '-77.0', delivery_charge_type: 'DYNAMIC', base_delivery_distance: 1, extra_delivery_distance: 1, extra_delivery_charge: 2, base_delivery_charge: '5.00', free_delivery_subtotal: 0, restaurant_charges: 0, auto_acceptable: state.autoAccept, zone_id: null, ...state.restaurantExtra };
     },
   },
   Address: { async findAll(q) { return state.addresses.filter((a) => a.user_id === q.where.user_id); } },
@@ -184,4 +184,13 @@ test('pickDeliveryAddress: coincide por coordenadas exactas o usa la predetermin
   assert.strictEqual(rules.pickDeliveryAddress(list, { defaultAddressId: 9 }).id, 9);
   assert.strictEqual(rules.pickDeliveryAddress(list, { addressId: 99 }), null);
   assert.strictEqual(rules.pickDeliveryAddress([], { addressId: 9 }), null);
+});
+
+test('placeOrder rechaza pedido inmediato con tienda cerrada', async () => {
+  state.restaurantExtra = { is_active: 0 };
+  const res = fakeRes();
+  await controller.placeOrder({ user: { id: 1 }, body: baseBody() }, res);
+  assert.strictEqual(res.statusCode, 422);
+  assert.match(res.body.message, /cerrada/);
+  state.restaurantExtra = {};
 });

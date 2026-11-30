@@ -140,8 +140,11 @@ private fun CheckoutContent(data: CheckoutData) {
     val isCash = method == DEFAULT_CASH_METHOD
     val isManual = method != DEFAULT_CASH_METHOD && method != WALLET_METHOD && method !in PENDING_PAYMENT_METHODS
 
+    val closed = info.closedMessage.takeIf { !scheduled }
+
     fun submit() {
         error = null
+        if (closed != null) { error = closed; return }
         if (deliveryType == 1 && address == null) { error = "Selecciona una de tus direcciones guardadas para la entrega"; return }
         if (deliveryType == 1 && operates == false) { error = "Este comercio no entrega en la dirección elegida"; return }
         if (tip == null) { error = "Propina inválida"; return }
@@ -184,6 +187,7 @@ private fun CheckoutContent(data: CheckoutData) {
 
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            if (closed != null) ErrorText(closed)
             if (info.supportsDelivery && info.supportsPickup) {
                 Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(deliveryType == 1, { deliveryType = 1 }, { Text("Delivery") })
@@ -296,7 +300,7 @@ private fun CheckoutContent(data: CheckoutData) {
             Spacer(Modifier.height(8.dp))
         }
         Button(
-            onClick = ::submit, enabled = !submitting,
+            onClick = ::submit, enabled = !submitting && closed == null,
             modifier = Modifier.fillMaxWidth().padding(16.dp),
         ) {
             if (submitting) { CircularProgressIndicator(Modifier.width(18.dp).height(18.dp), strokeWidth = 2.dp, color = Color.White); Text("  Procesando...") }

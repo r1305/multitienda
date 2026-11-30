@@ -800,6 +800,8 @@ const columns = [
   { table: 'restaurants', column: 'is_pureveg', ddl: 'ALTER TABLE restaurants ADD COLUMN is_pureveg TINYINT(1) DEFAULT 0' },
   { table: 'restaurants', column: 'is_schedulable', ddl: 'ALTER TABLE restaurants ADD COLUMN is_schedulable TINYINT(1) DEFAULT 0' },
   { table: 'restaurants', column: 'schedule_data', ddl: 'ALTER TABLE restaurants ADD COLUMN schedule_data TEXT NULL' },
+  { table: 'restaurants', column: 'manual_status', ddl: 'ALTER TABLE restaurants ADD COLUMN manual_status TINYINT NULL' },
+  { table: 'restaurants', column: 'manual_status_at', ddl: 'ALTER TABLE restaurants ADD COLUMN manual_status_at DATETIME NULL' },
   { table: 'restaurants', column: 'is_sms_notifiable', ddl: 'ALTER TABLE restaurants ADD COLUMN is_sms_notifiable TINYINT(1) DEFAULT 0' },
   { table: 'restaurants', column: 'custom_featured_name', ddl: 'ALTER TABLE restaurants ADD COLUMN custom_featured_name VARCHAR(255) NULL' },
   { table: 'restaurants', column: 'custom_message_on_list', ddl: 'ALTER TABLE restaurants ADD COLUMN custom_message_on_list TEXT NULL' },

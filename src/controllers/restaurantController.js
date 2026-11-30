@@ -67,6 +67,11 @@ exports.getRestaurantInfo = async (req, res) => {
     const data = r.toJSON();
     delete data.delivery_areas;
     delete data.commission_rate;
+    const st = storeHours.storeStatus(r);
+    data.closed_message = st.closed;
+    data.open_notice = st.notice;
+    delete data.manual_status;
+    delete data.manual_status_at;
     data.is_favorited = false;
     res.json(data);
   } catch (err) {
@@ -82,6 +87,11 @@ exports.getRestaurantInfoWithFavourite = async (req, res) => {
     const data = r.toJSON();
     delete data.delivery_areas;
     delete data.commission_rate;
+    const st = storeHours.storeStatus(r);
+    data.closed_message = st.closed;
+    data.open_notice = st.notice;
+    delete data.manual_status;
+    delete data.manual_status_at;
 
     const [fav] = await sequelize.query(
       'SELECT id FROM favorites WHERE user_id = ? AND favoriteable_id = ? AND favoriteable_type = ?',
@@ -104,6 +114,11 @@ exports.getRestaurantInfoById = async (req, res) => {
     const data = r.toJSON();
     delete data.delivery_areas;
     delete data.commission_rate;
+    const st = storeHours.storeStatus(r);
+    data.closed_message = st.closed;
+    data.open_notice = st.notice;
+    delete data.manual_status;
+    delete data.manual_status_at;
     res.json(data);
   } catch (err) {
     console.error('[restaurant]', err.message);

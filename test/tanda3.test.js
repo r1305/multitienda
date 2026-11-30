@@ -141,6 +141,54 @@ test('M3 el dueno no puede reabrir una tienda deshabilitada por el admin', async
   state.owner = { id: 5, is_accepted: 1, is_active: 1 };
 });
 
+test('toggleStoreStatus: abrir fuera de horario pide confirmacion y guarda override; cerrar dentro de horario igual; sin override es directo', async () => {
+  const hours = require('../src/helpers/storeHours');
+  const lima = new Date(Date.now() - 5 * 3600000);
+  const other = hours.DAYS[(lima.getUTCDay() + 1) % 7];
+  const never = JSON.stringify({ [other]: [{ open: '08:00', close: '09:00' }] });
+  const always = JSON.stringify(Object.fromEntries(hours.DAYS.map((d) => [d, [{ open: '00:00', close: '00:00' }]])));
+  const upd = () => state.sql.find((q) => /^UPDATE restaurants SET is_active/.test(q.sql));
+
+  state.owner = { id: 5, is_accepted: 1, is_active: 1, schedule_data: never };
+  state.sql = [];
+  let res = fakeRes();
+  await owner.toggleStoreStatus({ user: { id: 9 }, body: {} }, res);
+  assert.strictEqual(res.body.needs_confirm, true);
+  assert.match(res.body.message, /fuera de tu horario/);
+  assert.ok(!upd());
+  res = fakeRes();
+  await owner.toggleStoreStatus({ user: { id: 9 }, body: { confirm: true } }, res);
+  assert.strictEqual(res.body.is_active, 1);
+  assert.deepStrictEqual(upd().opts.replacements.slice(0, 2), [1, 1]);
+  assert.ok(upd().opts.replacements[2] instanceof Date);
+
+  state.owner = { id: 5, is_accepted: 1, is_active: 1, schedule_data: always };
+  state.sql = [];
+  res = fakeRes();
+  await owner.toggleStoreStatus({ user: { id: 9 }, body: {} }, res);
+  assert.strictEqual(res.body.needs_confirm, true);
+  assert.match(res.body.message, /dentro de tu horario/);
+  res = fakeRes();
+  await owner.toggleStoreStatus({ user: { id: 9 }, body: { confirm: true } }, res);
+  assert.strictEqual(res.body.is_active, 0);
+  assert.deepStrictEqual(upd().opts.replacements.slice(0, 2), [1, 0]);
+
+  state.owner = { id: 5, is_accepted: 1, is_active: 1, schedule_data: null };
+  state.sql = [];
+  res = fakeRes();
+  await owner.toggleStoreStatus({ user: { id: 9 }, body: {} }, res);
+  assert.strictEqual(res.body.is_active, 0);
+  assert.deepStrictEqual(upd().opts.replacements.slice(0, 3), [0, null, null]);
+
+  state.owner = { id: 5, is_accepted: 1, is_active: 1, schedule_data: never, manual_status: 1, manual_status_at: new Date() };
+  state.sql = [];
+  res = fakeRes();
+  await owner.toggleStoreStatus({ user: { id: 9 }, body: {} }, res);
+  assert.strictEqual(res.body.is_active, 0);
+  assert.deepStrictEqual(upd().opts.replacements.slice(0, 3), [1, null, null]);
+  state.owner = { id: 5, is_accepted: 1, is_active: 1 };
+});
+
 test('M2 toggleCategoryStatus filtra por restaurant_id del dueno', async () => {
   state.catFound = null;
   const res = fakeRes();

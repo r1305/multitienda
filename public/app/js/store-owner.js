@@ -232,7 +232,7 @@ const StoreOwnerDashboardPage = {
         <template v-else>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
             <div><h2 style="font-size:20px;font-weight:700;margin:0">{{store.name || 'Mi Tienda'}}</h2><p style="font-size:13px;color:var(--muted);margin:4px 0 0">{{store.address || ''}}</p></div>
-            <button class="so-btn" :class="store.is_active?'so-btn-success':'so-btn-danger'" @click="toggleStatus">{{store.is_active ? 'Abierto' : 'Cerrado'}}</button>
+            <button class="so-btn" :class="(store.is_open !== undefined ? store.is_open : store.is_active)?'so-btn-success':'so-btn-danger'" @click="toggleStatus()">{{(store.is_open !== undefined ? store.is_open : store.is_active) ? 'Abierto' : 'Cerrado'}}</button>
           </div>
           <div class="so-stats">
             <div class="so-stat"><div class="so-stat-value" style="color:var(--primary)">{{stats.todayOrders}}</div><div class="so-stat-label">Pedidos hoy</div></div>
@@ -275,7 +275,7 @@ const StoreOwnerDashboardPage = {
       } catch (e) {}
       this.loading = false;
     },
-    async toggleStatus() { try { const token = localStorage.getItem('storeOwnerToken'); const res = await API.post('/store-owner/toggle-store-status', { token }); if (res.success) this.store.is_active = res.is_active; } catch(e) {} },
+    async toggleStatus(confirmed) { try { const token = localStorage.getItem('storeOwnerToken'); const res = await API.post('/store-owner/toggle-store-status', { token, confirm: confirmed === true }); if (res.success) { this.store.is_active = res.is_active; this.store.is_open = res.is_active; } else if (res.needs_confirm && confirm(res.message)) await this.toggleStatus(true); } catch(e) {} },
     logout() {
       localStorage.removeItem('storeOwnerUser');
       localStorage.removeItem('storeOwnerToken');

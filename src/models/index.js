@@ -49,6 +49,8 @@ const Restaurant = sequelize.define('Restaurant', {
   auto_acceptable: { type: DataTypes.BOOLEAN, defaultValue: false },
   is_schedulable: { type: DataTypes.BOOLEAN, defaultValue: false },
   schedule_data: DataTypes.TEXT,
+  manual_status: DataTypes.TINYINT,
+  manual_status_at: DataTypes.DATE,
   delivery_type: DataTypes.INTEGER,
   commission_rate: DataTypes.DECIMAL(5, 2),
   min_order_price: DataTypes.DECIMAL(10, 2),

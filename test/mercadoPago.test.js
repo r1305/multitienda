@@ -61,7 +61,7 @@ stub('src/models', {
   OrderItemAddon: { async bulkCreate() {} },
   Restaurant: {
     async findByPk() {
-      return { ...state.restaurant, latitude: '-12.0', longitude: '-77.0', delivery_charge_type: 'FIXED', delivery_charges: 0, free_delivery_subtotal: 0, restaurant_charges: 0, zone_id: null };
+      return { is_active: 1, is_accepted: 1, ...state.restaurant, latitude: '-12.0', longitude: '-77.0', delivery_charge_type: 'FIXED', delivery_charges: 0, free_delivery_subtotal: 0, restaurant_charges: 0, zone_id: null };
     },
   },
   Address: { async findAll() { return []; } },

@@ -63,6 +63,9 @@ exports.placeOrder = async (req, res) => {
       if (!storeHours.isValidSlot(restaurant.schedule_data, schedule_date, schedule_slot)) {
         return res.status(422).json({ success: false, message: 'El horario elegido no está disponible. Elige otro.' });
       }
+    } else {
+      const closed = storeHours.closedMessage(restaurant);
+      if (closed) return res.status(422).json({ success: false, message: closed });
     }
 
     const deliveryType = Number(delivery_type);

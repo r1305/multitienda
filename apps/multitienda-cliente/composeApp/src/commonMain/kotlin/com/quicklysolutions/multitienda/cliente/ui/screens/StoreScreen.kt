@@ -174,7 +174,9 @@ private fun StoreContent(data: StoreData) {
                         Text(app.price(info.deliveryCharges), fontSize = 13.sp)
                     }
                     Spacer(Modifier.height(8.dp))
-                    if (!info.isActive) Banner("Este comercio está cerrado en este momento.")
+                    if (info.closedMessage != null) Banner(info.closedMessage)
+                    else if (!info.isActive) Banner("Este comercio está cerrado en este momento.")
+                    info.openNotice?.let { Banner(it) }
                     if (operates == false) Banner("Este comercio no entrega en tu ubicación. Puedes ver el menú, pero no pedir.", Color(0xFFFFEBEE))
                     TabRow(selectedTabIndex = tab) {
                         Tab(tab == 0, { tab = 0 }, text = { Text("Menú") })
