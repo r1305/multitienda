@@ -29,6 +29,14 @@ test('precio del servidor ignora precios del cliente', () => {
   assert.strictEqual(r.sub_total, 70.5);
 });
 
+test('producto con precio base 0: el total sale solo de los complementos', () => {
+  const cat = { ...catalog, items: [...items, { id: 5, name: 'Armalo', price: '0.00', is_active: true, restaurant_id: 5 }], links: [...links, { item_id: 5, addon_category_id: 100 }] };
+  const r = rules.priceLines(rules.normalizeLines([{ id: 5, quantity: 2, selectedaddons: [{ addon_id: 10 }, { addon_id: 11 }] }]), cat);
+  assert.strictEqual(r.lines[0].unit_price, 10);
+  assert.strictEqual(r.sub_total, 20);
+  assert.strictEqual(rules.priceLines(rules.normalizeLines([{ id: 5, quantity: 1 }]), cat).sub_total, 0);
+});
+
 test('cantidad debe ser entero entre 1 y 99', () => {
   for (const q of [0, -1, 1.5, 100, 'abc', null]) {
     assert.throws(() => rules.normalizeLines([{ id: 1, quantity: q }]), rules.OrderValidationError);

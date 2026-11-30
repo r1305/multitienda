@@ -709,7 +709,7 @@ const StoreOwnerMenuPage = {
     startEdit(item) { this.editItem = item; this.imageFile = null; this.form = { name: item.name, price: item.price, old_price: item.old_price || '', description: item.description || '', item_category_id: item.item_category_id || null, addon_category_ids: item.addon_category_ids || [], is_recommended: !!item.is_recommended }; this.showForm = true; },
     onFile(e) { this.imageFile = e.target.files[0] || null; },
     async save() {
-      if (!this.form.name || !this.form.price) return;
+      if (!this.form.name || this.form.price === '' || this.form.price == null) return;
       this.saving = true;
       try {
         const token = localStorage.getItem('storeOwnerToken');

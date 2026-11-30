@@ -167,6 +167,16 @@ class PricingTest {
     }
 
     @Test
+    fun zeroBasePriceWithAddons() {
+        val l = line(price = 0.0, addons = listOf(CartAddon(1, "A", 4.0), CartAddon(2, "B", 6.0)), qty = 2)
+        assertEquals(10.0, l.unitPrice)
+        assertEquals(20.0, l.lineTotal)
+        val status = matchAvailability(listOf(l), listOf(AvailabilityRow(l.itemId, 0.0, true)))
+        assertEquals(0.0, repriceLines(listOf(l), status)[0].basePrice)
+        assertEquals(20.0, repriceLines(listOf(l), status)[0].lineTotal)
+    }
+
+    @Test
     fun moneyFormatting() {
         assertEquals("12.50", fixed2(12.5))
         assertEquals("0.05", fixed2(0.05))
