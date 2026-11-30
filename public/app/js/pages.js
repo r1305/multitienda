@@ -845,6 +845,7 @@ const OrderDetailPage = {
           <div v-if="deliveryTypeLabel(order)" style="font-size:13px;color:var(--muted);margin-top:8px"><i :class="order.delivery_type==2?'fas fa-store':'fas fa-motorcycle'"></i> {{deliveryTypeLabel(order)}}</div>
           <div v-if="order.eta_at && isRunning" style="font-size:13px;color:var(--muted);margin-top:8px"><i class="fas fa-clock"></i> Llegada estimada: {{new Date(order.eta_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}}</div>
         </div>
+        <div v-if="showPin" style="margin:0 16px 16px;padding:12px;border-radius:12px;background:#fff8e1;text-align:center"><div style="font-size:12px;color:var(--muted)">PIN de entrega (dáselo al repartidor al recibir)</div><div style="font-size:28px;font-weight:700;letter-spacing:6px">{{order.delivery_pin}}</div></div>
         <div id="orderMap" style="width:calc(100% - 32px);height:250px;background:#eee;border-radius:12px;margin:0 16px 16px"></div>
         <div class="bill">
           <div v-for="item in order.orderitems" :key="item.id">
@@ -892,6 +893,7 @@ const OrderDetailPage = {
   computed: {
     isRunning() { return this.order && [1,2,3,4,7,8,12,13].includes(this.order.orderstatus_id); },
     canCancel() { return this.order && [1,10].includes(this.order.orderstatus_id); },
+    showPin() { return this.isRunning && !!this.order.delivery_pin && this.order.delivery_type != 2 && String(Store.settings.enableDeliveryPin) === 'true'; },
     canRate() { return this.order && this.order.orderstatus_id === 5; }
   },
   async mounted() {
