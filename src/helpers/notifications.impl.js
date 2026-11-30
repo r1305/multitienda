@@ -541,6 +541,8 @@ async function notifyCustomerOrderEvent(order, event) {
 
 module.exports = {
   getFirebaseApp,
+  getAppBaseUrl,
+  toAbsoluteAssetUrl,
   sendPushNotification,
   saveNotification,
   saveFCMToken,

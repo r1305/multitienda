@@ -1,4 +1,5 @@
 const { sequelize } = require('../../models');
+const { uploadedFileUrl } = require('../../helpers/uploadUrl');
 const { formatOrderElapsed } = require('../../helpers/orderDuration');
 const crypto = require('crypto');
 const fs = require('fs');
@@ -383,7 +384,7 @@ exports.editStore = async (req, res) => {
 exports.createStore = async (req, res) => {
   try {
     const { name, description, address, latitude, longitude, delivery_charges, commission_rate, delivery_type } = req.body;
-    const image = req.file ? '/uploads/' + req.file.filename : null;
+    const image = req.file ? await uploadedFileUrl(req.file.filename) : null;
     const rubro = await businessTypes.resolveActiveBusinessTypeId(sequelize, req.body.business_type_id);
     if (!rubro.ok) {
       req.flash('error', rubro.message);
@@ -402,7 +403,7 @@ exports.createStore = async (req, res) => {
 exports.updateStore = async (req, res) => {
   try {
     const { id, name, description, address, latitude, longitude, pincode, landmark, certificate, rating, delivery_time, price_range, restaurant_charges, delivery_charges, commission_rate, delivery_type, delivery_radius, min_order_price, old_image } = req.body;
-    const image = req.file ? '/uploads/' + req.file.filename : old_image;
+    const image = req.file ? await uploadedFileUrl(req.file.filename) : old_image;
     const is_pureveg = req.body.is_pureveg ? 1 : 0;
     const is_featured = req.body.is_featured ? 1 : 0;
     const is_schedulable = req.body.is_schedulable ? 1 : 0;
@@ -532,7 +533,7 @@ exports.editItem = async (req, res) => {
 exports.createItem = async (req, res) => {
   try {
     const { name, restaurant_id, item_category_id, price, old_price, desc } = req.body;
-    const image = req.file ? '/uploads/' + req.file.filename : null;
+    const image = req.file ? await uploadedFileUrl(req.file.filename) : null;
     const is_recommended = req.body.is_recommended ? 1 : 0;
     await sequelize.query(
       'INSERT INTO items (name, restaurant_id, item_category_id, price, old_price, description, image, is_recommended, is_active, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,1,NOW(),NOW())',
@@ -546,7 +547,7 @@ exports.createItem = async (req, res) => {
 exports.updateItem = async (req, res) => {
   try {
     const { id, name, restaurant_id, item_category_id, price, old_price, desc, old_image } = req.body;
-    const image = req.file ? '/uploads/' + req.file.filename : old_image;
+    const image = req.file ? await uploadedFileUrl(req.file.filename) : old_image;
     const is_recommended = req.body.is_recommended ? 1 : 0;
     await sequelize.query(
       'UPDATE items SET name=?, restaurant_id=?, item_category_id=?, price=?, old_price=?, description=?, image=?, is_recommended=?, updated_at=NOW() WHERE id=?',
@@ -1281,7 +1282,7 @@ async function sliderStores() {
 const UPLOADS_DIR = path.join(__dirname, '../../../public/uploads');
 
 function removeUploadedFile(image) {
-  if (typeof image !== 'string' || !image.startsWith('/uploads/')) return;
+  if (typeof image !== 'string' || !image.includes('/uploads/')) return;
   fs.unlink(path.join(UPLOADS_DIR, path.basename(image)), () => {});
 }
 
@@ -1323,7 +1324,7 @@ exports.editSlider = async (req, res) => {
 exports.createSlider = async (req, res) => {
   try {
     const { name, position_id, size } = req.body;
-    const image = req.file ? '/uploads/' + req.file.filename : null;
+    const image = req.file ? await uploadedFileUrl(req.file.filename) : null;
     const url = sliderUrlFromForm(req.body, getAppBasePath());
     await sequelize.query('INSERT INTO promo_sliders (name, position_id, size, image, url, created_at, updated_at) VALUES (?,?,?,?,?,NOW(),NOW())', { replacements: [name, position_id||0, size||0, image, url] });
     req.flash('success', 'Slider created');
@@ -1334,7 +1335,7 @@ exports.createSlider = async (req, res) => {
 exports.updateSlider = async (req, res) => {
   try {
     const { id, name, position_id, size } = req.body;
-    const image = req.file ? '/uploads/' + req.file.filename : null;
+    const image = req.file ? await uploadedFileUrl(req.file.filename) : null;
     const url = sliderUrlFromForm(req.body, getAppBasePath());
     if (image) {
       await sequelize.query('UPDATE promo_sliders SET name=?, position_id=?, size=?, image=?, url=?, updated_at=NOW() WHERE id=?', { replacements: [name, position_id||0, size||0, image, url, id] });
@@ -1380,7 +1381,7 @@ exports.createSlide = async (req, res) => {
       req.flash('error', rows.length ? 'Slide requires an image' : 'Slider not found');
     } else {
       const name = String(req.body.name || '').trim().slice(0, 255) || null;
-      const image = '/uploads/' + req.file.filename;
+      const image = await uploadedFileUrl(req.file.filename);
       const url = sliderUrlFromForm(req.body, getAppBasePath());
       const sortPosition = parseInt(req.body.sort_position, 10) || 0;
       await sequelize.query('INSERT INTO slides (name, image, url, sort_position, promo_slider_id, created_at, updated_at) VALUES (?,?,?,?,?,NOW(),NOW())', { replacements: [name, image, url, sortPosition, sliderId] });
@@ -1547,7 +1548,7 @@ exports.categorySlider = async (req, res) => {
 exports.createCategorySlide = async (req, res) => {
   try {
     const { name } = req.body;
-    const image = req.file ? '/uploads/' + req.file.filename : null;
+    const image = req.file ? await uploadedFileUrl(req.file.filename) : null;
     await sequelize.query('INSERT INTO restaurant_categories (name, image, is_active, created_at, updated_at) VALUES (?,?,1,NOW(),NOW())', { replacements: [name, image] });
     req.flash('success', 'Category slide created');
   } catch (err) { console.error(err); req.flash('error', 'Error creating category slide'); }
@@ -1591,7 +1592,7 @@ exports.settings = async (req, res) => {
 exports.uploadFavicon = async (req, res) => {
   try {
     if (!req.file) { req.flash('error', 'No file uploaded'); return res.redirect('/admin/settings'); }
-    const faviconUrl = '/uploads/' + req.file.filename;
+    const faviconUrl = await uploadedFileUrl(req.file.filename);
     const [existing] = await sequelize.query("SELECT id FROM settings WHERE `key` = 'faviconUrl' LIMIT 1");
     if (existing.length) {
       await sequelize.query("UPDATE settings SET `value` = ? WHERE `key` = 'faviconUrl'", { replacements: [faviconUrl] });
@@ -1611,7 +1612,7 @@ exports.uploadFavicon = async (req, res) => {
 exports.uploadLogo = async (req, res) => {
   try {
     if (!req.file) { req.flash('error', 'No file uploaded'); return res.redirect('/admin/settings'); }
-    const logoUrl = '/uploads/' + req.file.filename;
+    const logoUrl = await uploadedFileUrl(req.file.filename);
     const [existing] = await sequelize.query("SELECT id FROM settings WHERE `key` = 'logoUrl' LIMIT 1");
     if (existing.length) {
       await sequelize.query("UPDATE settings SET `value` = ? WHERE `key` = 'logoUrl'", { replacements: [logoUrl] });
@@ -1629,7 +1630,7 @@ exports.uploadLogo = async (req, res) => {
 exports.uploadListingImage = async (req, res) => {
   try {
     if (!req.file) { req.flash('error', 'No file uploaded'); return res.redirect('/admin/settings'); }
-    const listingImageUrl = '/uploads/' + req.file.filename;
+    const listingImageUrl = await uploadedFileUrl(req.file.filename);
     const [existing] = await sequelize.query("SELECT id FROM settings WHERE `key` = 'listingImageUrl' LIMIT 1");
     if (existing.length) {
       await sequelize.query("UPDATE settings SET `value` = ? WHERE `key` = 'listingImageUrl'", { replacements: [listingImageUrl] });

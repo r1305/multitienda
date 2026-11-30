@@ -1,4 +1,5 @@
 const bcrypt = require('bcryptjs');
+const { uploadedFileUrl } = require('../helpers/uploadUrl');
 const { User, Order, Orderitem, OrderItemAddon, Item, ItemCategory, Restaurant, Rating, sequelize } = require('../models');
 const { generateToken } = require('../middleware/auth');
 const { Op, QueryTypes } = require('sequelize');
@@ -462,7 +463,7 @@ exports.updateStore = async (req, res) => {
     }
     const rubro = await businessTypes.resolveActiveBusinessTypeId(sequelize, req.body.business_type_id, { currentId: restaurant.business_type_id });
     if (!rubro.ok) return res.status(422).json({ success: false, message: rubro.message });
-    const image = req.file ? '/uploads/' + req.file.filename : null;
+    const image = req.file ? await uploadedFileUrl(req.file.filename) : null;
     let sql = `UPDATE restaurants SET name=?, description=?, address=?, latitude=?, longitude=?, delivery_time=?, price_range=?, restaurant_charges=?, delivery_charges=?, delivery_charge_type=?, base_delivery_charge=?, base_delivery_distance=?, extra_delivery_charge=?, extra_delivery_distance=?, delivery_radius=?, min_order_price=?, free_delivery_subtotal=?, delivery_type=?, auto_acceptable=?, is_schedulable=?, updated_at=NOW()`;
     const params = [name || restaurant.name, description || '', address || '', latitude || restaurant.latitude, longitude || restaurant.longitude, delivery_time || '', price_range || '', restaurant_charges || 0, delivery_charges || 0, delivery_charge_type || 'FIXED', base_delivery_charge || 0, base_delivery_distance || 0, extra_delivery_charge || 0, extra_delivery_distance || restaurant.extra_delivery_distance || 1, delivery_radius || 0, min_order_price || 0, free_delivery_subtotal || 0, delivery_type || 1, formFlag(auto_acceptable), formFlag(is_schedulable)];
     if (rubro.provided) { sql += ', business_type_id=?'; params.push(rubro.id); }
@@ -633,7 +634,7 @@ exports.createItem = async (req, res) => {
     const restaurant = await getOwnerRestaurant(req.user.id);
     if (!restaurant) return res.status(403).json({ success: false });
     const { name, price, old_price, description, is_recommended, item_category_id, addon_category_ids } = req.body;
-    const image = req.file ? '/uploads/' + req.file.filename : null;
+    const image = req.file ? await uploadedFileUrl(req.file.filename) : null;
     const owned = await resolveOwnedCategories(restaurant.id, item_category_id, addon_category_ids);
     if (!owned.ok) return res.status(403).json({ success: false, message: owned.message });
 
@@ -662,7 +663,7 @@ exports.updateItem = async (req, res) => {
     const { item_id, name, price, old_price, description, is_recommended, item_category_id, addon_category_ids } = req.body;
     const itemId = rules.toPositiveId(item_id);
     if (!itemId) return res.status(400).json({ success: false });
-    const image = req.file ? '/uploads/' + req.file.filename : null;
+    const image = req.file ? await uploadedFileUrl(req.file.filename) : null;
 
     const [own] = await sequelize.query('SELECT id FROM items WHERE id = ? AND restaurant_id = ?', { replacements: [itemId, restaurant.id] });
     if (!own.length) return res.status(404).json({ success: false, message: 'Producto no encontrado' });
