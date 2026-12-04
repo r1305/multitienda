@@ -55,7 +55,6 @@ exports.getSelfPickupRestaurants = async (req, res) => {
 async function loadRestaurantBySlug(slug) {
   const r = await Restaurant.findOne({ where: { slug } });
   if (!r) return null;
-  r.avgRating = await rq.getAvgRatingForRestaurant(r.id);
   if (!r.is_accepted) r.is_active = false;
   return r;
 }
@@ -65,6 +64,7 @@ exports.getRestaurantInfo = async (req, res) => {
     const r = await loadRestaurantBySlug(req.params.slug);
     if (!r) return res.status(404).json({ error: 'Not found' });
     const data = r.toJSON();
+    data.avgRating = await rq.getAvgRatingForRestaurant(r.id);
     delete data.delivery_areas;
     delete data.commission_rate;
     const st = storeHours.storeStatus(r);
@@ -85,6 +85,7 @@ exports.getRestaurantInfoWithFavourite = async (req, res) => {
     const r = await loadRestaurantBySlug(req.params.slug);
     if (!r) return res.status(404).json({ error: 'Not found' });
     const data = r.toJSON();
+    data.avgRating = await rq.getAvgRatingForRestaurant(r.id);
     delete data.delivery_areas;
     delete data.commission_rate;
     const st = storeHours.storeStatus(r);
@@ -109,9 +110,9 @@ exports.getRestaurantInfoById = async (req, res) => {
   try {
     const r = await Restaurant.findByPk(req.params.id);
     if (!r) return res.status(404).json({ error: 'Not found' });
-    r.avgRating = await rq.getAvgRatingForRestaurant(r.id);
     if (!r.is_accepted) r.is_active = false;
     const data = r.toJSON();
+    data.avgRating = await rq.getAvgRatingForRestaurant(r.id);
     delete data.delivery_areas;
     delete data.commission_rate;
     const st = storeHours.storeStatus(r);
@@ -201,7 +202,7 @@ exports.searchRestaurants = async (req, res) => {
 
     const items = await Item.findAll({
       where: { is_active: 1, name: { [Op.like]: `%${q}%` } },
-      include: [{ association: 'restaurant' }],
+      include: [{ association: 'restaurant', attributes: ['id', 'name', 'slug', 'image', 'is_active', 'is_accepted', 'is_featured', 'is_pureveg', 'delivery_type', 'latitude', 'longitude', 'delivery_radius'] }],
       limit: 40,
     });
 
@@ -304,9 +305,12 @@ exports.getRestaurantInfoAndOperationalStatus = async (req, res) => {
   try {
     const r = await Restaurant.findByPk(req.body.id);
     if (!r) return res.status(400).json({ error: 'Comercio no encontrado' });
-    r.avgRating = await rq.getAvgRatingForRestaurant(r.id);
     const data = r.toJSON();
+    data.avgRating = await rq.getAvgRatingForRestaurant(r.id);
     delete data.delivery_areas;
+    delete data.commission_rate;
+    delete data.manual_status;
+    delete data.manual_status_at;
     data.is_operational = rq.checkOperation(req.body.latitude, req.body.longitude, r);
     res.json(data);
   } catch (err) {

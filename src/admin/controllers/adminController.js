@@ -13,6 +13,9 @@ const { walletDeposit, walletWithdraw } = require('../../helpers/orderWallet');
 const businessTypes = require('../../helpers/businessTypes');
 const chatRealtime = require('../../helpers/chatRealtime');
 const firebaseConfig = require('../../helpers/firebaseConfig');
+const cache = require('../../helpers/cache');
+
+const nullIfEmpty = (v) => (v === '' || v == null ? null : v);
 
 async function assignOrderToDeliveryGuy(orderId, deliveryUserId) {
   const id = rules.toPositiveId(orderId);
@@ -393,8 +396,9 @@ exports.createStore = async (req, res) => {
     const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') + '-' + Date.now();
     await sequelize.query(
       'INSERT INTO restaurants (name, slug, description, address, latitude, longitude, delivery_charges, commission_rate, delivery_type, image, business_type_id, is_active, is_accepted, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,1,1,NOW(),NOW())',
-      { replacements: [name, slug, description||'', address||'', latitude||'', longitude||'', delivery_charges||0, commission_rate||0, delivery_type||1, image, rubro.id] }
+      { replacements: [name, slug, description||'', address||'', nullIfEmpty(latitude), nullIfEmpty(longitude), delivery_charges||0, commission_rate||0, delivery_type||1, image, rubro.id] }
     );
+    await cache.invalidate('restaurants:');
     req.flash('success', 'Store created');
   } catch (err) { console.error(err); req.flash('error', 'Error creating store'); }
   res.redirect('/admin/stores');
@@ -408,8 +412,6 @@ exports.updateStore = async (req, res) => {
     const is_featured = req.body.is_featured ? 1 : 0;
     const is_schedulable = req.body.is_schedulable ? 1 : 0;
     const auto_acceptable = req.body.auto_acceptable ? 1 : 0;
-    const is_sms_notifiable = req.body.is_notifiable ? 1 : 0;
-    const is_accepted = 1;
     const [currentRows] = await sequelize.query('SELECT business_type_id FROM restaurants WHERE id = ? LIMIT 1', { replacements: [id] });
     const rubro = await businessTypes.resolveActiveBusinessTypeId(sequelize, req.body.business_type_id, { currentId: currentRows[0] ? currentRows[0].business_type_id : null });
     if (!rubro.ok) {
@@ -417,9 +419,10 @@ exports.updateStore = async (req, res) => {
       return res.redirect('/admin/store/edit/' + encodeURIComponent(id));
     }
     await sequelize.query(
-      `UPDATE restaurants SET name=?, description=?, address=?, latitude=?, longitude=?, pincode=?, landmark=?, certificate=?, rating=?, delivery_time=?, price_range=?, restaurant_charges=?, delivery_charges=?, commission_rate=?, delivery_type=?, delivery_radius=?, min_order_price=?, image=?, is_pureveg=?, is_featured=?, is_schedulable=?, auto_acceptable=?, is_sms_notifiable=?, is_accepted=?, business_type_id=?, updated_at=NOW() WHERE id=?`,
-      { replacements: [name, description||'', address||'', latitude||'', longitude||'', pincode||'', landmark||'', certificate||'', rating||'', delivery_time||'', price_range||'', restaurant_charges||0, delivery_charges||0, commission_rate||0, delivery_type||1, delivery_radius||'', min_order_price||0, image, is_pureveg, is_featured, is_schedulable, auto_acceptable, is_sms_notifiable, is_accepted, rubro.id, id] }
+      `UPDATE restaurants SET name=?, description=?, address=?, latitude=?, longitude=?, pincode=?, landmark=?, certificate=?, rating=?, delivery_time=?, price_range=?, restaurant_charges=?, delivery_charges=?, commission_rate=?, delivery_type=?, delivery_radius=?, min_order_price=?, image=?, is_pureveg=?, is_featured=?, is_schedulable=?, auto_acceptable=?, business_type_id=?, updated_at=NOW() WHERE id=?`,
+      { replacements: [name, description||'', address||'', nullIfEmpty(latitude), nullIfEmpty(longitude), pincode||'', landmark||'', certificate||'', rating||'', delivery_time||'', price_range||'', restaurant_charges||0, delivery_charges||0, commission_rate||0, delivery_type||1, nullIfEmpty(delivery_radius), min_order_price||0, image, is_pureveg, is_featured, is_schedulable, auto_acceptable, rubro.id, id] }
     );
+    await cache.invalidate('restaurants:');
     req.flash('success', 'Store updated');
   } catch (err) { console.error(err); req.flash('error', 'Error updating store'); }
   res.redirect('/admin/stores');
@@ -429,6 +432,7 @@ exports.disableStore = async (req, res) => {
   try {
     // El admin habilita/deshabilita con is_accepted; is_active es "abierta/cerrada" y lo controla el dueño
     await sequelize.query('UPDATE restaurants SET is_accepted = IF(is_accepted=1,0,1), updated_at = NOW() WHERE id = ?', { replacements: [req.params.id] });
+    await cache.invalidate('restaurants:');
     req.flash('success', 'Store status toggled');
   } catch (err) { req.flash('error', 'Error toggling store'); }
   res.redirect('/admin/stores');

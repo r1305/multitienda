@@ -47,6 +47,7 @@ const Restaurant = sequelize.define('Restaurant', {
   is_active: { type: DataTypes.BOOLEAN, defaultValue: true },
   is_accepted: { type: DataTypes.BOOLEAN, defaultValue: false },
   is_featured: { type: DataTypes.BOOLEAN, defaultValue: false },
+  is_pureveg: { type: DataTypes.BOOLEAN, defaultValue: false },
   auto_acceptable: { type: DataTypes.BOOLEAN, defaultValue: false },
   is_schedulable: { type: DataTypes.BOOLEAN, defaultValue: false },
   schedule_data: DataTypes.TEXT,

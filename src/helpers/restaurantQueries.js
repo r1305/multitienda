@@ -55,6 +55,7 @@ function mapRow(r, latitude, longitude) {
     business_type_id: r.business_type_id == null ? null : r.business_type_id,
     business_type_name: r.business_type_name || DEFAULT_BUSINESS_TYPE_LABEL,
     is_featured: r.is_featured,
+    is_pureveg: r.is_pureveg,
     is_active: r.is_active,
     distance,
     custom_featured_name: r.custom_featured_name || null,

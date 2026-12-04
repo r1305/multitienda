@@ -13,6 +13,7 @@ const { publishOrderState } = require('../helpers/orderRealtime');
 const chatRealtime = require('../helpers/chatRealtime');
 const firebaseConfig = require('../helpers/firebaseConfig');
 const storeHours = require('../helpers/storeHours');
+const { checkOperation } = require('../helpers/restaurantQueries');
 
 async function getSettings() {
   const cache = require('../helpers/cache');
@@ -88,6 +89,10 @@ exports.placeOrder = async (req, res) => {
     const settings = await getSettings();
     const priced = rules.priceLines(lines, { ...(await catalog.loadCatalog(lines)), restaurantId: restaurant_id });
     const sub_total = priced.sub_total;
+    const minOrder = rules.toMoney(restaurant.min_order_price);
+    if (minOrder > 0 && sub_total < minOrder) {
+      return res.status(422).json({ success: false, message: `El pedido mínimo de esta tienda es ${minOrder.toFixed(2)}. Agrega más artículos para continuar.` });
+    }
 
     let orderstatus_id = 1;
     let is_scheduled = false;
@@ -114,6 +119,9 @@ exports.placeOrder = async (req, res) => {
         defaultAddressId: user.default_address_id,
       });
       if (!deliveryAddress) throw new rules.OrderValidationError('Selecciona una de tus direcciones guardadas para la entrega');
+      if (!checkOperation(deliveryAddress.latitude, deliveryAddress.longitude, restaurant)) {
+        return res.status(422).json({ success: false, message: 'Tu dirección está fuera del radio de entrega de esta tienda' });
+      }
       ({ delivery_charge, distance } = computeDeliveryCharge(restaurant, settings, deliveryAddress.latitude, deliveryAddress.longitude));
       actual_delivery_charge = delivery_charge;
     }

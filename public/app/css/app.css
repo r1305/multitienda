@@ -185,6 +185,8 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 [data-theme="dark"] .btn-add { background: #1e1e1e; }
 [data-theme="dark"] .btn-add-no-img { background: #1e1e1e; }
 [data-theme="dark"] .store-card-badge { background: #3e2723; }
+.store-card-badge-veg { background: #e8f5e9; color: #2e7d32; }
+[data-theme="dark"] .store-card-badge-veg { background: #1b3a1f; color: #a5d6a7; }
 [data-theme="dark"] .cart-float { box-shadow: 0 4px 12px rgba(0,0,0,.5); }
 [data-theme="dark"] .empty-state i { color: #444; }
 [data-theme="dark"] .bill { background: #1e1e1e; }

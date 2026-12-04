@@ -13,6 +13,7 @@ const { escapeLike } = require('../helpers/utils');
 const { normalizePrepMinutes, MAX_PREP_MINUTES } = require('../helpers/orderEta');
 const businessTypes = require('../helpers/businessTypes');
 const settlements = require('../helpers/settlements');
+const cache = require('../helpers/cache');
 
 exports.login = async (req, res) => {
   try {
@@ -74,6 +75,7 @@ exports.toggleStoreStatus = async (req, res) => {
       'UPDATE restaurants SET is_active = ?, manual_status = ?, manual_status_at = ? WHERE id = ?',
       { replacements: [isActive, override ? (open ? 1 : 0) : null, override ? new Date() : null, restaurant.id] }
     );
+    await cache.invalidate('restaurants:');
     res.json({ success: true, is_active: open ? 1 : 0 });
   } catch (err) {
     console.error('toggleStoreStatus error:', err.message);
@@ -503,6 +505,7 @@ exports.updateStore = async (req, res) => {
     sql += ' WHERE id=?';
     params.push(restaurant.id);
     await sequelize.query(sql, { replacements: params });
+    await cache.invalidate('restaurants:');
     let prepSaved = null;
     if (prepMinutes !== null) {
       try {

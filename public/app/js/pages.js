@@ -29,11 +29,11 @@ const HomePage = {
                 <div class="store-card-info">
                   <div class="store-card-name">{{s.name}}</div>
                   <div class="store-card-desc">{{s.description}}</div>
-                  <span v-if="s.is_featured" class="store-card-badge">Destacado</span>
+                  <span v-if="s.is_featured" class="store-card-badge">Destacado</span> <span v-if="s.is_pureveg" class="store-card-badge store-card-badge-veg"><i class="fas fa-leaf"></i> Pure Veg</span>
                   <div class="store-card-meta">
                     <span><i class="fas fa-star" style="color:var(--primary)"></i> {{s.avgRating || s.rating || '-'}}</span>
                     <span><i class="fas fa-clock"></i> {{s.delivery_time || '?'}} min</span>
-                    <span><i class="fas fa-wallet"></i> {{Store.formatPrice(s.price_range || 0)}}</span>
+                    <span v-if="s.price_range"><i class="fas fa-wallet"></i> {{s.price_range}}</span>
                   </div>
                 </div>
               </div>
@@ -178,6 +178,7 @@ const StoreDetailPage = {
           <div class="store-hero-info">
             <div class="store-hero-name">{{restaurant.name}}</div>
             <div class="store-hero-desc">{{restaurant.description}}</div>
+            <div v-if="restaurant.is_featured || restaurant.is_pureveg"><span v-if="restaurant.is_featured" class="store-card-badge">Destacado</span> <span v-if="restaurant.is_pureveg" class="store-card-badge store-card-badge-veg"><i class="fas fa-leaf"></i> Pure Veg</span></div>
             <div class="store-hero-meta">
               <span><i class="fas fa-star" style="color:var(--primary)"></i> {{restaurant.avgRating || restaurant.rating || '-'}}</span>
               <span><i class="fas fa-clock"></i> {{restaurant.delivery_time}} min</span>
@@ -377,7 +378,8 @@ const ExplorePage = {
           <div style="padding:0 16px">
             <div v-for="r in results.restaurants" :key="r.id" class="store-card" @click="$router.push('/store/'+r.slug)">
               <img :src="Store.imageUrl(r.image)" class="store-card-img" alt="">
-              <div class="store-card-info"><div class="store-card-name">{{r.name}}</div><div class="store-card-desc">{{r.description}}</div></div>
+              <div class="store-card-info"><div class="store-card-name">{{r.name}}</div><div class="store-card-desc">{{r.description}}</div>
+                <span v-if="r.is_featured" class="store-card-badge">Destacado</span> <span v-if="r.is_pureveg" class="store-card-badge store-card-badge-veg"><i class="fas fa-leaf"></i> Pure Veg</span></div>
             </div>
           </div>
         </div>
@@ -498,6 +500,7 @@ const FavoritesPage = {
           <div v-for="s in stores" :key="s.id" class="store-card" @click="$router.push('/store/'+s.slug)">
             <img :src="Store.imageUrl(s.image)" class="store-card-img" alt="">
             <div class="store-card-info"><div class="store-card-name">{{s.name}}</div><div class="store-card-desc">{{s.description}}</div>
+              <span v-if="s.is_featured" class="store-card-badge">Destacado</span> <span v-if="s.is_pureveg" class="store-card-badge store-card-badge-veg"><i class="fas fa-leaf"></i> Pure Veg</span>
               <div class="store-card-meta"><span><i class="fas fa-star" style="color:var(--primary)"></i> {{s.avgRating || s.rating || '-'}}</span><span><i class="fas fa-clock"></i> {{s.delivery_time}} min</span></div>
             </div>
           </div>
@@ -722,9 +725,10 @@ const CheckoutPage = {
             </template>
           </div>
         </div>
+        <div v-if="minOrder > 0" role="alert" :style="{padding:'10px 16px',fontSize:'13px',color: belowMin ? '#c62828' : 'var(--muted)'}"><i class="fas fa-info-circle"></i> Pedido mínimo: {{Store.formatPrice(minOrder)}}<span v-if="belowMin"> (te faltan {{Store.formatPrice(minOrder - Store.cartTotal)}})</span></div>
         <div class="section-title">Método de pago</div>
         <div style="padding:0 16px">
-          <div v-for="gw in gateways" :key="gw.id" style="border-radius:8px;margin-bottom:8px;border:1px solid var(--border);padding:12px;cursor:pointer" @click="pay(gw.name)">
+          <div v-for="gw in gateways" :key="gw.id" style="border-radius:8px;margin-bottom:8px;border:1px solid var(--border);padding:12px;cursor:pointer" :style="belowMin ? {opacity:'.5',pointerEvents:'none'} : {}" :aria-disabled="belowMin" @click="pay(gw.name)">
             <div style="display:flex;align-items:center;gap:10px">
               <i :class="gwIcon(gw.name)" style="font-size:20px"></i>
               <span style="flex:1;font-size:14px;font-weight:500">{{gw.title || gw.name}}</span>
@@ -733,7 +737,7 @@ const CheckoutPage = {
             <div v-if="gw.account_number" style="display:flex;align-items:center;gap:6px;margin-top:6px;padding-left:30px"><span style="font-size:12px;color:var(--muted)">Cuenta: {{gw.account_number}}</span><i class="fas fa-copy" style="color:var(--primary);font-size:11px;cursor:pointer" @click.stop="copyText(gw.account_number)"></i></div>
             <div v-if="gw.phone_number" style="display:flex;align-items:center;gap:6px;margin-top:4px;padding-left:30px"><span style="font-size:12px;color:var(--muted)">Cel: {{gw.phone_number}}</span><i class="fas fa-copy" style="color:var(--primary);font-size:11px;cursor:pointer" @click.stop="copyText(gw.phone_number)"></i></div>
           </div>
-          <div v-if="!gateways.length" class="location-item" style="border-radius:8px;border:1px solid var(--border)" @click="pay('COD')">
+          <div v-if="!gateways.length" class="location-item" style="border-radius:8px;border:1px solid var(--border)" :style="belowMin ? {opacity:'.5',pointerEvents:'none'} : {}" :aria-disabled="belowMin" @click="pay('COD')">
             <i class="fas fa-money-bill" style="font-size:20px;color:green"></i>
             <span class="location-item-text">Pago en efectivo</span>
           </div>
@@ -744,9 +748,10 @@ const CheckoutPage = {
     </div>`,
   components: { AppHeader },
   setup() { return { Store }; },
-  data() { return { gateways: [], processing: false, error: '', deliveryCharge: 0, restaurantCharge: 0, addresses: [], selectedAddress: null, isScheduled: false, scheduleDate: '', scheduleTime: '', scheduleDays: [], storeIsSchedulable: false, storeDeliveryType: null, storeAddress: '', copied: false }; },
+  data() { return { gateways: [], processing: false, error: '', deliveryCharge: 0, restaurantCharge: 0, addresses: [], selectedAddress: null, isScheduled: false, scheduleDate: '', scheduleTime: '', scheduleDays: [], storeIsSchedulable: false, storeDeliveryType: null, storeAddress: '', minOrder: 0, copied: false }; },
   computed: {
     deliveryType() { return checkoutDeliveryType(appDeliveryMode(), this.storeDeliveryType); },
+    belowMin() { return this.minOrder > 0 && Store.cartTotal < this.minOrder; },
     total() { return Store.cartTotal + (this.deliveryType === 2 ? 0 : this.deliveryCharge) + this.restaurantCharge; },
     daySlots() { const d = this.scheduleDays.find(x => x.date === this.scheduleDate); return d ? d.slots : []; }
   },
@@ -760,6 +765,7 @@ const CheckoutPage = {
         const info = await API.post('/get-restaurant-info-by-id/' + Store.cart[0].restaurant_id, {});
         if (info && info.is_schedulable) this.storeIsSchedulable = true;
         if (info) this.storeDeliveryType = info.delivery_type;
+        if (info && info.min_order_price) this.minOrder = parseFloat(info.min_order_price) || 0;
         if (info && info.address) this.storeAddress = String(info.address).trim();
         if (info && info.restaurant_charges) this.restaurantCharge = parseFloat(info.restaurant_charges);
         if (info && info.delivery_charges) this.deliveryCharge = parseFloat(info.delivery_charges);
@@ -779,6 +785,7 @@ const CheckoutPage = {
     gwIcon(name) { return name === 'COD' ? 'fas fa-money-bill' : (name === 'MERCADOPAGO' ? 'fas fa-credit-card' : 'fas fa-wallet'); },
     copyText(text) { navigator.clipboard.writeText(text); this.copied = true; setTimeout(() => { this.copied = false; }, 2000); },
     async pay(method) {
+      if (this.belowMin) { this.error = 'El pedido mínimo de esta tienda es ' + Store.formatPrice(this.minOrder); return; }
       if (this.deliveryType !== 2 && !this.selectedAddress && this.addresses.length) { this.error = 'Selecciona una dirección de entrega'; return; }
       if (this.isScheduled && (!this.scheduleDate || !this.scheduleTime)) { this.error = 'Elige el día y el horario de tu pedido programado'; return; }
       this.processing = true; this.error = '';

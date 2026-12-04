@@ -178,6 +178,40 @@ test('placeOrder valida que la tienda ofrezca el tipo de entrega elegido', async
   }
 });
 
+test('placeOrder rechaza con 422 si el subtotal no alcanza el pedido mínimo de la tienda', async () => {
+  state.addresses = [farAddress];
+  const cases = [[25, 422], [20, 200], [0, 200], [null, 200]];
+  try {
+    for (const [min, status] of cases) {
+      state.restaurantExtra = { min_order_price: min }; state.created = null;
+      const res = fakeRes();
+      await controller.placeOrder({ user: { id: 1, default_address_id: 9 }, body: baseBody({ address_id: 9 }) }, res);
+      assert.strictEqual(res.statusCode, status, JSON.stringify([min, res.body]));
+      assert.strictEqual(state.created === null, status === 422);
+      if (status === 422) assert.match(res.body.message, /pedido mínimo/);
+    }
+  } finally {
+    state.restaurantExtra = {};
+  }
+});
+
+test('placeOrder rechaza con 422 delivery fuera del radio de la tienda; sin radio usa 50 km; recojo no valida', async () => {
+  state.addresses = [farAddress];
+  const cases = [[5, 1, 422], [15, 1, 200], [0, 1, 200], [null, 1, 200], [5, 2, 200]];
+  try {
+    for (const [radius, type, status] of cases) {
+      state.restaurantExtra = { delivery_radius: radius, delivery_type: 3 }; state.created = null;
+      const res = fakeRes();
+      await controller.placeOrder({ user: { id: 1, default_address_id: 9 }, body: { ...baseBody({ address_id: 9 }), delivery_type: type } }, res);
+      assert.strictEqual(res.statusCode, status, JSON.stringify([radius, type, res.body]));
+      assert.strictEqual(state.created === null, status === 422);
+      if (status === 422) assert.match(res.body.message, /radio de entrega/);
+    }
+  } finally {
+    state.restaurantExtra = {};
+  }
+});
+
 test('pickDeliveryAddress: coincide por coordenadas exactas o usa la predeterminada sin datos', () => {
   const list = [farAddress, { id: 10, latitude: '-12.1', longitude: '-77.1' }];
   assert.strictEqual(rules.pickDeliveryAddress(list, { lat: -12.1, lng: -77.1 }).id, 10);

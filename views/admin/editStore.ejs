@@ -52,7 +52,6 @@ if (typeof restaurant !== 'undefined' && restaurant) {
           <div class="form-check mb-2"><input type="checkbox" class="form-check-input" name="is_featured" value="true" ${esc(r.is_featured ? 'checked' : '')}><label class="form-check-label">Featured</label></div>
           <div class="form-check mb-2"><input type="checkbox" class="form-check-input" name="is_schedulable" value="true" ${esc(r.is_schedulable ? 'checked' : '')}><label class="form-check-label">Schedulable</label></div>
           <div class="form-check mb-2"><input type="checkbox" class="form-check-input" name="auto_acceptable" value="true" ${esc(r.auto_acceptable ? 'checked' : '')}><label class="form-check-label">Auto Accept Orders</label></div>
-          <div class="form-check mb-2"><input type="checkbox" class="form-check-input" name="is_notifiable" value="true" ${esc(r.is_notifiable ? 'checked' : '')}><label class="form-check-label">SMS Notifiable</label></div>
         </div></div>
         <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fas fa-save"></i> Update Store</button>
       </div>
