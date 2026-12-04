@@ -288,7 +288,9 @@ exports.viewOrder = async (req, res) => {
 
 exports.cancelOrder = async (req, res) => {
   try {
-    const { order } = await cancelOrderWithRefund({ orderId: req.body.order_id, actor: 'admin', refundType: req.body.refund_type === 'FULL' ? 'FULL' : null });
+    const refundType = req.body.refund_type || null;
+    if (refundType && !['NOREFUND', 'FULL', 'HALF'].includes(refundType)) throw new states.OrderStateError('Tipo de reembolso inválido', 422);
+    const { order } = await cancelOrderWithRefund({ orderId: req.body.order_id, actor: 'admin', refundType });
     await emitOrderEvent('cancelled', order);
     req.flash('success', 'Order cancelled');
   } catch (err) {

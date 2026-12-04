@@ -183,6 +183,75 @@ test('FULL admin de pedido con tarjeta ya reembolsado no vuelve a acreditar', as
   assert.deepStrictEqual(state.deposits, []);
 });
 
+const mpStub = (txId, refunds) => ({
+  needsRefund: (o) => o.transaction_id === txId,
+  async refundOrderPayment(o) { refunds.push(o.id); return { id: '1', transaction_id: `${txId};refund:1` }; },
+});
+
+test('NOREFUND admin con tarjeta y billetera: no devuelve nada ni llama a Mercado Pago', async () => {
+  reset();
+  state.order = { id: 30, user_id: 4, orderstatus_id: 2, payment_mode: 'MERCADOPAGO', total: '50.00', payable: '30.00', wallet_amount: '20.00', transaction_id: 'mp:555', unique_order_id: 'OD-9' };
+  const refunds = [];
+  const r = await cancelOrderWithRefund({ orderId: 30, actor: 'admin', mercadoPago: mpStub('mp:555', refunds), refundType: 'NOREFUND' });
+  assert.strictEqual(r.refund, false);
+  assert.strictEqual(r.refundAmount, 0);
+  assert.deepStrictEqual(state.deposits, []);
+  assert.deepStrictEqual(state.created, []);
+  assert.deepStrictEqual(refunds, []);
+  assert.strictEqual(r.mpRefund, null);
+  assert.strictEqual(state.tx[0].finished, 'commit');
+});
+
+test('NOREFUND admin con billetera (sin tarjeta): el wallet_amount no se devuelve', async () => {
+  reset();
+  state.order = { id: 31, user_id: 4, orderstatus_id: 2, payment_mode: 'COD', total: '42.30', payable: '22.30', wallet_amount: '20.00', unique_order_id: 'OD-10' };
+  const r = await cancelOrderWithRefund({ orderId: 31, actor: 'admin', refundType: 'NOREFUND' });
+  assert.strictEqual(r.refund, false);
+  assert.strictEqual(r.refundAmount, 0);
+  assert.deepStrictEqual(state.deposits, []);
+});
+
+test('HALF admin con tarjeta: mitad de lo cobrado con tarjeta (30 -> 15) y mitad de la billetera (20 -> 10) a billetera, sin Mercado Pago', async () => {
+  reset();
+  state.order = { id: 32, user_id: 4, orderstatus_id: 2, payment_mode: 'MERCADOPAGO', total: '50.00', payable: '30.00', wallet_amount: '20.00', transaction_id: 'mp:556', unique_order_id: 'OD-11' };
+  const refunds = [];
+  const r = await cancelOrderWithRefund({ orderId: 32, actor: 'admin', mercadoPago: mpStub('mp:556', refunds), refundType: 'HALF' });
+  assert.strictEqual(r.refund, true);
+  assert.strictEqual(r.refundAmount, 25);
+  assert.deepStrictEqual(state.deposits, [{ col: 'balance', by: 10 }, { col: 'balance', by: 15 }]);
+  assert.deepStrictEqual(refunds, []);
+  assert.strictEqual(r.mpRefund, null);
+  assert.strictEqual(r.order.transaction_id, 'mp:556;refund:wallet');
+  assert.strictEqual(state.tx[0].finished, 'commit');
+});
+
+test('HALF admin redondea hacia abajo al centavo', async () => {
+  reset();
+  state.order = { id: 33, user_id: 4, orderstatus_id: 2, payment_mode: 'MERCADOPAGO', total: '30.01', payable: '30.01', wallet_amount: null, transaction_id: 'mp:557', unique_order_id: 'OD-12' };
+  const r = await cancelOrderWithRefund({ orderId: 33, actor: 'admin', mercadoPago: mpStub('mp:557', []), refundType: 'HALF' });
+  assert.strictEqual(r.refundAmount, 15);
+  assert.deepStrictEqual(state.deposits, [{ col: 'balance', by: 15 }]);
+});
+
+test('HALF admin en efectivo o transferencia sin billetera: no acredita nada', async () => {
+  for (const payment_mode of ['COD', 'TRANSFER']) {
+    reset();
+    state.order = { id: 34, user_id: 4, orderstatus_id: 2, payment_mode, total: '42.30', payable: '42.30', wallet_amount: null, unique_order_id: 'OD-13' };
+    const r = await cancelOrderWithRefund({ orderId: 34, actor: 'admin', refundType: 'HALF' });
+    assert.strictEqual(r.refund, false);
+    assert.strictEqual(r.refundAmount, 0);
+    assert.deepStrictEqual(state.deposits, []);
+  }
+});
+
+test('HALF admin con tarjeta ya reembolsado no vuelve a acreditar', async () => {
+  reset();
+  state.order = { id: 35, user_id: 4, orderstatus_id: 2, payment_mode: 'MERCADOPAGO', total: '30.00', payable: '30.00', wallet_amount: null, transaction_id: 'mp:558;refund:wallet', unique_order_id: 'OD-14' };
+  const r = await cancelOrderWithRefund({ orderId: 35, actor: 'admin', refundType: 'HALF' });
+  assert.strictEqual(r.refund, false);
+  assert.deepStrictEqual(state.deposits, []);
+});
+
 test('segunda cancelación (estado ya cambiado) da 409, hace rollback y no reembolsa', async () => {
   reset();
   state.order = { id: 20, user_id: 4, orderstatus_id: 1, wallet_amount: '15.50', unique_order_id: 'OD-1' };

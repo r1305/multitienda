@@ -7,7 +7,8 @@ const { walletDeposit } = require('./orderWallet');
 // y en Mercado Pago lo cobrado allí; si el reembolso de Mercado Pago falla, no se cancela.
 // Una sola transacción: bloqueo del pedido, transición condicional y reembolso.
 // scope: { user_id } o { restaurant_id } para acotar la pertenencia del pedido.
-// refundType 'FULL' (admin): lo cobrado con tarjeta va solo a la billetera, sin reembolso en Mercado Pago.
+// refundType (admin): 'FULL' y 'HALF' acreditan a la billetera (todo / la mitad, redondeada hacia abajo al centavo)
+// lo cobrado con billetera y con tarjeta, sin reembolso en Mercado Pago; 'NOREFUND' no devuelve nada.
 async function cancelOrderWithRefund({ orderId, actor, scope = {}, from, mercadoPago, refundType }) {
   const id = rules.toPositiveId(orderId);
   if (!id) throw new states.OrderStateError('Pedido inválido', 400);
@@ -20,10 +21,12 @@ async function cancelOrderWithRefund({ orderId, actor, scope = {}, from, mercado
     await states.transition(order, fromStates, states.STATUS.CANCELLED, actor, t, { where: scope });
 
     const mp = mercadoPago || require('./mercadoPago');
-    const walletRefund = rules.refundableAmount(order);
+    const noRefund = refundType === 'NOREFUND';
+    const share = (n) => Math.floor(Math.round(rules.toMoney(n) * 100) * (refundType === 'HALF' ? 0.5 : 1)) / 100;
+    const walletRefund = noRefund ? 0 : share(rules.refundableAmount(order));
     const cardPaid = mp.needsRefund(order);
-    const fullToWallet = refundType === 'FULL' && cardPaid;
-    const cardToWallet = fullToWallet ? rules.toMoney(order.payable) : 0;
+    const fullToWallet = (refundType === 'FULL' || refundType === 'HALF') && cardPaid;
+    const cardToWallet = fullToWallet ? share(order.payable) : 0;
     const refundAmount = rules.toMoney(walletRefund + cardToWallet);
     let refund = false;
     if (walletRefund > 0) {
@@ -33,13 +36,13 @@ async function cancelOrderWithRefund({ orderId, actor, scope = {}, from, mercado
 
     let mpRefund = null;
     if (fullToWallet) {
-      if (cardToWallet > 0) await walletDeposit(t, order.user_id, cardToWallet, `Full refund to wallet for order ${order.unique_order_id}`);
+      if (cardToWallet > 0) await walletDeposit(t, order.user_id, cardToWallet, `${refundType === 'HALF' ? 'Half' : 'Full'} refund to wallet for order ${order.unique_order_id}`);
       const { formatTransaction, parseTransaction } = require('./mercadoPago');
       const marked = formatTransaction(parseTransaction(order.transaction_id).paymentId, 'wallet');
       await sequelize.query('UPDATE orders SET transaction_id = ? WHERE id = ?', { replacements: [marked, order.id], transaction: t });
       order.transaction_id = marked;
       refund = true;
-    } else if (cardPaid) {
+    } else if (cardPaid && !noRefund) {
       try {
         mpRefund = await mp.refundOrderPayment(order);
       } catch (err) {
