@@ -227,3 +227,35 @@ test('cancelOrder sobre un pedido entregado responde 409', async () => {
   assert.strictEqual(res.statusCode, 409);
   assert.deepStrictEqual(state.events, []);
 });
+
+test('autorecojo: 7 -> 14 (recogido) acotado a la tienda y a delivery_type=2, avisa al cliente; domicilio responde 409', async () => {
+  state.sql = []; state.events = []; state.affected = 1;
+  state.order = { id: 50, user_id: 2, unique_order_id: 'OD-50', delivery_type: 2 };
+  const ok = fakeRes();
+  await controller.markSelfpickupOrderPickedUp({ user, body: { order_id: 50 } }, ok);
+  assert.strictEqual(ok.body.success, true);
+  const upd = state.sql.find((s) => /^UPDATE orders/.test(s.sql));
+  assert.deepStrictEqual(upd.opts.replacements, [14, 50, [7], 5, 2]);
+  assert.deepStrictEqual(state.events, [['customer', 'picked_up', 50]]);
+
+  state.sql = []; state.events = [];
+  state.order = { id: 51, user_id: 2, delivery_type: 1 };
+  const bad = fakeRes();
+  await controller.markSelfpickupOrderPickedUp({ user, body: { order_id: 51 } }, bad);
+  assert.strictEqual(bad.statusCode, 409);
+  assert.strictEqual(state.sql.filter((s) => /^UPDATE orders/.test(s.sql)).length, 0);
+  assert.deepStrictEqual(state.events, []);
+});
+
+test('autorecojo: recogido solo desde 7 (409 si ya cambió) y entregado solo desde 14', async () => {
+  state.sql = []; state.events = []; state.affected = 0;
+  state.order = { id: 52, user_id: 2, delivery_type: 2, orderstatus_id: 14 };
+  const res = fakeRes();
+  await controller.markSelfpickupOrderPickedUp({ user, body: { order_id: 52 } }, res);
+  assert.strictEqual(res.statusCode, 409);
+  state.order = { id: 53, user_id: 2, delivery_type: 2, orderstatus_id: 7 };
+  const done = fakeRes();
+  await controller.markSelfpickupOrderCompleted({ user, body: { order_id: 53 } }, done);
+  assert.strictEqual(done.statusCode, 409);
+  assert.deepStrictEqual(state.events, []);
+});

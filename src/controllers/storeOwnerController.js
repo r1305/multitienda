@@ -88,7 +88,7 @@ exports.getOrders = async (req, res) => {
     await releaseDueScheduledOrders();
 
     const orders = await Order.findAll({
-      where: { restaurant_id: restaurant.id, orderstatus_id: { [Op.in]: [1, 2, 3, 4, 7, 10, 11, 12, 13] } },
+      where: { restaurant_id: restaurant.id, orderstatus_id: { [Op.in]: [1, 2, 3, 4, 7, 10, 11, 12, 13, 14] } },
       include: [{ association: 'orderitems', include: [{ association: 'order_item_addons' }] }],
       order: [['id', 'DESC']],
     });
@@ -244,6 +244,24 @@ exports.markDeliveryOrderReady = async (req, res) => {
   }
 };
 
+// Autorecojo: listo (7) -> recogido por el cliente (14). Avisa al cliente.
+exports.markSelfpickupOrderPickedUp = async (req, res) => {
+  try {
+    const restaurant = await getOwnerRestaurant(req.user.id);
+    if (!restaurant) return res.status(403).json({ success: false });
+    const order = await findOwnedOrder(req.body && req.body.order_id, restaurant.id);
+    if (!order) return res.status(404).json({ success: false, message: 'Order not found' });
+    if (Number(order.delivery_type) !== 2) {
+      return res.status(409).json({ success: false, message: 'El pedido no es de recojo en tienda' });
+    }
+    await states.transition(order, [states.STATUS.SELFPICKUP_READY], states.STATUS.SELFPICKUP_PICKED, 'store', null, { where: { restaurant_id: restaurant.id, delivery_type: 2 } });
+    await emitOrderEvent('picked_up', order);
+    res.json({ success: true });
+  } catch (err) {
+    sendStateError(err, res);
+  }
+};
+
 exports.markSelfpickupOrderCompleted = async (req, res) => {
   try {
     const restaurant = await getOwnerRestaurant(req.user.id);
@@ -254,7 +272,7 @@ exports.markSelfpickupOrderCompleted = async (req, res) => {
       return res.status(409).json({ success: false, message: 'El pedido no es de recojo en tienda' });
     }
     await sequelize.transaction(async (t) => {
-      await states.transition(order, [states.STATUS.SELFPICKUP_READY], states.STATUS.DELIVERED, 'store', t, { where: { restaurant_id: restaurant.id } });
+      await states.transition(order, [states.STATUS.SELFPICKUP_PICKED], states.STATUS.DELIVERED, 'store', t, { where: { restaurant_id: restaurant.id } });
       await settlements.recordStoreEarning(sequelize, order, t);
     });
     await emitOrderEvent('delivered', order);

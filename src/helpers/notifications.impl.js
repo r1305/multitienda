@@ -523,6 +523,7 @@ const CUSTOMER_ORDER_EVENTS = {
       ? `Tu pedido #${o.unique_order_id} está listo; el repartidor lo recogerá`
       : `Tu pedido #${o.unique_order_id} está listo para recoger`),
   },
+  picked_up: { title: 'Pedido recogido', message: (o) => `Registramos que recogiste tu pedido #${o.unique_order_id}` },
   cancelled: { title: 'Pedido cancelado', message: (o) => `Tu pedido #${o.unique_order_id} fue cancelado` },
   delivered: { title: 'Pedido entregado', message: (o) => `Tu pedido #${o.unique_order_id} fue entregado. ¡Gracias!` },
   paid: { title: 'Pago confirmado', message: (o) => `Recibimos el pago de tu pedido #${o.unique_order_id}` },

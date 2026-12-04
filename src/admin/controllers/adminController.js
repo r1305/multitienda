@@ -78,7 +78,7 @@ exports.dashboard = async (req, res) => {
     ] = await Promise.all([
       q('SELECT COUNT(*) as v FROM orders'),
       q("SELECT COUNT(*) as v FROM orders WHERE orderstatus_id = 5"),
-      q("SELECT COUNT(*) as v FROM orders WHERE orderstatus_id IN (1,2,3,4,7,10,11,12,13)"),
+      q("SELECT COUNT(*) as v FROM orders WHERE orderstatus_id IN (1,2,3,4,7,10,11,12,13,14)"),
       q("SELECT COUNT(*) as v FROM orders WHERE orderstatus_id = 6"),
       q('SELECT COUNT(*) as v FROM users'),
       q('SELECT COUNT(*) as v FROM restaurants'),
