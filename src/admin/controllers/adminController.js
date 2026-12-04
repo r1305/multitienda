@@ -285,7 +285,7 @@ exports.viewOrder = async (req, res) => {
 
 exports.cancelOrder = async (req, res) => {
   try {
-    const { order } = await cancelOrderWithRefund({ orderId: req.body.order_id, actor: 'admin' });
+    const { order } = await cancelOrderWithRefund({ orderId: req.body.order_id, actor: 'admin', refundType: req.body.refund_type === 'FULL' ? 'FULL' : null });
     await emitOrderEvent('cancelled', order);
     req.flash('success', 'Order cancelled');
   } catch (err) {

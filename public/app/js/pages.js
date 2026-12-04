@@ -404,7 +404,7 @@ const ExplorePage = {
       this.timer = setTimeout(async () => {
         this.loading = true;
         const loc = Store.location || { lat: 0, lng: 0 };
-        try { this.results = await API.searchRestaurants(loc.lat, loc.lng, this.query); } catch(e) { this.results = null; }
+        try { this.results = await API.searchRestaurants(loc.lat, loc.lng, this.query, appDeliveryMode()); } catch(e) { this.results = null; }
         this.loading = false;
       }, 400);
     }

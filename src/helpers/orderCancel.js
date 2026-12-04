@@ -7,7 +7,8 @@ const { walletDeposit } = require('./orderWallet');
 // y en Mercado Pago lo cobrado allí; si el reembolso de Mercado Pago falla, no se cancela.
 // Una sola transacción: bloqueo del pedido, transición condicional y reembolso.
 // scope: { user_id } o { restaurant_id } para acotar la pertenencia del pedido.
-async function cancelOrderWithRefund({ orderId, actor, scope = {}, from, mercadoPago }) {
+// refundType 'FULL' (admin): lo cobrado con tarjeta va solo a la billetera, sin reembolso en Mercado Pago.
+async function cancelOrderWithRefund({ orderId, actor, scope = {}, from, mercadoPago, refundType }) {
   const id = rules.toPositiveId(orderId);
   if (!id) throw new states.OrderStateError('Pedido inválido', 400);
   const t = await sequelize.transaction();
@@ -18,16 +19,27 @@ async function cancelOrderWithRefund({ orderId, actor, scope = {}, from, mercado
     const fromStates = from || [Number(order.orderstatus_id)];
     await states.transition(order, fromStates, states.STATUS.CANCELLED, actor, t, { where: scope });
 
-    const refundAmount = rules.refundableAmount(order);
+    const mp = mercadoPago || require('./mercadoPago');
+    const walletRefund = rules.refundableAmount(order);
+    const cardPaid = mp.needsRefund(order);
+    const fullToWallet = refundType === 'FULL' && cardPaid;
+    const cardToWallet = fullToWallet ? rules.toMoney(order.payable) : 0;
+    const refundAmount = rules.toMoney(walletRefund + cardToWallet);
     let refund = false;
-    if (refundAmount > 0) {
-      await walletDeposit(t, order.user_id, refundAmount, `Refund for order ${order.unique_order_id}`);
+    if (walletRefund > 0) {
+      await walletDeposit(t, order.user_id, walletRefund, `Refund for order ${order.unique_order_id}`);
       refund = true;
     }
 
-    const mp = mercadoPago || require('./mercadoPago');
     let mpRefund = null;
-    if (mp.needsRefund(order)) {
+    if (fullToWallet) {
+      if (cardToWallet > 0) await walletDeposit(t, order.user_id, cardToWallet, `Full refund to wallet for order ${order.unique_order_id}`);
+      const { formatTransaction, parseTransaction } = require('./mercadoPago');
+      const marked = formatTransaction(parseTransaction(order.transaction_id).paymentId, 'wallet');
+      await sequelize.query('UPDATE orders SET transaction_id = ? WHERE id = ?', { replacements: [marked, order.id], transaction: t });
+      order.transaction_id = marked;
+      refund = true;
+    } else if (cardPaid) {
       try {
         mpRefund = await mp.refundOrderPayment(order);
       } catch (err) {

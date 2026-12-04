@@ -185,7 +185,7 @@ exports.getRestaurantItems = async (req, res) => {
 
 exports.searchRestaurants = async (req, res) => {
   try {
-    const { q: qRaw, latitude, longitude } = req.body;
+    const { q: qRaw, latitude, longitude, mode } = req.body;
     const q = escapeLike(qRaw);
     const rows = await Restaurant.findAll({
       where: { name: { [Op.like]: `%${q}%` }, is_accepted: 1 },
@@ -196,7 +196,7 @@ exports.searchRestaurants = async (req, res) => {
     const withAvg = rows.map((r) => ({ ...r, avgRating: avgMap[r.id] ?? r.rating }));
 
     const nearRestaurants = withAvg
-      .filter((r) => r.is_accepted && rq.checkOperation(latitude, longitude, r))
+      .filter((r) => r.is_accepted && rq.matchesMode(r, mode) && rq.checkOperation(latitude, longitude, r))
       .map((r) => rq.mapRow(r, latitude, longitude));
 
     const items = await Item.findAll({
@@ -206,7 +206,7 @@ exports.searchRestaurants = async (req, res) => {
     });
 
     const nearItems = items
-      .filter((i) => i.restaurant?.is_active && i.restaurant?.is_accepted && rq.checkOperation(latitude, longitude, i.restaurant))
+      .filter((i) => i.restaurant?.is_active && i.restaurant?.is_accepted && rq.matchesMode(i.restaurant, mode) && rq.checkOperation(latitude, longitude, i.restaurant))
       .slice(0, 20);
 
     res.json({ restaurants: nearRestaurants, items: nearItems });
@@ -232,7 +232,7 @@ exports.getSingleItem = async (req, res) => {
 
 exports.getFilteredRestaurants = async (req, res) => {
   try {
-    const { latitude, longitude, category_ids } = req.body;
+    const { latitude, longitude, category_ids, mode } = req.body;
     if (!category_ids?.length) return res.json([]);
 
     const rows = await Restaurant.findAll({
@@ -248,7 +248,7 @@ exports.getFilteredRestaurants = async (req, res) => {
       raw: true,
     });
     const avgMap = await rq.loadAvgRatings(rows.map((r) => r.id));
-    const withAvg = rows.map((r) => ({ ...r, avgRating: avgMap[r.id] ?? r.rating }));
+    const withAvg = rows.filter((r) => rq.matchesMode(r, mode)).map((r) => ({ ...r, avgRating: avgMap[r.id] ?? r.rating }));
 
     const active = withAvg.filter((r) => r.is_active).filter((r) => rq.checkOperation(latitude, longitude, r)).map((r) => rq.mapRow(r, latitude, longitude));
     const inactive = withAvg.filter((r) => !r.is_active).filter((r) => rq.checkOperation(latitude, longitude, r)).map((r) => rq.mapRow(r, latitude, longitude));

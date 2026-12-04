@@ -104,6 +104,85 @@ test('cancelación de la tienda reembolsa lo pagado con billetera una sola vez',
   assert.strictEqual(state.tx[0].finished, 'commit');
 });
 
+test('cancelación admin de pedido en efectivo (contra entrega) no acredita nada en billetera', async () => {
+  reset();
+  state.order = { id: 22, user_id: 4, orderstatus_id: 2, payment_mode: 'COD', total: '42.30', payable: '42.30', wallet_amount: null, unique_order_id: 'OD-3' };
+  const r = await cancelOrderWithRefund({ orderId: 22, actor: 'admin' });
+  assert.strictEqual(r.refund, false);
+  assert.strictEqual(r.refundAmount, 0);
+  assert.deepStrictEqual(state.deposits, []);
+  assert.deepStrictEqual(state.created, []);
+  assert.strictEqual(state.tx[0].finished, 'commit');
+});
+
+test('cancelación admin de pedido Mercado Pago cobrado: billetera recibe lo pagado con ella y Mercado Pago devuelve el resto', async () => {
+  reset();
+  state.order = { id: 23, user_id: 4, orderstatus_id: 2, payment_mode: 'MERCADOPAGO', total: '50.00', payable: '30.00', wallet_amount: '20.00', transaction_id: 'mp:999', unique_order_id: 'OD-4' };
+  const refunds = [];
+  const mercadoPago = {
+    needsRefund: (o) => o.transaction_id === 'mp:999',
+    async refundOrderPayment(o) { refunds.push(o.id); return { id: '1', transaction_id: 'mp:999;refund:1' }; },
+  };
+  const r = await cancelOrderWithRefund({ orderId: 23, actor: 'admin', mercadoPago });
+  assert.strictEqual(r.refund, true);
+  assert.strictEqual(r.refundAmount, 20);
+  assert.deepStrictEqual(state.deposits, [{ col: 'balance', by: 20 }]);
+  assert.deepStrictEqual(refunds, [23]);
+  assert.strictEqual(r.order.transaction_id, 'mp:999;refund:1');
+  assert.strictEqual(state.tx[0].finished, 'commit');
+});
+
+test('cancelación admin de pedido Mercado Pago ya reembolsado no duplica la devolución', async () => {
+  reset();
+  state.order = { id: 24, user_id: 4, orderstatus_id: 2, payment_mode: 'MERCADOPAGO', total: '30.00', payable: '30.00', wallet_amount: null, transaction_id: 'mp:999;refund:1', unique_order_id: 'OD-5' };
+  const r = await cancelOrderWithRefund({ orderId: 24, actor: 'admin' });
+  assert.strictEqual(r.refund, false);
+  assert.strictEqual(r.refundAmount, 0);
+  assert.strictEqual(r.mpRefund, null);
+  assert.deepStrictEqual(state.deposits, []);
+});
+
+test('FULL admin de pedido con tarjeta: lo cobrado va a la billetera y no se llama a Mercado Pago', async () => {
+  reset();
+  state.order = { id: 25, user_id: 4, orderstatus_id: 2, payment_mode: 'MERCADOPAGO', total: '50.00', payable: '30.00', wallet_amount: '20.00', transaction_id: 'mp:777', unique_order_id: 'OD-6' };
+  const refunds = [];
+  const mercadoPago = {
+    needsRefund: (o) => o.transaction_id === 'mp:777',
+    async refundOrderPayment(o) { refunds.push(o.id); return { id: '1', transaction_id: 'mp:777;refund:1' }; },
+  };
+  const r = await cancelOrderWithRefund({ orderId: 25, actor: 'admin', mercadoPago, refundType: 'FULL' });
+  assert.strictEqual(r.refund, true);
+  assert.strictEqual(r.refundAmount, 50);
+  assert.deepStrictEqual(state.deposits, [{ col: 'balance', by: 20 }, { col: 'balance', by: 30 }]);
+  assert.deepStrictEqual(state.created.map((c) => [c.type, c.amount]), [['deposit', 20], ['deposit', 30]]);
+  assert.deepStrictEqual(refunds, []);
+  assert.strictEqual(r.mpRefund, null);
+  assert.strictEqual(r.order.transaction_id, 'mp:777;refund:wallet');
+  assert.ok(state.sql.some((q) => /UPDATE orders SET transaction_id/.test(q.sql) && q.opts.replacements[0] === 'mp:777;refund:wallet'));
+  assert.strictEqual(state.tx[0].finished, 'commit');
+});
+
+test('FULL admin de pedido en efectivo o transferencia no acredita nada', async () => {
+  for (const payment_mode of ['COD', 'TRANSFER']) {
+    reset();
+    state.order = { id: 26, user_id: 4, orderstatus_id: 2, payment_mode, total: '42.30', payable: '42.30', wallet_amount: null, unique_order_id: 'OD-7' };
+    const r = await cancelOrderWithRefund({ orderId: 26, actor: 'admin', refundType: 'FULL' });
+    assert.strictEqual(r.refund, false);
+    assert.strictEqual(r.refundAmount, 0);
+    assert.deepStrictEqual(state.deposits, []);
+    assert.deepStrictEqual(state.created, []);
+  }
+});
+
+test('FULL admin de pedido con tarjeta ya reembolsado no vuelve a acreditar', async () => {
+  reset();
+  state.order = { id: 27, user_id: 4, orderstatus_id: 2, payment_mode: 'MERCADOPAGO', total: '30.00', payable: '30.00', wallet_amount: null, transaction_id: 'mp:777;refund:wallet', unique_order_id: 'OD-8' };
+  const r = await cancelOrderWithRefund({ orderId: 27, actor: 'admin', refundType: 'FULL' });
+  assert.strictEqual(r.refund, false);
+  assert.strictEqual(r.refundAmount, 0);
+  assert.deepStrictEqual(state.deposits, []);
+});
+
 test('segunda cancelación (estado ya cambiado) da 409, hace rollback y no reembolsa', async () => {
   reset();
   state.order = { id: 20, user_id: 4, orderstatus_id: 1, wallet_amount: '15.50', unique_order_id: 'OD-1' };

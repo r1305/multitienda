@@ -182,7 +182,7 @@ const API = {
   getFavoriteStores(token, lat, lng) { return this.post('/get-favorite-stores', { token, latitude: lat, longitude: lng }); },
   getNotifications(userId, token) { return this.post('/get-user-notifications', { user_id: userId, token }); },
   markAllRead(userId, token) { return this.post('/mark-all-notifications-read', { user_id: userId, token }); },
-  searchRestaurants(lat, lng, q) { return this.post('/search-restaurants', { latitude: lat, longitude: lng, q }); },
+  searchRestaurants(lat, lng, q, mode) { return this.post('/search-restaurants', { latitude: lat, longitude: lng, q, mode }); },
   placeOrder(data) { return this.post('/place-order', data); },
   getPaymentGateways(token, restaurantId) { return this.post('/get-payment-gateways', { token, restaurant_id: restaurantId }); },
   cancelOrder(token, userId, orderId) { return this.post('/cancel-order', { token, user_id: userId, order_id: orderId }); },

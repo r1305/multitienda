@@ -122,6 +122,13 @@ async function getRestaurantsForLocation({ deliveryTypes, latitude, longitude, c
   return result;
 }
 
+const MODE_TYPES = { delivery: [1, 3], pickup: [2, 3] };
+
+function matchesMode(restaurant, mode) {
+  const types = MODE_TYPES[mode];
+  return !types || types.includes(Number(restaurant.delivery_type));
+}
+
 async function getAvgRatingForRestaurant(restaurantId) {
   try {
     const [rows] = await sequelize.query(
@@ -143,6 +150,8 @@ module.exports = {
   getAvgRatingForRestaurant,
   loadAvgRatings,
   mapRow,
+  matchesMode,
+  MODE_TYPES,
   queryRestaurants,
   safeDistance,
 };
