@@ -252,3 +252,34 @@ test('enable no se cuelga si serviceWorker.ready nunca resuelve y limpia el time
   assert.strictEqual(window.PushNotifications._initPromise, null);
   assert.strictEqual(window.PushNotifications._serviceWorkerReg, null);
 });
+
+test('save-fcm-token: 401 del API real corta la cadena de bases y reporta el 401', async () => {
+  const src = fs.readFileSync(path.join(__dirname, '../public/app/js/pushNotifications.js'), 'utf8');
+  const reg = {};
+  const firebase = {
+    apps: [],
+    initializeApp() { this.apps.push({ name: '[DEFAULT]' }); },
+    messaging() { return { onMessage() {}, async getToken() { return 'fcm-tok'; } }; },
+  };
+  const calls = [];
+  const warns = [];
+  const window = { firebase, dispatchEvent() {}, __APP_BASE_PATH__: '/multitienda', location: { pathname: '/multitienda/account' } };
+  const ctx = {
+    window,
+    URLSearchParams,
+    console: { warn(...a) { warns.push(a.join(' ')); } },
+    CustomEvent: class { constructor(type) { this.type = type; } },
+    Notification: { permission: 'granted' },
+    setTimeout, clearTimeout,
+    navigator: { serviceWorker: { async register() { return reg; }, ready: Promise.resolve(reg) } },
+    localStorage: { getItem: () => 'tok', setItem() {} },
+    fetch: async (url) => { calls.push(url); return { ok: false, status: url.startsWith('/multitienda/api') ? 401 : 404 }; },
+    Store: { settings: { firebaseApiKey: 'k', firebaseProjectId: 'p', firebaseMessagingSenderId: 's', firebaseAppId: 'a', firebaseVapidKey: 'v' } },
+  };
+  vm.createContext(ctx);
+  vm.runInContext(src, ctx);
+  const ok = await window.PushNotifications.register(5, 'customer');
+  assert.strictEqual(ok, false);
+  assert.deepStrictEqual(calls, ['/multitienda/api/save-fcm-token']);
+  assert.ok(warns.some((w) => w.includes('HTTP 401')));
+});

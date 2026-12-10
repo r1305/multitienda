@@ -196,7 +196,7 @@ const PushNotifications = {
           try { localStorage.setItem(`fcm_saved:${userKey}`, '1'); } catch (_) { /* ignore */ }
           return true;
         }
-        if (res.status === 410) break;
+        if (res.status !== 404) break;
       } catch (_) { /* try next base */ }
     }
     console.warn('[FCM] No se pudo guardar el token en el servidor', lastStatus ? `(HTTP ${lastStatus})` : '');
