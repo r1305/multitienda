@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "public/app/js/pages.js": {
-    "mtime": 1796397995.3959632,
-    "seen": 1796398130.1963658,
-    "ast_hash": "236125d51b727c61b28ed62216b32324",
+    "mtime": 1797020045.1761503,
+    "seen": 1797020174.6483185,
+    "ast_hash": "6946e91d63f31daf9b25c236d2f54a9e",
     "semantic_hash": ""
   },
   "public/app/js/pushNotifications.js": {
@@ -10206,9 +10206,9 @@
     "semantic_hash": ""
   },
   "test/tanda4.test.js": {
-    "mtime": 1796069175.1583543,
-    "seen": 1796069296.6976132,
-    "ast_hash": "6ee4cc80aa7754c7d1e14728f5f4d276",
+    "mtime": 1797020075.497184,
+    "seen": 1797020174.815487,
+    "ast_hash": "64fbabf1fb21ccf73469cdb3116de997",
     "semantic_hash": ""
   },
   "views/admin/businessTypes.ejs": {
@@ -10398,9 +10398,9 @@
     "semantic_hash": ""
   },
   "apps/multitienda-cliente/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/cliente/ui/screens/AccountScreen.kt": {
-    "mtime": 1795391511.0694757,
-    "seen": 1795392892.9024427,
-    "ast_hash": "e2857a8ebd49bca9db4e7e0c494166ac",
+    "mtime": 1797020051.744933,
+    "seen": 1797020174.6431406,
+    "ast_hash": "08e33931117284e319ce49875e1c1f9c",
     "semantic_hash": ""
   },
   "apps/multitienda-cliente/composeApp/src/commonMain/kotlin/com/quicklysolutions/multitienda/cliente/ui/screens/AuthScreens.kt": {

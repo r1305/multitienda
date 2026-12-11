@@ -1,17 +1,17 @@
-# Graph Report - multitienda-node  (2026-12-09)
+# Graph Report - multitienda-node  (2026-12-11)
 
 ## Corpus Check
-- 1622 files · ~1,540,026 words
+- 1622 files · ~1,540,101 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 201 file(s) not represented in the graph (top: .css 80, .scss 48, .ttf 11)
 
 ## Summary
-- 7994 nodes · 17620 edges · 1538 communities (228 shown, 1310 thin omitted)
+- 7994 nodes · 17621 edges · 1538 communities (228 shown, 1310 thin omitted)
 - Extraction: 85% EXTRACTED · 15% INFERRED · 0% AMBIGUOUS · INFERRED: 2631 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `25043795`
+- Built from commit: `b3fb0e17`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

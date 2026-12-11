@@ -32,6 +32,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,6 +62,7 @@ fun AccountScreen() {
     val app = LocalApp.current
     val scope = rememberCoroutineScope()
     var showLanguages by remember { mutableStateOf(false) }
+    LaunchedEffect(app.isLoggedIn) { if (app.isLoggedIn) runCatching { app.refreshUser() } }
     val user = app.user
 
     Column(Modifier.fillMaxSize()) {

@@ -1162,7 +1162,12 @@ const WalletPage = {
     if (!Store.isLoggedIn) return;
     this.loading = true;
     this.balance = Store.user.wallet_balance || 0;
-    try { const res = await API.getWalletTransactions(Store.user.auth_token, Store.user.id); this.transactions = res.data || res || []; } catch(e) {}
+    try {
+      const res = await API.getWalletTransactions(Store.user.auth_token, Store.user.id);
+      this.balance = parseFloat(res.balance) || 0;
+      this.transactions = Array.isArray(res.transactions) ? res.transactions : [];
+      Store.setUser({ ...Store.user, wallet_balance: this.balance });
+    } catch(e) {}
     this.loading = false;
   },
   methods: { formatDate(d) { if (!d) return ''; return new Date(d).toLocaleDateString('es', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }); } }

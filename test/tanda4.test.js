@@ -509,3 +509,13 @@ test('recojo: muestra la dirección de la tienda en checkout y en el detalle del
   assert.match(src, /if \(this\.deliveryType !== 2 && !this\.selectedAddress/);
   assert.match(fs.readFileSync(path.join(__dirname, '../src/models/index.js'), 'utf8'), /image: DataTypes\.STRING,\s*address: DataTypes\.TEXT,\s*latitude/);
 });
+
+test('billetera web: muestra saldo y movimientos frescos de /get-wallet-transactions', () => {
+  const fs = require('fs');
+  const src = fs.readFileSync(path.join(__dirname, '../public/app/js/pages.js'), 'utf8');
+  const wallet = src.slice(src.indexOf('const WalletPage'), src.indexOf('const RateOrderPage'));
+  assert.match(wallet, /this\.balance = parseFloat\(res\.balance\) \|\| 0;/);
+  assert.match(wallet, /this\.transactions = Array\.isArray\(res\.transactions\) \? res\.transactions : \[\];/);
+  assert.match(wallet, /Store\.setUser\(\{ \.\.\.Store\.user, wallet_balance: this\.balance \}\)/);
+  assert.doesNotMatch(wallet, /res\.data \|\| res/);
+});
