@@ -106,14 +106,17 @@ class PricingTest {
     fun walletSplit() {
         assertEquals(WalletSplit(20.0, 0.0), Pricing.splitWallet("WALLET", 20.0, 25.0, false))
         assertNull(Pricing.splitWallet("WALLET", 20.0, 10.0, false))
+        assertNull(Pricing.splitWallet("WALLET", 0.0, 0.0, false))
         assertEquals(WalletSplit(10.0, 10.0), Pricing.splitWallet("COD", 20.0, 10.0, true))
         assertEquals(WalletSplit(0.0, 20.0), Pricing.splitWallet("COD", 20.0, 10.0, false))
     }
 
     @Test
-    fun allowedMethodsAlwaysIncludeWalletAndDefaultToCash() {
-        assertEquals(listOf("COD", "WALLET"), Pricing.allowedMethods(emptyList()))
-        assertEquals(listOf("YAPE", "WALLET"), Pricing.allowedMethods(listOf(" yape ")))
+    fun allowedMethodsIncludeWalletOnlyWithBalanceAndDefaultToCash() {
+        assertEquals(listOf("COD"), Pricing.allowedMethods(emptyList(), 0.0))
+        assertEquals(listOf("COD", "WALLET"), Pricing.allowedMethods(emptyList(), 5.0))
+        assertEquals(listOf("YAPE"), Pricing.allowedMethods(listOf(" yape ", "wallet"), 0.0))
+        assertEquals(listOf("YAPE", "WALLET"), Pricing.allowedMethods(listOf(" yape "), 0.01))
     }
 
     @Test

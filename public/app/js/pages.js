@@ -737,6 +737,13 @@ const CheckoutPage = {
             <div v-if="gw.account_number" style="display:flex;align-items:center;gap:6px;margin-top:6px;padding-left:30px"><span style="font-size:12px;color:var(--muted)">Cuenta: {{gw.account_number}}</span><i class="fas fa-copy" style="color:var(--primary);font-size:11px;cursor:pointer" @click.stop="copyText(gw.account_number)"></i></div>
             <div v-if="gw.phone_number" style="display:flex;align-items:center;gap:6px;margin-top:4px;padding-left:30px"><span style="font-size:12px;color:var(--muted)">Cel: {{gw.phone_number}}</span><i class="fas fa-copy" style="color:var(--primary);font-size:11px;cursor:pointer" @click.stop="copyText(gw.phone_number)"></i></div>
           </div>
+          <div v-if="walletBalance > 0" style="border-radius:8px;margin-bottom:8px;border:1px solid var(--border);padding:12px;cursor:pointer" :style="belowMin ? {opacity:'.5',pointerEvents:'none'} : {}" :aria-disabled="belowMin" @click="pay('WALLET')">
+            <div style="display:flex;align-items:center;gap:10px">
+              <i class="fas fa-wallet" style="font-size:20px"></i>
+              <span style="flex:1;font-size:14px;font-weight:500">Billetera (saldo {{Store.formatPrice(walletBalance)}})</span>
+              <i class="fas fa-chevron-right" style="color:var(--muted);font-size:12px"></i>
+            </div>
+          </div>
           <div v-if="!gateways.length" class="location-item" style="border-radius:8px;border:1px solid var(--border)" :style="belowMin ? {opacity:'.5',pointerEvents:'none'} : {}" :aria-disabled="belowMin" @click="pay('COD')">
             <i class="fas fa-money-bill" style="font-size:20px;color:green"></i>
             <span class="location-item-text">Pago en efectivo</span>
@@ -748,7 +755,7 @@ const CheckoutPage = {
     </div>`,
   components: { AppHeader },
   setup() { return { Store }; },
-  data() { return { gateways: [], processing: false, error: '', deliveryCharge: 0, restaurantCharge: 0, addresses: [], selectedAddress: null, isScheduled: false, scheduleDate: '', scheduleTime: '', scheduleDays: [], storeIsSchedulable: false, storeDeliveryType: null, storeAddress: '', minOrder: 0, copied: false }; },
+  data() { return { gateways: [], walletBalance: 0, processing: false, error: '', deliveryCharge: 0, restaurantCharge: 0, addresses: [], selectedAddress: null, isScheduled: false, scheduleDate: '', scheduleTime: '', scheduleDays: [], storeIsSchedulable: false, storeDeliveryType: null, storeAddress: '', minOrder: 0, copied: false }; },
   computed: {
     deliveryType() { return checkoutDeliveryType(appDeliveryMode(), this.storeDeliveryType); },
     belowMin() { return this.minOrder > 0 && Store.cartTotal < this.minOrder; },
@@ -758,6 +765,7 @@ const CheckoutPage = {
   async mounted() {
     if (!Store.isLoggedIn) return;
     try { const res = await API.getPaymentGateways(Store.user.auth_token, null); if (Array.isArray(res)) this.gateways = res; } catch(e) {}
+    try { const w = await API.getWalletTransactions(Store.user.auth_token, Store.user.id); this.walletBalance = parseFloat(w && w.balance) || 0; } catch(e) {}
     try { this.addresses = await API.getAddresses(Store.user.id, Store.user.auth_token) || []; if (this.addresses.length) this.selectedAddress = this.addresses[0]; } catch(e) {}
     // Check if store is schedulable and load charges
     if (Store.cart.length && Store.cart[0].restaurant_id) {

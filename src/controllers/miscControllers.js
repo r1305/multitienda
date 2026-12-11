@@ -4,6 +4,7 @@ const bcrypt = require('bcryptjs');
 const otpHelper = require('../helpers/otp');
 const mailer = require('../helpers/mailer');
 const states = require('../helpers/orderStates');
+const rules = require('../helpers/orderRules');
 const { emitOrderEvent } = require('../helpers/orderEvents');
 const { releaseDueScheduledOrders } = require('../helpers/scheduledOrders');
 const chatRealtime = require('../helpers/chatRealtime');
@@ -246,7 +247,7 @@ exports.getPaymentGateways = async (req, res) => {
   try {
     const { PaymentGateway } = require('../models');
     const gateways = await PaymentGateway.findAll({ where: { is_active: 1 } });
-    res.json(gateways);
+    res.json(gateways.filter((g) => rules.normalizeMethod(g.name) !== rules.WALLET_METHOD));
   } catch (err) {
     res.status(500).json([]);
   }

@@ -76,7 +76,7 @@ object Pricing {
     fun splitWallet(method: String, total: Double, balance: Double, partial: Boolean): WalletSplit? {
         val t = toMoney(total)
         val b = toMoney(balance)
-        if (method == WALLET_METHOD) return if (b < t) null else WalletSplit(t, 0.0)
+        if (method == WALLET_METHOD) return if (b <= 0 || b < t) null else WalletSplit(t, 0.0)
         if (partial && b > 0) {
             val used = toMoney(min(b, t))
             return WalletSplit(used, toMoney(t - used))
@@ -84,11 +84,11 @@ object Pricing {
         return WalletSplit(0.0, t)
     }
 
-    /** Metodos que acepta el servidor: pasarelas activas (o COD si no hay) mas WALLET (orderRules.js resolveAllowedMethods). */
-    fun allowedMethods(gatewayNames: List<String>): List<String> {
-        val names = gatewayNames.map { it.trim().uppercase() }.filter { it.isNotEmpty() }
+    /** Metodos a mostrar: pasarelas activas (o COD si no hay) mas WALLET, fijo, solo con saldo > 0 (orderRules.js splitWalletPayment). */
+    fun allowedMethods(gatewayNames: List<String>, walletBalance: Double): List<String> {
+        val names = gatewayNames.map { it.trim().uppercase() }.filter { it.isNotEmpty() && it != WALLET_METHOD }
         val allowed = names.ifEmpty { listOf(DEFAULT_CASH_METHOD) }.toMutableList()
-        if (WALLET_METHOD !in allowed) allowed.add(WALLET_METHOD)
+        if (toMoney(walletBalance) > 0) allowed.add(WALLET_METHOD)
         return allowed
     }
 }

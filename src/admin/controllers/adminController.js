@@ -1729,10 +1729,16 @@ async function renderPaymentMethods(req, res, { status = 200, error = null } = {
 exports.paymentMethods = async (req, res) => renderPaymentMethods(req, res);
 
 const RESERVED_GATEWAY_MSG = 'Mercado Pago se configura en su propia sección';
+const WALLET_GATEWAY_MSG = 'La billetera es un método fijo: aparece sola cuando el cliente tiene saldo';
+const isWalletName = (name) => rules.normalizeMethod(name) === rules.WALLET_METHOD;
 
 exports.createPaymentMethod = async (req, res) => {
   try {
     const { name, account_number, phone_number } = req.body;
+    if (isWalletName(name)) {
+      req.flash('error', WALLET_GATEWAY_MSG);
+      return res.redirect('/admin/payment-methods');
+    }
     if (require('../../helpers/paymentSecrets').isReservedGatewayName(name)) {
       req.flash('error', RESERVED_GATEWAY_MSG);
       return res.redirect('/admin/payment-methods');
@@ -1747,6 +1753,10 @@ exports.updatePaymentMethod = async (req, res) => {
   try {
     const { id, name, account_number, phone_number } = req.body;
     const ps = require('../../helpers/paymentSecrets');
+    if (isWalletName(name)) {
+      req.flash('error', WALLET_GATEWAY_MSG);
+      return res.redirect('/admin/payment-methods');
+    }
     const current = await ps.findGatewayById(id);
     if (ps.isReservedGatewayName(name) || (current && ps.isReservedGatewayName(current.name))) {
       req.flash('error', RESERVED_GATEWAY_MSG);

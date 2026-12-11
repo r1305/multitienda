@@ -142,3 +142,15 @@ test('el toggle, la edición y el alta genéricos no pueden tocar Mercado Pago',
   await admin.deletePaymentMethod(ctx.req, ctx.res);
   assert.ok(db.gateways.some((g) => g.id === gw.id));
 });
+
+test('la billetera no se crea ni se renombra como método configurable', async () => {
+  const before = db.gateways.length;
+  let ctx = fakeReqRes({ name: ' wallet ' });
+  await admin.createPaymentMethod(ctx.req, ctx.res);
+  assert.strictEqual(db.gateways.length, before);
+  assert.match(ctx.flashes.error[0], /billetera es un método fijo/);
+
+  ctx = fakeReqRes({ id: '999', name: 'Wallet' });
+  await admin.updatePaymentMethod(ctx.req, ctx.res);
+  assert.match(ctx.flashes.error[0], /billetera es un método fijo/);
+});

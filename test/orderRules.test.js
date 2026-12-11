@@ -93,6 +93,7 @@ test('cupones', () => {
 test('billetera: sin cobro doble y saldo insuficiente', () => {
   assert.deepStrictEqual(rules.splitWalletPayment({ method: 'WALLET', total: 20, walletBalance: 25 }), { walletAmount: 20, payable: 0 });
   assert.throws(() => rules.splitWalletPayment({ method: 'WALLET', total: 20, walletBalance: 5 }), /Saldo insuficiente/);
+  assert.throws(() => rules.splitWalletPayment({ method: 'WALLET', total: 0, walletBalance: 0 }), /Saldo insuficiente/);
   assert.deepStrictEqual(rules.splitWalletPayment({ method: 'YAPE', total: 20, walletBalance: 5, partialWallet: true }), { walletAmount: 5, payable: 15 });
   assert.deepStrictEqual(rules.splitWalletPayment({ method: 'COD', total: 20, walletBalance: 50, partialWallet: true }), { walletAmount: 20, payable: 0 });
   assert.deepStrictEqual(rules.splitWalletPayment({ method: 'COD', total: 20, walletBalance: 50, partialWallet: false }), { walletAmount: 0, payable: 20 });

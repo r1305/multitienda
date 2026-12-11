@@ -161,7 +161,7 @@ function splitWalletPayment({ method, total, walletBalance, partialWallet }) {
   const t = toMoney(total);
   const balance = toMoney(walletBalance);
   if (method === WALLET_METHOD) {
-    if (balance < t) throw new OrderValidationError('Saldo insuficiente en la billetera');
+    if (balance <= 0 || balance < t) throw new OrderValidationError('Saldo insuficiente en la billetera');
     return { walletAmount: t, payable: 0 };
   }
   if (partialWallet && balance > 0) {
