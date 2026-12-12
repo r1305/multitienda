@@ -33,6 +33,7 @@ const routes = [
   { path: '/store-owner/addons', component: StoreOwnerAddonsPage },
   { path: '/store-owner/history', component: StoreOwnerHistoryPage },
   { path: '/store-owner/earnings', component: StoreOwnerEarningsPage },
+  { path: '/store-owner/reviews', component: StoreOwnerReviewsPage },
   { path: '/store-owner/settings', component: StoreOwnerSettingsPage },
   { path: '/store-owner/coupons', component: StoreOwnerCouponsPage },
 ];

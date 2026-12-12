@@ -255,6 +255,7 @@ const StoreOwnerDashboardPage = {
         <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Addons</router-link>
         <router-link to="/store-owner/coupons"><i class="fas fa-ticket-alt"></i> Cupones</router-link>
         <router-link to="/store-owner/earnings"><i class="fas fa-chart-line"></i> Ganancias</router-link>
+        <router-link to="/store-owner/reviews"><i class="fas fa-star"></i> Valoraciones</router-link>
         <router-link to="/store-owner/history"><i class="fas fa-history"></i> Historial</router-link>
         <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Settings</router-link>
         <a @click="logout" style="cursor:pointer"><i class="fas fa-sign-out-alt"></i> Salir</a>
@@ -340,6 +341,7 @@ const StoreOwnerOrdersPage = {
         <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Addons</router-link>
         <router-link to="/store-owner/coupons"><i class="fas fa-ticket-alt"></i> Cupones</router-link>
         <router-link to="/store-owner/earnings"><i class="fas fa-chart-line"></i> Ganancias</router-link>
+        <router-link to="/store-owner/reviews"><i class="fas fa-star"></i> Valoraciones</router-link>
         <router-link to="/store-owner/history"><i class="fas fa-history"></i> Historial</router-link>
         <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Settings</router-link>
         <a @click="logout" style="cursor:pointer"><i class="fas fa-sign-out-alt"></i> Salir</a>
@@ -409,6 +411,7 @@ const StoreOwnerOrderDetailPage = {
         <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Addons</router-link>
         <router-link to="/store-owner/coupons"><i class="fas fa-ticket-alt"></i> Cupones</router-link>
         <router-link to="/store-owner/earnings"><i class="fas fa-chart-line"></i> Ganancias</router-link>
+        <router-link to="/store-owner/reviews"><i class="fas fa-star"></i> Valoraciones</router-link>
         <router-link to="/store-owner/history"><i class="fas fa-history"></i> Historial</router-link>
         <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Settings</router-link>
         <a @click="logout" style="cursor:pointer"><i class="fas fa-sign-out-alt"></i> Salir</a>
@@ -612,6 +615,7 @@ const StoreOwnerHistoryPage = {
         <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Addons</router-link>
         <router-link to="/store-owner/coupons"><i class="fas fa-ticket-alt"></i> Cupones</router-link>
         <router-link to="/store-owner/earnings"><i class="fas fa-chart-line"></i> Ganancias</router-link>
+        <router-link to="/store-owner/reviews"><i class="fas fa-star"></i> Valoraciones</router-link>
         <router-link to="/store-owner/history" class="active"><i class="fas fa-history"></i> Historial</router-link>
         <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Settings</router-link>
         <a @click="logout" style="cursor:pointer"><i class="fas fa-sign-out-alt"></i> Salir</a>
@@ -652,6 +656,62 @@ const StoreOwnerHistoryPage = {
   }
 };
 
+const StoreOwnerReviewsPage = {
+  template: `
+    <div class="so-layout">
+      <nav class="so-sidebar">
+        <div class="so-sidebar-brand"><i class="fas fa-store"></i> Mi Tienda</div>
+        <router-link to="/store-owner/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</router-link>
+        <router-link to="/store-owner/orders"><i class="fas fa-receipt"></i> Pedidos</router-link>
+        <router-link to="/store-owner/menu"><i class="fas fa-box"></i> Productos</router-link>
+        <router-link to="/store-owner/categories"><i class="fas fa-list"></i> Categorias</router-link>
+        <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Addons</router-link>
+        <router-link to="/store-owner/coupons"><i class="fas fa-ticket-alt"></i> Cupones</router-link>
+        <router-link to="/store-owner/earnings"><i class="fas fa-chart-line"></i> Ganancias</router-link>
+        <router-link to="/store-owner/reviews" class="active"><i class="fas fa-star"></i> Valoraciones</router-link>
+        <router-link to="/store-owner/history"><i class="fas fa-history"></i> Historial</router-link>
+        <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Settings</router-link>
+        <a @click="logout" style="cursor:pointer"><i class="fas fa-sign-out-alt"></i> Salir</a>
+        <a @click="Store.toggleTheme()" style="cursor:pointer"><i :class="Store.theme==='dark'?'fas fa-sun':'fas fa-moon'"></i> {{Store.theme==='dark'?'Modo Claro':'Modo Oscuro'}}</a>
+      </nav>
+      <div class="so-main">
+        <div class="so-topbar"><span class="so-topbar-title">Valoraciones</span></div>
+        <div class="so-bottom-nav">
+          <router-link to="/store-owner/dashboard"><i class="fas fa-home"></i><span>Inicio</span></router-link>
+          <router-link to="/store-owner/orders"><i class="fas fa-receipt"></i><span>Pedidos</span></router-link>
+          <router-link to="/store-owner/menu"><i class="fas fa-box"></i><span>Productos</span></router-link>
+          <router-link to="/store-owner/earnings"><i class="fas fa-chart-line"></i><span>Ganancias</span></router-link>
+        </div>
+        <div v-if="loading" class="loading"><div class="spinner"></div></div>
+        <template v-else>
+          <div class="so-card"><div class="so-card-body" style="display:flex;justify-content:space-around;text-align:center">
+            <div><div style="font-size:24px;font-weight:700">{{total}}</div><div style="font-size:12px;color:var(--muted)">Valoraciones</div></div>
+            <div><div style="font-size:24px;font-weight:700"><i class="fas fa-star" style="color:#f5a623"></i> {{average}}</div><div style="font-size:12px;color:var(--muted)">Promedio</div></div>
+          </div></div>
+          <div v-if="!reviews.length" style="text-align:center;padding:40px;color:var(--muted)"><i class="fas fa-star" style="font-size:36px;margin-bottom:12px;display:block"></i><p>Sin valoraciones</p></div>
+          <div class="so-card" v-for="r in reviews" :key="r.id">
+            <div class="so-card-body">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <strong style="font-size:14px">{{r.customer_name}}</strong>
+                <span><i class="fas fa-star" style="color:#f5a623"></i> {{r.rating}} / 5</span>
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin:2px 0 6px">{{formatDate(r.created_at)}}</div>
+              <div style="font-size:13px">{{r.comment || '(sin comentario)'}}</div>
+              <div v-if="r.reply" style="font-size:12px;color:var(--muted);margin-top:6px">Tu respuesta: {{r.reply}}</div>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>`,
+  setup() { return { Store }; },
+  data() { return { reviews: [], total: 0, average: '0', loading: true }; },
+  mounted() { if (!localStorage.getItem('storeOwnerToken')) { this.$router.push('/store-owner'); return; } this.load(); },
+  methods: {
+    async load() { try { const token = localStorage.getItem('storeOwnerToken'); const res = await API.post('/store-owner/get-ratings', { token }); this.reviews = res.reviews || []; this.total = res.total || 0; this.average = res.average || '0'; } catch(e) {} this.loading = false; },
+    formatDate(d) { if (!d) return ''; return new Date(d).toLocaleDateString('es', { day:'numeric', month:'short', year:'numeric' }); }
+  }
+};
+
 const StoreOwnerEarningsPage = {
   template: `
     <div class="so-layout">
@@ -664,6 +724,7 @@ const StoreOwnerEarningsPage = {
         <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Addons</router-link>
         <router-link to="/store-owner/coupons"><i class="fas fa-ticket-alt"></i> Cupones</router-link>
         <router-link to="/store-owner/earnings" class="active"><i class="fas fa-chart-line"></i> Ganancias</router-link>
+        <router-link to="/store-owner/reviews"><i class="fas fa-star"></i> Valoraciones</router-link>
         <router-link to="/store-owner/history"><i class="fas fa-history"></i> Historial</router-link>
         <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Settings</router-link>
         <a @click="logout" style="cursor:pointer"><i class="fas fa-sign-out-alt"></i> Salir</a>
@@ -793,6 +854,7 @@ const StoreOwnerMenuPage = {
         <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Addons</router-link>
         <router-link to="/store-owner/coupons"><i class="fas fa-ticket-alt"></i> Cupones</router-link>
         <router-link to="/store-owner/earnings"><i class="fas fa-chart-line"></i> Ganancias</router-link>
+        <router-link to="/store-owner/reviews"><i class="fas fa-star"></i> Valoraciones</router-link>
         <router-link to="/store-owner/history"><i class="fas fa-history"></i> Historial</router-link>
         <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Settings</router-link>
         <a @click="logout" style="cursor:pointer"><i class="fas fa-sign-out-alt"></i> Salir</a>
@@ -918,6 +980,7 @@ const StoreOwnerCategoriesPage = {
         <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Addons</router-link>
         <router-link to="/store-owner/coupons"><i class="fas fa-ticket-alt"></i> Cupones</router-link>
         <router-link to="/store-owner/earnings"><i class="fas fa-chart-line"></i> Ganancias</router-link>
+        <router-link to="/store-owner/reviews"><i class="fas fa-star"></i> Valoraciones</router-link>
         <router-link to="/store-owner/history"><i class="fas fa-history"></i> Historial</router-link>
         <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Settings</router-link>
         <a @click="logout" style="cursor:pointer"><i class="fas fa-sign-out-alt"></i> Salir</a>
@@ -999,6 +1062,7 @@ const StoreOwnerAddonsPage = {
         <router-link to="/store-owner/addons" class="active"><i class="fas fa-puzzle-piece"></i> Addons</router-link>
         <router-link to="/store-owner/coupons"><i class="fas fa-ticket-alt"></i> Cupones</router-link>
         <router-link to="/store-owner/earnings"><i class="fas fa-chart-line"></i> Ganancias</router-link>
+        <router-link to="/store-owner/reviews"><i class="fas fa-star"></i> Valoraciones</router-link>
         <router-link to="/store-owner/history"><i class="fas fa-history"></i> Historial</router-link>
         <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Settings</router-link>
         <a @click="logout" style="cursor:pointer"><i class="fas fa-sign-out-alt"></i> Salir</a>
@@ -1124,6 +1188,7 @@ const StoreOwnerSettingsPage = {
         <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Addons</router-link>
         <router-link to="/store-owner/coupons"><i class="fas fa-ticket-alt"></i> Cupones</router-link>
         <router-link to="/store-owner/earnings"><i class="fas fa-chart-line"></i> Ganancias</router-link>
+        <router-link to="/store-owner/reviews"><i class="fas fa-star"></i> Valoraciones</router-link>
         <router-link to="/store-owner/history"><i class="fas fa-history"></i> Historial</router-link>
         <router-link to="/store-owner/settings" class="active"><i class="fas fa-cog"></i> Settings</router-link>
         <a @click="logout" style="cursor:pointer"><i class="fas fa-sign-out-alt"></i> Salir</a>
@@ -1282,6 +1347,7 @@ const StoreOwnerCouponsPage = {
         <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Addons</router-link>
         <router-link to="/store-owner/coupons" class="active"><i class="fas fa-ticket-alt"></i> Cupones</router-link>
         <router-link to="/store-owner/earnings"><i class="fas fa-chart-line"></i> Ganancias</router-link>
+        <router-link to="/store-owner/reviews"><i class="fas fa-star"></i> Valoraciones</router-link>
         <router-link to="/store-owner/history"><i class="fas fa-history"></i> Historial</router-link>
         <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Settings</router-link>
         <a @click="logout" style="cursor:pointer"><i class="fas fa-sign-out-alt"></i> Salir</a>

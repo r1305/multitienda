@@ -147,6 +147,7 @@ async function getAvgRatingForRestaurant(restaurantId) {
 
 module.exports = {
   checkOperation,
+  formatAvgRating,
   getRestaurantsForLocation,
   getAvgRatingForRestaurant,
   loadAvgRatings,

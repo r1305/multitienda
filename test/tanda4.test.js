@@ -457,6 +457,24 @@ test('checkout web envía el tipo de entrega elegido y respeta tiendas de un sol
   assert.match(src, /setMode\(m\) \{ this\.mode = m; try \{ localStorage\.setItem\('appDeliveryMode', m\)/);
 });
 
+test('checkout web: tocar un método de pago lo selecciona y el pedido sale solo con Confirmar', () => {
+  const fs = require('fs');
+  const vm = require('vm');
+  const src = fs.readFileSync(path.join(__dirname, '../public/app/js/pages.js'), 'utf8');
+  const ctx = { window: {}, localStorage: { getItem: () => null } };
+  vm.createContext(ctx);
+  assert.throws(() => vm.runInContext(src, ctx), /is not defined/);
+  const pick = ctx.checkoutDefaultMethod;
+  assert.strictEqual(pick([{ id: 7, name: 'Yape', title: null, account_number: '123', phone_number: '999' }]), 'Yape');
+  assert.strictEqual(pick([]), 'COD');
+  assert.strictEqual(pick(null), 'COD');
+  assert.doesNotMatch(src, /@click="pay\(gw\.name\)"/);
+  assert.doesNotMatch(src, /@click="pay\('(COD|WALLET)'\)"/);
+  assert.match(src, /@click="method = gw\.name"/);
+  assert.match(src, /@click="pay\(method\)">Confirmar pedido</);
+  assert.match(src, /<span>Total a pagar<\/span>/);
+});
+
 test('detalle del pedido web: no muestra "NA" como dirección y en recojo no hay dirección de envío', () => {
   const fs = require('fs');
   const vm = require('vm');

@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "public/app/js/app.js": {
-    "mtime": 1792304594.245864,
-    "seen": 1792379005.1540365,
-    "ast_hash": "636de3c3b28c8b1025f39508302a4890",
+    "mtime": 1797115562.6661775,
+    "seen": 1797115663.78274,
+    "ast_hash": "2651c00a32911b65d545742bdad21a11",
     "semantic_hash": ""
   },
   "public/app/js/components.js": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "public/app/js/pages.js": {
-    "mtime": 1797101452.0755186,
-    "seen": 1797101550.1632972,
-    "ast_hash": "4182c228b4cc9c9337cc8b2c4ad7169a",
+    "mtime": 1797115931.1267717,
+    "seen": 1797116051.4249315,
+    "ast_hash": "bb696cb93f0a5cfaab3e76af14d74fce",
     "semantic_hash": ""
   },
   "public/app/js/pushNotifications.js": {
@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "public/app/js/store-owner.js": {
-    "mtime": 1797101545.3408165,
-    "seen": 1797101550.1633737,
-    "ast_hash": "f8b0224b08c3b5b96fa9a8517a7ba3dc",
+    "mtime": 1797115562.6661775,
+    "seen": 1797115663.7837963,
+    "ast_hash": "b3733c4a8d88cdd232e87058c2fcbf64",
     "semantic_hash": ""
   },
   "public/app/js/store.js": {
@@ -8442,9 +8442,9 @@
     "semantic_hash": ""
   },
   "src/admin/controllers/adminController.js": {
-    "mtime": 1797101651.1774387,
-    "seen": 1797101729.4176013,
-    "ast_hash": "5eff34ef3ed24abc9468e773a2ad0df6",
+    "mtime": 1797115528.7221537,
+    "seen": 1797115663.9539082,
+    "ast_hash": "6ce025a7348b66e50ac334ac0e598e71",
     "semantic_hash": ""
   },
   "src/admin/controllers/authController.js": {
@@ -8454,9 +8454,9 @@
     "semantic_hash": ""
   },
   "src/admin/routes/admin.js": {
-    "mtime": 1795419360.210256,
-    "seen": 1795419581.1641593,
-    "ast_hash": "47b4f1ee29cd8ba69238fbb96e9dea48",
+    "mtime": 1797115528.723583,
+    "seen": 1797115663.9543319,
+    "ast_hash": "0fa8efb82fe1c1e5b812f7ed36f7a9e8",
     "semantic_hash": ""
   },
   "src/app.js": {
@@ -8496,9 +8496,9 @@
     "semantic_hash": ""
   },
   "src/controllers/storeOwnerController.js": {
-    "mtime": 1797101722.5283823,
-    "seen": 1797101729.418384,
-    "ast_hash": "db015236f2aa9d7964cb389b4cabd9b4",
+    "mtime": 1797115535.0691087,
+    "seen": 1797115663.9555771,
+    "ast_hash": "ca0f5d74a879a8c2ee77e0cf667cba8b",
     "semantic_hash": ""
   },
   "src/controllers/userController.js": {
@@ -8550,9 +8550,9 @@
     "semantic_hash": ""
   },
   "src/helpers/restaurantQueries.js": {
-    "mtime": 1796398054.9641986,
-    "seen": 1796398130.5009644,
-    "ast_hash": "0212d57ae7905e106126916f67501ae2",
+    "mtime": 1797115528.7211463,
+    "seen": 1797115663.958372,
+    "ast_hash": "efcd058bd4418d0f333a8760b0d0973e",
     "semantic_hash": ""
   },
   "src/helpers/session.js": {
@@ -8760,9 +8760,9 @@
     "semantic_hash": ""
   },
   "views/admin/stores.ejs": {
-    "mtime": 1793163361.0971437,
-    "seen": 1793163517.5996494,
-    "ast_hash": "f017141050ac501d9ba891e967b19edb",
+    "mtime": 1797115545.9454887,
+    "seen": 1797115663.9695923,
+    "ast_hash": "2a5861815de9abe3ccbec2b7cecc5a74",
     "semantic_hash": ""
   },
   "views/admin/translations.ejs": {
@@ -10206,9 +10206,9 @@
     "semantic_hash": ""
   },
   "test/tanda4.test.js": {
-    "mtime": 1797020075.497184,
-    "seen": 1797020174.815487,
-    "ast_hash": "64fbabf1fb21ccf73469cdb3116de997",
+    "mtime": 1797115966.6736238,
+    "seen": 1797116051.556672,
+    "ast_hash": "1374d225b836140678de2924abbd1c64",
     "semantic_hash": ""
   },
   "views/admin/businessTypes.ejs": {
@@ -10869,6 +10869,18 @@
     "mtime": 1797101651.3298588,
     "seen": 1797101729.42166,
     "ast_hash": "23fc850d13900baa05babd2560de9c3d",
+    "semantic_hash": ""
+  },
+  "src/helpers/storeReviews.js": {
+    "mtime": 1797115535.1223824,
+    "seen": 1797115663.9590259,
+    "ast_hash": "cc4e8f9b74cac0aa9d2c7622b7c54e77",
+    "semantic_hash": ""
+  },
+  "test/storeReviews.test.js": {
+    "mtime": 1797115570.6787035,
+    "seen": 1797115663.9635425,
+    "ast_hash": "4ad1d9f344173811a29eb29967f07049",
     "semantic_hash": ""
   }
 }

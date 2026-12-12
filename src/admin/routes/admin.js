@@ -251,6 +251,7 @@ router.post('/admin/order/reassign-delivery', adminController.reassignDelivery);
 // Acciones que modifican datos: solo POST con token CSRF
 // Stores
 router.get('/admin/stores', adminController.stores);
+router.get('/admin/store/:id/reviews', adminController.storeReviews);
 router.get('/admin/store/edit/:id', adminController.editStore);
 router.post('/admin/store/edit/save', upload.single('image'), adminController.updateStore);
 router.post('/admin/store/new/save', upload.single('image'), adminController.createStore);

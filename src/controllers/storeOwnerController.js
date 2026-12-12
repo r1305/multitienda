@@ -15,6 +15,7 @@ const businessTypes = require('../helpers/businessTypes');
 const settlements = require('../helpers/settlements');
 const cache = require('../helpers/cache');
 const { buildStoreOrderExtras, STORE_ORDER_ATTRIBUTES } = require('../helpers/orderDetail');
+const { listStoreReviews } = require('../helpers/storeReviews');
 
 exports.login = async (req, res) => {
   try {
@@ -392,11 +393,10 @@ exports.searchOrders = async (req, res) => {
 exports.getRatings = async (req, res) => {
   try {
     const restaurant = await getOwnerRestaurant(req.user.id);
-    if (!restaurant) return res.status(403).json([]);
-    const ratings = await Rating.findAll({ where: { restaurant_id: restaurant.id }, order: [['id', 'DESC']] });
-    res.json(ratings);
+    if (!restaurant) return res.status(403).json({ reviews: [], total: 0, average: '0' });
+    res.json(await listStoreReviews(restaurant.id));
   } catch (err) {
-    res.status(500).json([]);
+    res.status(500).json({ reviews: [], total: 0, average: '0' });
   }
 };
 

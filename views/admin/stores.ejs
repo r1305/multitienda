@@ -1,5 +1,15 @@
 <% var active = 'stores'; var pageTitle = 'Stores'; %>
-<% var scripts = '<script>$(function(){ initAdminListTable("#storesTable"); wireAdminListSearch("#storesTableSearch", "#storesTable"); });</script>'; %>
+<% var scripts = '<script>$(function(){ initAdminListTable("#storesTable"); wireAdminListSearch("#storesTableSearch", "#storesTable");'
++ ' $(document).on("click", ".js-store-reviews", function(){ var b = $(this), $m = $("#storeReviewsModal"), $l = $("#storeReviewsList");'
++ ' $("#storeReviewsTitle").text("Valoraciones: " + b.data("name")); $("#storeReviewsSummary").text(""); $l.empty().append($("<p class=\'text-muted\'>").text("Cargando...")); $m.modal("show");'
++ ' $.getJSON("/admin/store/" + encodeURIComponent(b.data("id")) + "/reviews").done(function(d){ $l.empty();'
++ ' $("#storeReviewsSummary").text(d.total + " valoraciones - promedio " + d.average + " / 5");'
++ ' if(!d.reviews.length){ $l.append($("<p class=\'text-muted\'>").text("Sin valoraciones")); return; }'
++ ' d.reviews.forEach(function(r){ var dt = r.created_at ? new Date(r.created_at).toLocaleDateString("es") : "";'
++ ' var $i = $("<div class=\'border-bottom py-2\'>"); $i.append($("<div>").append($("<strong>").text(r.customer_name)).append($("<span class=\'badge badge-warning ml-2\'>").text(r.rating + " / 5")).append($("<small class=\'text-muted ml-2\'>").text(dt)));'
++ ' $i.append($("<div>").text(r.comment || "(sin comentario)")); if(r.reply){ $i.append($("<small class=\'text-muted d-block\'>").text("Respuesta de la tienda: " + r.reply)); } $l.append($i); });'
++ ' }).fail(function(){ $l.empty().append($("<p class=\'text-danger\'>").text("No se pudieron cargar las valoraciones")); }); });'
++ ' });</script>'; %>
 <%
 var businessTypeSelectOptions = '<option value="">Sin rubro (se muestra como Restaurante)</option>';
 if (typeof businessTypeOptions !== 'undefined' && businessTypeOptions.length) {
@@ -17,7 +27,7 @@ var body = `
     <div class="card-body">
         <div class="table-responsive">
         <table class="table table-hover" id="storesTable">
-            <thead><tr><th>Image</th><th>Name</th><th>Status</th><th>Ganancias</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Image</th><th>Name</th><th>Status</th><th>Valoración</th><th>Ganancias</th><th>Actions</th></tr></thead>
             <tbody>`;
 
 if (typeof stores !== 'undefined' && stores.length) {
@@ -28,6 +38,7 @@ if (typeof stores !== 'undefined' && stores.length) {
       <td>${img}</td>
       <td><strong>${esc(s.name)}</strong> <span class="badge badge-info">${esc(s.business_type_name || 'Restaurante')}</span><br><small class="text-muted">${esc(s.address || '')}</small></td>
       <td><span class="badge badge-${esc(!s.is_accepted ? 'secondary' : (s.is_active ? 'success' : 'danger'))}">${esc(!s.is_accepted ? 'Disabled' : (s.is_active ? 'Open' : 'Closed'))}</span></td>
+      <td>${Number(s.reviews_count) > 0 ? `<button type="button" class="btn btn-sm btn-outline-warning js-store-reviews" data-id="${esc(s.id)}" data-name="${esc(s.name)}" title="Ver valoraciones"><i class="fas fa-star"></i> ${esc(s.avg_rating)} (${esc(s.reviews_count)})</button>` : '<span class="text-muted">-</span>'}</td>
       <td><strong class="text-success">${esc(typeof currency !== 'undefined' ? currency : '$')}${esc(earnings)}</strong></td>
       <td>
         <a href="/admin/store/edit/${esc(s.id)}" class="btn btn-sm btn-outline-primary" title="Editar"><i class="fas fa-edit"></i></a>
@@ -37,10 +48,19 @@ if (typeof stores !== 'undefined' && stores.length) {
     </tr>`;
   });
 } else {
-  body += '<tr><td colspan="5" class="text-center text-muted py-4">No stores found</td></tr>';
+  body += '<tr><td colspan="6" class="text-center text-muted py-4">No stores found</td></tr>';
 }
 
 body += `</tbody></table></div></div></div>
+
+<div class="modal fade" id="storeReviewsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title" id="storeReviewsTitle">Valoraciones</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+            <div class="modal-body"><p class="font-weight-bold" id="storeReviewsSummary"></p><div id="storeReviewsList"></div></div>
+        </div>
+    </div>
+</div>
 
 <!-- New Store Modal -->
 <div class="modal fade" id="newStoreModal" tabindex="-1">

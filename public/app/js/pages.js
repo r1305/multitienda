@@ -667,6 +667,10 @@ async function fetchCouponDiscount(code, subtotal) {
   return { ok: false, code, amount: 0, message: (res && res.message) || 'Cupón inválido' };
 }
 
+function checkoutDefaultMethod(gateways) {
+  return Array.isArray(gateways) && gateways.length && gateways[0] && gateways[0].name ? gateways[0].name : 'COD';
+}
+
 function appDeliveryMode() {
   try { return localStorage.getItem('appDeliveryMode') === 'pickup' ? 'pickup' : 'delivery'; } catch (e) { return 'delivery'; }
 }
@@ -737,34 +741,41 @@ const CheckoutPage = {
         <div v-if="minOrder > 0" role="alert" :style="{padding:'10px 16px',fontSize:'13px',color: belowMin ? '#c62828' : 'var(--muted)'}"><i class="fas fa-info-circle"></i> Pedido mínimo: {{Store.formatPrice(minOrder)}}<span v-if="belowMin"> (te faltan {{Store.formatPrice(minOrder - Store.cartTotal)}})</span></div>
         <div class="section-title">Método de pago</div>
         <div style="padding:0 16px">
-          <div v-for="gw in gateways" :key="gw.id" style="border-radius:8px;margin-bottom:8px;border:1px solid var(--border);padding:12px;cursor:pointer" :style="belowMin ? {opacity:'.5',pointerEvents:'none'} : {}" :aria-disabled="belowMin" @click="pay(gw.name)">
+          <div v-for="gw in gateways" :key="gw.id" role="radio" :aria-checked="method === gw.name" style="border-radius:8px;margin-bottom:8px;padding:12px;cursor:pointer" :style="methodStyle(gw.name)" @click="method = gw.name">
             <div style="display:flex;align-items:center;gap:10px">
               <i :class="gwIcon(gw.name)" style="font-size:20px"></i>
               <span style="flex:1;font-size:14px;font-weight:500">{{gw.title || gw.name}}</span>
-              <i class="fas fa-chevron-right" style="color:var(--muted);font-size:12px"></i>
+              <i v-if="method === gw.name" class="fas fa-check-circle" style="color:var(--primary)"></i>
             </div>
-            <div v-if="gw.account_number" style="display:flex;align-items:center;gap:6px;margin-top:6px;padding-left:30px"><span style="font-size:12px;color:var(--muted)">Cuenta: {{gw.account_number}}</span><i class="fas fa-copy" style="color:var(--primary);font-size:11px;cursor:pointer" @click.stop="copyText(gw.account_number)"></i></div>
-            <div v-if="gw.phone_number" style="display:flex;align-items:center;gap:6px;margin-top:4px;padding-left:30px"><span style="font-size:12px;color:var(--muted)">Cel: {{gw.phone_number}}</span><i class="fas fa-copy" style="color:var(--primary);font-size:11px;cursor:pointer" @click.stop="copyText(gw.phone_number)"></i></div>
+            <template v-if="method === gw.name">
+              <div v-if="gw.account_number" style="display:flex;align-items:center;gap:6px;margin-top:6px;padding-left:30px"><span style="font-size:12px;color:var(--muted)">Cuenta: {{gw.account_number}}</span><i class="fas fa-copy" style="color:var(--primary);font-size:11px;cursor:pointer" @click.stop="copyText(gw.account_number)"></i></div>
+              <div v-if="gw.phone_number" style="display:flex;align-items:center;gap:6px;margin-top:4px;padding-left:30px"><span style="font-size:12px;color:var(--muted)">Cel: {{gw.phone_number}}</span><i class="fas fa-copy" style="color:var(--primary);font-size:11px;cursor:pointer" @click.stop="copyText(gw.phone_number)"></i></div>
+            </template>
           </div>
-          <div v-if="walletBalance > 0" style="border-radius:8px;margin-bottom:8px;border:1px solid var(--border);padding:12px;cursor:pointer" :style="belowMin ? {opacity:'.5',pointerEvents:'none'} : {}" :aria-disabled="belowMin" @click="pay('WALLET')">
+          <div v-if="walletBalance > 0" role="radio" :aria-checked="method === 'WALLET'" style="border-radius:8px;margin-bottom:8px;padding:12px;cursor:pointer" :style="methodStyle('WALLET')" @click="method = 'WALLET'">
             <div style="display:flex;align-items:center;gap:10px">
               <i class="fas fa-wallet" style="font-size:20px"></i>
               <span style="flex:1;font-size:14px;font-weight:500">Billetera (saldo {{Store.formatPrice(walletBalance)}})</span>
-              <i class="fas fa-chevron-right" style="color:var(--muted);font-size:12px"></i>
+              <i v-if="method === 'WALLET'" class="fas fa-check-circle" style="color:var(--primary)"></i>
             </div>
           </div>
-          <div v-if="!gateways.length" class="location-item" style="border-radius:8px;border:1px solid var(--border)" :style="belowMin ? {opacity:'.5',pointerEvents:'none'} : {}" :aria-disabled="belowMin" @click="pay('COD')">
+          <div v-if="!gateways.length" role="radio" :aria-checked="method === 'COD'" class="location-item" style="border-radius:8px" :style="methodStyle('COD')" @click="method = 'COD'">
             <i class="fas fa-money-bill" style="font-size:20px;color:green"></i>
             <span class="location-item-text">Pago en efectivo</span>
           </div>
         </div>
         <div v-if="copied" style="padding:4px 16px;font-size:12px;color:#4caf50;text-align:center"><i class="fas fa-check"></i> Copiado!</div>
-                <div v-if="error" style="padding:16px;color:#c62828;font-size:13px">{{error}}</div>
+        <div class="bill">
+          <div v-if="discount > 0" class="bill-row"><span>Cupón {{Store.appliedCoupon ? Store.appliedCoupon.code : ''}}</span><span style="color:green">-{{Store.formatPrice(discount)}}</span></div>
+          <div class="bill-row total"><span>Total a pagar</span><span>{{Store.formatPrice(total)}}</span></div>
+          <div v-if="error" role="alert" style="padding:8px 0;color:#c62828;font-size:13px">{{error}}</div>
+          <button class="btn-primary" :disabled="belowMin" :style="belowMin ? {opacity:'.5'} : {}" @click="pay(method)">Confirmar pedido</button>
+        </div>
       </template>
     </div>`,
   components: { AppHeader },
   setup() { return { Store }; },
-  data() { return { gateways: [], walletBalance: 0, processing: false, error: '', deliveryCharge: 0, restaurantCharge: 0, addresses: [], selectedAddress: null, isScheduled: false, scheduleDate: '', scheduleTime: '', scheduleDays: [], storeIsSchedulable: false, storeDeliveryType: null, storeAddress: '', minOrder: 0, copied: false, discount: 0, couponMsg: '' }; },
+  data() { return { gateways: [], walletBalance: 0, processing: false, error: '', deliveryCharge: 0, restaurantCharge: 0, addresses: [], selectedAddress: null, isScheduled: false, scheduleDate: '', scheduleTime: '', scheduleDays: [], storeIsSchedulable: false, storeDeliveryType: null, storeAddress: '', minOrder: 0, copied: false, discount: 0, couponMsg: '', method: 'COD' }; },
   computed: {
     deliveryType() { return checkoutDeliveryType(appDeliveryMode(), this.storeDeliveryType); },
     belowMin() { return this.minOrder > 0 && Store.cartTotal < this.minOrder; },
@@ -774,6 +785,7 @@ const CheckoutPage = {
   async mounted() {
     if (!Store.isLoggedIn) return;
     try { const res = await API.getPaymentGateways(Store.user.auth_token, null); if (Array.isArray(res)) this.gateways = res; } catch(e) {}
+    this.method = checkoutDefaultMethod(this.gateways);
     try { const w = await API.getWalletTransactions(Store.user.auth_token, Store.user.id); this.walletBalance = parseFloat(w && w.balance) || 0; } catch(e) {}
     try { this.addresses = await API.getAddresses(Store.user.id, Store.user.auth_token) || []; if (this.addresses.length) this.selectedAddress = this.addresses[0]; } catch(e) {}
     if (Store.appliedCoupon && Store.cart.length) {
@@ -806,6 +818,7 @@ const CheckoutPage = {
   methods: {
     dayLabel(date) { return new Date(date + 'T12:00:00').toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'short' }); },
     slotLabel(slot) { return slot.split('-').map(t => { const [h, m] = t.split(':').map(Number); return (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? ' am' : ' pm'); }).join(' - '); },
+    methodStyle(name) { return { border: this.method === name ? '2px solid var(--primary)' : '1px solid var(--border)' }; },
     gwIcon(name) { return name === 'COD' ? 'fas fa-money-bill' : (name === 'MERCADOPAGO' ? 'fas fa-credit-card' : 'fas fa-wallet'); },
     copyText(text) { navigator.clipboard.writeText(text); this.copied = true; setTimeout(() => { this.copied = false; }, 2000); },
     async pay(method) {

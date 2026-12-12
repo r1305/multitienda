@@ -14,6 +14,8 @@ const businessTypes = require('../../helpers/businessTypes');
 const chatRealtime = require('../../helpers/chatRealtime');
 const firebaseConfig = require('../../helpers/firebaseConfig');
 const cache = require('../../helpers/cache');
+const { formatAvgRating } = require('../../helpers/restaurantQueries');
+const { listStoreReviews } = require('../../helpers/storeReviews');
 
 const nullIfEmpty = (v) => (v === '' || v == null ? null : v);
 
@@ -359,17 +361,31 @@ exports.reassignDelivery = async (req, res) => {
 exports.stores = async (req, res) => {
   try {
     const [stores] = await sequelize.query(`
-      SELECT r.*, COALESCE(e.earnings, 0) as total_earnings, bt.name AS business_type_name
+      SELECT r.*, COALESCE(e.earnings, 0) as total_earnings, bt.name AS business_type_name, rt.avg_rating, COALESCE(rt.reviews_count, 0) AS reviews_count
       FROM restaurants r
       LEFT JOIN business_types bt ON bt.id = r.business_type_id
+      LEFT JOIN (SELECT restaurant_id, ROUND(AVG(rating_store), 1) AS avg_rating, COUNT(*) AS reviews_count FROM ratings WHERE rating_store IS NOT NULL GROUP BY restaurant_id) rt ON rt.restaurant_id = r.id
       LEFT JOIN (SELECT restaurant_id, SUM(total) as earnings FROM orders WHERE orderstatus_id = 5 GROUP BY restaurant_id) e ON e.restaurant_id = r.id
       ORDER BY r.id DESC
     `);
+    stores.forEach((s) => { s.avg_rating = formatAvgRating(s.avg_rating); });
     const businessTypeOptions = await businessTypes.listActiveBusinessTypes(sequelize);
     res.render('admin/stores', { user: req.session.user, stores, businessTypeOptions, count: stores.length, success: req.flash('success')[0], error: req.flash('error')[0] });
   } catch (err) {
     console.error(err);
     res.render('admin/stores', { user: req.session.user, stores: [], count: 0, success: null, error: 'Error loading stores' });
+  }
+};
+
+// Solo lectura: valoraciones de una tienda para el modal del listado.
+exports.storeReviews = async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (!Number.isInteger(id) || id <= 0) return res.status(404).json({ success: false });
+    res.json({ success: true, ...(await listStoreReviews(id)) });
+  } catch (err) {
+    console.error('storeReviews error:', err.message);
+    res.status(500).json({ success: false });
   }
 };
 
