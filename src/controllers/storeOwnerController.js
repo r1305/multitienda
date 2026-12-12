@@ -14,6 +14,7 @@ const { normalizePrepMinutes, MAX_PREP_MINUTES } = require('../helpers/orderEta'
 const businessTypes = require('../helpers/businessTypes');
 const settlements = require('../helpers/settlements');
 const cache = require('../helpers/cache');
+const { buildStoreOrderExtras, STORE_ORDER_ATTRIBUTES } = require('../helpers/orderDetail');
 
 exports.login = async (req, res) => {
   try {
@@ -90,6 +91,7 @@ exports.getOrders = async (req, res) => {
     await releaseDueScheduledOrders();
 
     const orders = await Order.findAll({
+      attributes: STORE_ORDER_ATTRIBUTES,
       where: { restaurant_id: restaurant.id, orderstatus_id: { [Op.in]: [1, 2, 3, 4, 7, 10, 11, 12, 13, 14] } },
       include: [{ association: 'orderitems', include: [{ association: 'order_item_addons' }] }],
       order: [['id', 'DESC']],
@@ -121,6 +123,7 @@ exports.getSingleOrder = async (req, res) => {
     const orderId = rules.toPositiveId(req.body && req.body.order_id);
     if (!orderId) return res.json(null);
     const order = await Order.findOne({
+      attributes: STORE_ORDER_ATTRIBUTES,
       where: { id: orderId, restaurant_id: restaurant.id },
       include: [{ association: 'orderitems', include: [{ association: 'order_item_addons' }] }],
     });
@@ -135,6 +138,7 @@ exports.getSingleOrder = async (req, res) => {
         }
       }
     }
+    Object.assign(result, await buildStoreOrderExtras(sequelize, result, restaurant, (id) => require('../helpers/gps').getDeliveryGps(id)));
     res.json(result);
   } catch (err) {
     console.error('getSingleOrder error:', err.message);
@@ -359,6 +363,7 @@ exports.getPastOrders = async (req, res) => {
     const restaurant = await getOwnerRestaurant(req.user.id);
     if (!restaurant) return res.status(403).json([]);
     const orders = await Order.findAll({
+      attributes: STORE_ORDER_ATTRIBUTES,
       where: { restaurant_id: restaurant.id, orderstatus_id: { [Op.in]: [5, 6] } },
       include: [{ association: 'orderitems' }],
       order: [['id', 'DESC']], limit: 50,
@@ -374,6 +379,7 @@ exports.searchOrders = async (req, res) => {
     const restaurant = await getOwnerRestaurant(req.user.id);
     if (!restaurant) return res.status(403).json([]);
     const orders = await Order.findAll({
+      attributes: STORE_ORDER_ATTRIBUTES,
       where: { restaurant_id: restaurant.id, unique_order_id: { [Op.like]: `%${escapeLike(req.body.q)}%` } },
       order: [['id', 'DESC']], limit: 10,
     });

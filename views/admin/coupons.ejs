@@ -9,23 +9,21 @@ var body = `
     </div>
     <div class="card-body">
         <table class="table table-hover" id="couponsTable">
-            <thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Discount</th><th>Count</th><th>Store</th><th>Status</th></tr></thead>
+            <thead><tr><th>Code</th><th>Type</th><th>Discount</th><th>Count</th><th>Store</th></tr></thead>
             <tbody>`;
 
 if (typeof coupons !== 'undefined' && coupons.length) {
   coupons.forEach(function(c) {
     body += `<tr>
       <td><strong>${esc(c.code)}</strong></td>
-      <td>${esc(c.name || '-')}</td>
       <td>${esc(c.discount_type == 'PERCENTAGE' ? 'Percentage' : 'Fixed')}</td>
       <td>${esc(c.discount)}${esc(c.discount_type == 'PERCENTAGE' ? '%' : (typeof currency !== 'undefined' ? currency : '$'))}</td>
       <td>${esc(c.used_count || 0)}</td>
       <td>${esc(c.restaurant_name || 'Global')}</td>
-      <td><span class="badge badge-${esc(c.is_active !== 0 ? 'success' : 'danger')}">${esc(c.is_active !== 0 ? 'Active' : 'Inactive')}</span></td>
     </tr>`;
   });
 } else {
-  body += '<tr><td colspan="7" class="text-center text-muted py-4">No coupons found</td></tr>';
+  body += '<tr><td colspan="5" class="text-center text-muted py-4">No coupons found</td></tr>';
 }
 
 body += `</tbody></table></div></div>`;

@@ -14,6 +14,49 @@ function scheduleLabel(o) {
   return [clean(o.schedule_date), clean(o.schedule_slot)].filter(Boolean).join(' ');
 }
 
+function positive(v) { return parseFloat(v) > 0; }
+function fmtDate(d) {
+  const t = d ? new Date(d) : null;
+  return t && !isNaN(t) ? t.toLocaleString('es-PE', { timeZone: 'America/Lima', dateStyle: 'medium', timeStyle: 'short' }) : '-';
+}
+
+// Carga Google Maps una sola vez (clave pública en Store.settings.googleApiKey). Rechaza con un mensaje legible.
+let gmapsPromise = null;
+function loadGoogleMaps() {
+  if (gmapsPromise) return gmapsPromise;
+  gmapsPromise = new Promise((resolve, reject) => {
+    const start = () => {
+      const apiKey = Store.settings.googleApiKey;
+      if (!apiKey) { reject(new Error('Mapa no disponible: falta la clave de Google Maps')); return; }
+      if (window.google && window.google.maps) { google.maps.importLibrary('marker').then(resolve, reject); return; }
+      const s = document.createElement('script');
+      s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(apiKey) + '&loading=async&libraries=marker&callback=__soGmapsLoaded';
+      s.async = true;
+      s.onerror = () => reject(new Error('No se pudo cargar Google Maps'));
+      window.gm_authFailure = () => console.error('[Maps] gm_authFailure: clave invalida o referrer no permitido');
+      window.__soGmapsLoaded = () => google.maps.importLibrary('marker').then(resolve, reject);
+      document.head.appendChild(s);
+    };
+    if (Object.keys(Store.settings).length) start();
+    else window.addEventListener('app:settings-ready', start, { once: true });
+  }).catch((e) => { gmapsPromise = null; throw e; });
+  return gmapsPromise;
+}
+
+function mapDot(map, position, title, color, kind) {
+  const paths = {
+    store: '<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 6 0 2.5 2.5 0 0 0 5 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-4h4v4"/>',
+    home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'
+  };
+  const el = document.createElement('div');
+  el.setAttribute('role', 'img');
+  el.setAttribute('aria-label', title);
+  el.title = title;
+  el.style.cssText = 'width:36px;height:36px;border-radius:50%;border:2px solid #fff;box-sizing:border-box;box-shadow:0 1px 4px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;background:' + color;
+  el.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths[kind] + '</svg>';
+  return Vue.markRaw(new google.maps.marker.AdvancedMarkerElement({ position, map, title, content: el }));
+}
+
 // Alerta de pedidos nuevos: sondeo cada 20 s SOLO con la pestaña visible (sin timers en el servidor).
 const StoreOrderAlerts = (() => {
   const POLL_MS = 20000;
@@ -383,25 +426,79 @@ const StoreOwnerOrderDetailPage = {
             <div v-if="deliveryTypeLabel(order)" style="font-size:13px;color:var(--muted);margin-top:8px"><i :class="order.delivery_type==2?'fas fa-store':'fas fa-motorcycle'"></i> {{deliveryTypeLabel(order)}}</div>
             <div v-if="scheduleLabel(order)" style="font-size:13px;color:#ff9800;margin-top:8px"><i class="fas fa-clock"></i> Programado: {{scheduleLabel(order)}}</div>
           </div>
+          <div class="so-card" v-if="order.customer">
+            <div class="so-card-header">Cliente</div>
+            <div class="so-card-body">
+              <div class="so-form-row">
+                <div><strong style="font-size:12px;color:var(--muted)">Nombre</strong><p style="margin:4px 0 0;font-size:14px">{{order.customer.name || '-'}}</p></div>
+                <div><strong style="font-size:12px;color:var(--muted)">Telefono</strong><p style="margin:4px 0 0;font-size:14px"><a v-if="order.customer.phone" :href="'tel:'+order.customer.phone">{{order.customer.phone}}</a><span v-else>-</span></p></div>
+                <div><strong style="font-size:12px;color:var(--muted)">Correo</strong><p style="margin:4px 0 0;font-size:14px;word-break:break-all"><a v-if="order.customer.email" :href="'mailto:'+order.customer.email">{{order.customer.email}}</a><span v-else>-</span></p></div>
+                <div><strong style="font-size:12px;color:var(--muted)">Pedidos en tu tienda</strong><p style="margin:4px 0 0;font-size:14px">{{order.customer.total_orders}} ({{order.customer.delivered_orders}} entregados)</p></div>
+                <div v-if="order.customer.created_at"><strong style="font-size:12px;color:var(--muted)">Cliente desde</strong><p style="margin:4px 0 0;font-size:14px">{{fmtDate(order.customer.created_at)}}</p></div>
+              </div>
+            </div>
+          </div>
+          <div class="so-card">
+            <div class="so-card-header">Entrega</div>
+            <div class="so-card-body">
+              <div class="so-form-row">
+                <div><strong style="font-size:12px;color:var(--muted)">Tipo</strong><p style="margin:4px 0 0;font-size:14px">{{deliveryTypeLabel(order) || (order.delivery_type==2?'Recojo en tienda':'Entrega a domicilio')}}</p></div>
+                <div><strong style="font-size:12px;color:var(--muted)">Pedido realizado</strong><p style="margin:4px 0 0;font-size:14px">{{fmtDate(order.created_at)}}</p></div>
+                <template v-if="order.delivery_address">
+                  <div><strong style="font-size:12px;color:var(--muted)">Direccion</strong><p style="margin:4px 0 0;font-size:14px">{{order.delivery_address.address || '-'}}</p></div>
+                  <div v-if="order.delivery_address.house||order.delivery_address.tag"><strong style="font-size:12px;color:var(--muted)">Casa / referencia</strong><p style="margin:4px 0 0;font-size:14px">{{[order.delivery_address.tag, order.delivery_address.house].filter(Boolean).join(' - ')}}</p></div>
+                  <div v-if="order.distance"><strong style="font-size:12px;color:var(--muted)">Distancia</strong><p style="margin:4px 0 0;font-size:14px">{{order.distance}} km</p></div>
+                </template>
+              </div>
+              <div v-if="order.order_comment" style="margin-top:12px;background:#fff3e0;padding:10px;border-radius:6px;font-size:13px"><i class="fas fa-comment" style="color:#ff9800;margin-right:6px"></i>{{order.order_comment}}</div>
+            </div>
+          </div>
+          <div class="so-card" v-if="order.delivery_address">
+            <div class="so-card-header">Repartidor</div>
+            <div class="so-card-body">
+              <template v-if="order.delivery_guy">
+                <div class="so-form-row">
+                  <div><strong style="font-size:12px;color:var(--muted)">Nombre</strong><p style="margin:4px 0 0;font-size:14px">{{order.delivery_guy.name || '-'}}</p></div>
+                  <div><strong style="font-size:12px;color:var(--muted)">Telefono</strong><p style="margin:4px 0 0;font-size:14px"><a v-if="order.delivery_guy.phone" :href="'tel:'+order.delivery_guy.phone">{{order.delivery_guy.phone}}</a><span v-else>-</span></p></div>
+                  <div v-if="order.delivery_guy.vehicle_type||order.delivery_guy.vehicle_number"><strong style="font-size:12px;color:var(--muted)">Vehiculo</strong><p style="margin:4px 0 0;font-size:14px">{{[order.delivery_guy.vehicle_type, order.delivery_guy.vehicle_number].filter(Boolean).join(' - ')}}</p></div>
+                  <div v-if="[3,4].includes(order.orderstatus_id)"><strong style="font-size:12px;color:var(--muted)">Ubicacion</strong><p style="margin:4px 0 0;font-size:14px">{{driverSeenText}}</p></div>
+                </div>
+              </template>
+              <p v-else style="margin:0;font-size:14px;color:var(--muted)">Aun no hay repartidor asignado.</p>
+              <div v-if="mapEnabled" style="margin-top:14px">
+                <div id="storeOrderMap" style="width:100%;height:300px;border-radius:10px;background:var(--bg)"></div>
+                <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px"><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#4caf50;margin-right:4px"></span>Tienda</span><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#2196f3;margin-right:4px"></span>Entrega</span><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff5722;margin-right:4px"></span>Repartidor</span></div>
+                <div v-if="mapMsg" style="font-size:12px;color:var(--muted);margin-top:6px">{{mapMsg}}</div>
+              </div>
+            </div>
+          </div>
           <div class="so-card">
             <div class="so-card-header">Items del pedido</div>
             <div class="so-card-body" style="padding:0">
               <table class="so-table">
                 <thead><tr><th>Item</th><th>Cant</th><th>Precio</th></tr></thead>
                 <tbody>
-                  <tr v-for="item in order.orderitems" :key="item.id"><td>{{item.name}}</td><td>{{item.quantity}}</td><td>{{Store.formatPrice(item.price * item.quantity)}}</td></tr>
+                  <tr v-for="item in order.orderitems" :key="item.id"><td>{{item.name}}<div v-for="a in (item.order_item_addons||[])" :key="a.id" style="font-size:12px;color:var(--muted)">+ {{a.addon_category_name ? a.addon_category_name + ': ' : ''}}{{a.addon_name}}</div></td><td>{{item.quantity}}</td><td>{{Store.formatPrice(item.price * item.quantity)}}</td></tr>
                 </tbody>
-                <tfoot><tr><td colspan="2" style="font-weight:600">Total</td><td style="font-weight:600">{{Store.formatPrice(order.total)}}</td></tr></tfoot>
               </table>
             </div>
           </div>
           <div class="so-card">
+            <div class="so-card-header">Pago</div>
             <div class="so-card-body">
-              <div class="so-form-row">
-                <div><strong style="font-size:12px;color:var(--muted)">Pago</strong><p style="margin:4px 0 0;font-size:14px">{{order.payment_mode || 'COD'}}</p></div>
-                <div><strong style="font-size:12px;color:var(--muted)">Direccion</strong><p style="margin:4px 0 0;font-size:14px">{{order.address || '-'}}</p></div>
-              </div>
-              <div v-if="order.order_comment" style="margin-top:12px;background:#fff3e0;padding:10px;border-radius:6px;font-size:13px"><i class="fas fa-comment" style="color:#ff9800;margin-right:6px"></i>{{order.order_comment}}</div>
+              <table class="so-table">
+                <tbody>
+                  <tr v-if="positive(order.sub_total)"><td>Subtotal</td><td style="text-align:right">{{Store.formatPrice(order.sub_total)}}</td></tr>
+                  <tr v-if="positive(order.delivery_charge)"><td>Envio</td><td style="text-align:right">{{Store.formatPrice(order.delivery_charge)}}</td></tr>
+                  <tr v-if="positive(order.restaurant_charge)"><td>Cargo de la tienda</td><td style="text-align:right">{{Store.formatPrice(order.restaurant_charge)}}</td></tr>
+                  <tr v-if="positive(order.coupon_amount)"><td>Cupon {{order.coupon_name}}</td><td style="text-align:right">-{{Store.formatPrice(order.coupon_amount)}}</td></tr>
+                  <tr v-if="positive(order.tip_amount)"><td>Propina</td><td style="text-align:right">{{Store.formatPrice(order.tip_amount)}}</td></tr>
+                  <tr v-if="positive(order.wallet_amount)"><td>Pagado con billetera</td><td style="text-align:right">{{Store.formatPrice(order.wallet_amount)}}</td></tr>
+                  <tr><td style="font-weight:600">Total</td><td style="text-align:right;font-weight:600">{{Store.formatPrice(order.total)}}</td></tr>
+                  <tr><td>Metodo de pago</td><td style="text-align:right">{{order.payment_mode || 'COD'}}</td></tr>
+                  <tr v-if="positive(order.cash_change_amount)"><td>Cliente paga con</td><td style="text-align:right">{{Store.formatPrice(order.cash_change_amount)}}</td></tr>
+                </tbody>
+              </table>
             </div>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -429,12 +526,66 @@ const StoreOwnerOrderDetailPage = {
         </template>
       </div>
     </div>`,
-  setup() { return { Store, scheduleLabel, deliveryTypeLabel }; },
-  data() { return { order: null, loading: true, actionLoading: false, showCancelModal: false, successMsg: '', errorMsg: '' }; },
+  setup() { return { Store, scheduleLabel, deliveryTypeLabel, positive, fmtDate }; },
+  data() { return { order: null, loading: true, actionLoading: false, showCancelModal: false, successMsg: '', errorMsg: '', mapMsg: '' }; },
+  computed: {
+    mapEnabled() { const o = this.order; return !!(o && o.delivery_address && (o.delivery_address.lat !== null || (o.store_location && o.store_location.lat !== null))); },
+    driverSeenText() {
+      const g = this.order && this.order.delivery_guy;
+      if (!g || g.lat === null) return 'Sin ubicacion reciente';
+      const min = g.updated_at ? Math.max(0, Math.round((Date.now() - g.updated_at) / 60000)) : null;
+      return min === null ? 'Ubicacion disponible' : (min < 1 ? 'Actualizada hace instantes' : 'Actualizada hace ' + min + ' min');
+    },
+    trackable() { const o = this.order; return !!(o && o.delivery_address && o.delivery_guy && [3, 4].includes(o.orderstatus_id)); }
+  },
   async mounted() { if (!localStorage.getItem('storeOwnerToken')) { this.$router.push('/store-owner'); return; } await this.loadOrder(); if (window.OrderRealtime && this.order && this.order.unique_order_id) this._stopRealtime = OrderRealtime.watch([this.order.unique_order_id], () => this.loadOrder()); },
-  beforeUnmount() { if (this._stopRealtime) this._stopRealtime(); },
+  beforeUnmount() { if (this._stopRealtime) this._stopRealtime(); this.stopTracking(); this._unmounted = true; },
   methods: {
-    async loadOrder() { try { const token = localStorage.getItem('storeOwnerToken'); this.order = await API.post('/store-owner/get-single-order', { token, order_id: this.$route.params.id }); } catch(e) {} this.loading = false; },
+    async loadOrder() { try { const token = localStorage.getItem('storeOwnerToken'); this.order = await API.post('/store-owner/get-single-order', { token, order_id: this.$route.params.id }); } catch(e) {} this.loading = false; this.syncTracking(); this.$nextTick(() => this.drawMap()); },
+    syncTracking() {
+      if (this.trackable && !this._trackTimer) this._trackTimer = setInterval(() => { if (!document.hidden) this.loadOrder(); }, 20000);
+      else if (!this.trackable) this.stopTracking();
+    },
+    stopTracking() { if (this._trackTimer) { clearInterval(this._trackTimer); this._trackTimer = null; } },
+    async drawMap() {
+      const el = this.mapEnabled ? document.getElementById('storeOrderMap') : null;
+      if (!el) { this._map = null; return; }
+      try { await loadGoogleMaps(); } catch (e) { this.mapMsg = e.message; return; }
+      if (this._unmounted || document.getElementById('storeOrderMap') !== el) return;
+      this.mapMsg = '';
+      const o = this.order, loc = o.delivery_address, st = o.store_location, g = o.delivery_guy;
+      const ok = (p) => p && p.lat !== null && p.lng !== null;
+      if (!this._map || this._mapEl !== el) {
+        this._mapEl = el;
+        this._map = Vue.markRaw(new google.maps.Map(el, { zoom: 14, center: ok(loc) ? { lat: loc.lat, lng: loc.lng } : { lat: st.lat, lng: st.lng }, mapId: Store.settings.googleMapId || 'DEMO_MAP_ID', disableDefaultUI: true, zoomControl: true }));
+        this._markers = {};
+        this._fitted = false;
+        this._fittedDriver = false;
+      }
+      const put = (key, p, title, color, kind) => {
+        if (!ok(p)) { if (this._markers[key]) { this._markers[key].map = null; delete this._markers[key]; } return; }
+        const pos = { lat: p.lat, lng: p.lng };
+        if (this._markers[key]) this._markers[key].position = pos;
+        else this._markers[key] = key === 'driver'
+          ? Vue.markRaw(new google.maps.marker.AdvancedMarkerElement({ position: pos, map: this._map, title, content: window.motoIcon(color, title) }))
+          : mapDot(this._map, pos, title, color, kind);
+      };
+      put('store', st, 'Tienda', '#4caf50', 'store');
+      put('home', loc, 'Direccion de entrega', '#2196f3', 'home');
+      put('driver', g, 'Repartidor', '#ff5722', 'driver');
+      if (!this._fitted || (ok(g) && !this._fittedDriver)) {
+        const pts = [st, loc, g].filter(ok);
+        if (pts.length === 1) { this._map.setCenter({ lat: pts[0].lat, lng: pts[0].lng }); this._map.setZoom(15); }
+        else if (pts.length > 1) {
+          const b = new google.maps.LatLngBounds();
+          pts.forEach((p) => b.extend({ lat: p.lat, lng: p.lng }));
+          this._map.fitBounds(b, 50);
+          google.maps.event.addListenerOnce(this._map, 'idle', () => { if (this._map && this._map.getZoom() > 16) this._map.setZoom(16); });
+        }
+        this._fitted = true;
+        if (ok(g)) this._fittedDriver = true;
+      }
+    },
     async acceptOrder() { this.actionLoading = true; this.errorMsg = ''; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/accept-order', { token, order_id: this.order.id }); this.order.orderstatus_id = 2; this.successMsg = 'Pedido aceptado!'; } catch(e) { this.errorMsg = e.message || 'No se pudo aceptar el pedido'; await this.loadOrder(); } this.actionLoading = false; },
     async confirmScheduled() { this.actionLoading = true; this.errorMsg = ''; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/confirm-scheduled-order', { token, order_id: this.order.id }); await this.loadOrder(); this.successMsg = 'Pedido programado confirmado'; } catch(e) { this.errorMsg = e.message || 'No se pudo confirmar el pedido'; await this.loadOrder(); } this.actionLoading = false; },
     async markPreparing() { this.actionLoading = true; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/mark-order-preparing', { token, order_id: this.order.id }); this.order.orderstatus_id = 12; this.successMsg = 'Pedido en preparacion'; } catch(e) {} this.actionLoading = false; },

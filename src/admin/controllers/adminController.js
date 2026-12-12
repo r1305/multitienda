@@ -1120,10 +1120,10 @@ exports.editCoupon = async (req, res) => {
 
 exports.createCoupon = async (req, res) => {
   try {
-    const { name, code, discount_type, discount, count, max_count_per_user, min_subtotal, max_discount } = req.body;
+    const { code, discount_type, discount, max_count, max_count_per_user, min_sub_total, max_discount } = req.body;
     await sequelize.query(
-      'INSERT INTO coupons (name, code, discount_type, discount, count, max_count_per_user, min_subtotal, max_discount, is_active, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,1,NOW(),NOW())',
-      { replacements: [name, code.toUpperCase(), discount_type, discount, count||0, max_count_per_user||0, min_subtotal||0, max_discount||0] }
+      'INSERT INTO coupons (code, discount_type, discount, count, max_count, max_count_per_user, min_sub_total, max_discount, created_at, updated_at) VALUES (?,?,?,0,?,?,?,?,NOW(),NOW())',
+      { replacements: [code.toUpperCase(), discount_type, discount, max_count||0, max_count_per_user||0, min_sub_total||0, max_discount||0] }
     );
     req.flash('success', 'Coupon created');
   } catch (err) { console.error(err); req.flash('error', 'Error creating coupon'); }
@@ -1132,10 +1132,10 @@ exports.createCoupon = async (req, res) => {
 
 exports.updateCoupon = async (req, res) => {
   try {
-    const { id, name, code, discount_type, discount, count, max_count_per_user, min_subtotal, max_discount } = req.body;
+    const { id, code, discount_type, discount, max_count, max_count_per_user, min_sub_total, max_discount } = req.body;
     await sequelize.query(
-      'UPDATE coupons SET name=?, code=?, discount_type=?, discount=?, count=?, max_count_per_user=?, min_subtotal=?, max_discount=?, updated_at=NOW() WHERE id=?',
-      { replacements: [name, code.toUpperCase(), discount_type, discount, count||0, max_count_per_user||0, min_subtotal||0, max_discount||0, id] }
+      'UPDATE coupons SET code=?, discount_type=?, discount=?, max_count=?, max_count_per_user=?, min_sub_total=?, max_discount=?, updated_at=NOW() WHERE id=?',
+      { replacements: [code.toUpperCase(), discount_type, discount, max_count||0, max_count_per_user||0, min_sub_total||0, max_discount||0, id] }
     );
     req.flash('success', 'Coupon updated');
   } catch (err) { console.error(err); req.flash('error', 'Error updating coupon'); }

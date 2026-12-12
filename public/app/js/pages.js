@@ -318,7 +318,7 @@ const CartPage = {
         </div>
         <div class="coupon-input">
           <input v-model="couponCode" placeholder="Código de cupón">
-          <button @click="applyCoupon">Aplicar</button>
+          <button @click="applyCoupon()">Aplicar</button>
         </div>
         <div v-if="couponMsg" style="padding:0 16px;font-size:12px" :style="{color: couponOk?'green':'red'}">{{couponMsg}}</div>
         <div class="bill">
@@ -339,22 +339,22 @@ const CartPage = {
     subtotal() { return Store.cartTotal; },
     total() { return Math.max(0, this.subtotal - this.discount); }
   },
+  watch: {
+    subtotal() { if (Store.appliedCoupon && Store.cart.length) this.applyCoupon(Store.appliedCoupon.code); }
+  },
+  mounted() {
+    if (Store.appliedCoupon && Store.cart.length) { this.couponCode = Store.appliedCoupon.code; this.applyCoupon(); }
+  },
   methods: {
     add(item) { Store.addItem(item); },
     remove(item, idx) { Store.removeItemByIndex(idx); },
-    async applyCoupon() {
-      if (!this.couponCode) return;
+    async applyCoupon(code = this.couponCode) {
+      if (!code) return;
       try {
-        const restaurantId = Store.cart.length ? Store.cart[0].restaurant_id : null;
-        const res = await API.applyCoupon(null, this.couponCode, restaurantId, this.subtotal);
-        if (res.success && res.coupon) {
-          this.couponOk = true;
-          if (res.coupon.discount_type === 'PERCENTAGE') this.discount = this.subtotal * parseFloat(res.coupon.discount) / 100;
-          else this.discount = parseFloat(res.coupon.discount || 0);
-          if (res.coupon.max_discount && this.discount > parseFloat(res.coupon.max_discount)) this.discount = parseFloat(res.coupon.max_discount);
-          this.couponMsg = 'Cupón aplicado!';
-          Store.appliedCoupon = { code: res.coupon.code }; Store.saveCart();
-        } else { this.couponOk = false; this.couponMsg = res.message || 'Cupón inválido'; this.discount = 0; Store.appliedCoupon = null; Store.saveCart(); }
+        const r = await fetchCouponDiscount(code, this.subtotal);
+        this.couponOk = r.ok; this.discount = r.amount;
+        this.couponMsg = r.ok ? 'Cupón aplicado!' : r.message;
+        Store.appliedCoupon = r.ok ? { code: r.code } : null; Store.saveCart();
       } catch(e) { this.couponMsg = 'Error aplicando cupón'; }
     },
     checkout() { this.$router.push('/checkout'); }
@@ -660,6 +660,13 @@ function checkoutDeliveryType(chosen, offered) {
   return chosen === 'pickup' ? 2 : 1;
 }
 
+async function fetchCouponDiscount(code, subtotal) {
+  const restaurantId = Store.cart.length ? Store.cart[0].restaurant_id : null;
+  const res = await API.applyCoupon(null, code, restaurantId, subtotal);
+  if (res && res.success && res.coupon) return { ok: true, code: res.coupon.code, amount: parseFloat(res.discount_amount) || 0 };
+  return { ok: false, code, amount: 0, message: (res && res.message) || 'Cupón inválido' };
+}
+
 function appDeliveryMode() {
   try { return localStorage.getItem('appDeliveryMode') === 'pickup' ? 'pickup' : 'delivery'; } catch (e) { return 'delivery'; }
 }
@@ -705,6 +712,8 @@ const CheckoutPage = {
         </div>
         <div class="bill">
           <div class="bill-row"><span>Subtotal</span><span>{{Store.formatPrice(Store.cartTotal)}}</span></div>
+          <div v-if="discount > 0" class="bill-row"><span>Cupón {{Store.appliedCoupon ? Store.appliedCoupon.code : ''}}</span><span style="color:green">-{{Store.formatPrice(discount)}}</span></div>
+          <div v-if="couponMsg" class="bill-row" style="color:#c62828;font-size:12px"><span>{{couponMsg}}</span></div>
           <div v-if="deliveryType !== 2" class="bill-row"><span>Envío</span><span>{{Store.formatPrice(deliveryCharge)}}</span></div>
           <div v-if="restaurantCharge > 0" class="bill-row"><span>Cargo servicio</span><span>{{Store.formatPrice(restaurantCharge)}}</span></div>
           <div class="bill-row total"><span>Total</span><span>{{Store.formatPrice(total)}}</span></div>
@@ -755,11 +764,11 @@ const CheckoutPage = {
     </div>`,
   components: { AppHeader },
   setup() { return { Store }; },
-  data() { return { gateways: [], walletBalance: 0, processing: false, error: '', deliveryCharge: 0, restaurantCharge: 0, addresses: [], selectedAddress: null, isScheduled: false, scheduleDate: '', scheduleTime: '', scheduleDays: [], storeIsSchedulable: false, storeDeliveryType: null, storeAddress: '', minOrder: 0, copied: false }; },
+  data() { return { gateways: [], walletBalance: 0, processing: false, error: '', deliveryCharge: 0, restaurantCharge: 0, addresses: [], selectedAddress: null, isScheduled: false, scheduleDate: '', scheduleTime: '', scheduleDays: [], storeIsSchedulable: false, storeDeliveryType: null, storeAddress: '', minOrder: 0, copied: false, discount: 0, couponMsg: '' }; },
   computed: {
     deliveryType() { return checkoutDeliveryType(appDeliveryMode(), this.storeDeliveryType); },
     belowMin() { return this.minOrder > 0 && Store.cartTotal < this.minOrder; },
-    total() { return Store.cartTotal + (this.deliveryType === 2 ? 0 : this.deliveryCharge) + this.restaurantCharge; },
+    total() { return Math.max(0, Store.cartTotal - this.discount + (this.deliveryType === 2 ? 0 : this.deliveryCharge) + this.restaurantCharge); },
     daySlots() { const d = this.scheduleDays.find(x => x.date === this.scheduleDate); return d ? d.slots : []; }
   },
   async mounted() {
@@ -767,6 +776,13 @@ const CheckoutPage = {
     try { const res = await API.getPaymentGateways(Store.user.auth_token, null); if (Array.isArray(res)) this.gateways = res; } catch(e) {}
     try { const w = await API.getWalletTransactions(Store.user.auth_token, Store.user.id); this.walletBalance = parseFloat(w && w.balance) || 0; } catch(e) {}
     try { this.addresses = await API.getAddresses(Store.user.id, Store.user.auth_token) || []; if (this.addresses.length) this.selectedAddress = this.addresses[0]; } catch(e) {}
+    if (Store.appliedCoupon && Store.cart.length) {
+      try {
+        const r = await fetchCouponDiscount(Store.appliedCoupon.code, Store.cartTotal);
+        this.discount = r.amount;
+        if (!r.ok) { this.couponMsg = 'Cupón ' + r.code + ' no aplicado: ' + r.message; Store.appliedCoupon = null; Store.saveCart(); }
+      } catch(e) {}
+    }
     // Check if store is schedulable and load charges
     if (Store.cart.length && Store.cart[0].restaurant_id) {
       try {
