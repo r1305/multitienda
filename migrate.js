@@ -843,6 +843,7 @@ const columns = [
   { table: 'store_payouts', column: 'paid_by', ddl: 'ALTER TABLE store_payouts ADD COLUMN paid_by INT UNSIGNED NULL' },
   { table: 'store_payouts', column: 'created_at', ddl: 'ALTER TABLE store_payouts ADD COLUMN created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP' },
   { table: 'store_payouts', column: 'updated_at', ddl: 'ALTER TABLE store_payouts ADD COLUMN updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP' },
+  { table: 'restaurant_categories', column: 'is_active', ddl: 'ALTER TABLE restaurant_categories ADD COLUMN is_active TINYINT(1) DEFAULT 1' },
 ];
 
 const uniques = [

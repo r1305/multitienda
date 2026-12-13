@@ -805,6 +805,8 @@ SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE store_payouts ADD COLUMN created_
 PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE store_payouts ADD COLUMN updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP', 'SELECT 1') FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'store_payouts' AND COLUMN_NAME = 'updated_at');
 PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE restaurant_categories ADD COLUMN is_active TINYINT(1) DEFAULT 1', 'SELECT 1') FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'restaurant_categories' AND COLUMN_NAME = 'is_active');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 
 -- 3) store_payouts.status: ENUM del instalador -> VARCHAR(20) conservando valores
 SET @s = (SELECT IF(COUNT(*) > 0, 'ALTER TABLE store_payouts MODIFY COLUMN status VARCHAR(20) NOT NULL DEFAULT ''requested''', 'SELECT 1') FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'store_payouts' AND COLUMN_NAME = 'status' AND DATA_TYPE = 'enum');
