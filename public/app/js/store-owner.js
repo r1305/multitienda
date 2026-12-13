@@ -204,6 +204,17 @@ const StoreOrderAlerts = (() => {
 })();
 window.StoreOrderAlerts = StoreOrderAlerts;
 
+const StoreOwnerSession = {
+  methods: {
+    logout() {
+      localStorage.removeItem('storeOwnerUser');
+      localStorage.removeItem('storeOwnerToken');
+      if (window.PushNotifications) PushNotifications.logout();
+      this.$router.push('/store-owner');
+    }
+  }
+};
+
 const StoreOwnerLoginPage = {
   setup() { return { Store }; },
   template: `
@@ -244,6 +255,7 @@ const StoreOwnerLoginPage = {
 };
 
 const StoreOwnerDashboardPage = {
+  mixins: [StoreOwnerSession],
   template: `
     <div class="so-layout">
       <nav class="so-sidebar">
@@ -319,17 +331,12 @@ const StoreOwnerDashboardPage = {
       } catch (e) {}
       this.loading = false;
     },
-    async toggleStatus(confirmed) { try { const token = localStorage.getItem('storeOwnerToken'); const res = await API.post('/store-owner/toggle-store-status', { token, confirm: confirmed === true }); if (res.success) { this.store.is_active = res.is_active; this.store.is_open = res.is_active; } else if (res.needs_confirm && confirm(res.message)) await this.toggleStatus(true); } catch(e) {} },
-    logout() {
-      localStorage.removeItem('storeOwnerUser');
-      localStorage.removeItem('storeOwnerToken');
-      if (window.PushNotifications) PushNotifications.logout();
-      this.$router.push('/store-owner');
-    }
+    async toggleStatus(confirmed) { try { const token = localStorage.getItem('storeOwnerToken'); const res = await API.post('/store-owner/toggle-store-status', { token, confirm: confirmed === true }); if (res.success) { this.store.is_active = res.is_active; this.store.is_open = res.is_active; } else if (res.needs_confirm && confirm(res.message)) await this.toggleStatus(true); } catch(e) {} }
   }
 };
 
 const StoreOwnerOrdersPage = {
+  mixins: [StoreOwnerSession],
   template: `
     <div class="so-layout">
       <nav class="so-sidebar">
@@ -400,6 +407,7 @@ const StoreOwnerOrdersPage = {
 };
 
 const StoreOwnerOrderDetailPage = {
+  mixins: [StoreOwnerSession],
   template: `
     <div class="so-layout">
       <nav class="so-sidebar">
@@ -604,6 +612,7 @@ const StoreOwnerOrderDetailPage = {
 };
 
 const StoreOwnerHistoryPage = {
+  mixins: [StoreOwnerSession],
   template: `
     <div class="so-layout">
       <nav class="so-sidebar">
@@ -657,6 +666,7 @@ const StoreOwnerHistoryPage = {
 };
 
 const StoreOwnerReviewsPage = {
+  mixins: [StoreOwnerSession],
   template: `
     <div class="so-layout">
       <nav class="so-sidebar">
@@ -713,6 +723,7 @@ const StoreOwnerReviewsPage = {
 };
 
 const StoreOwnerEarningsPage = {
+  mixins: [StoreOwnerSession],
   template: `
     <div class="so-layout">
       <nav class="so-sidebar">
@@ -843,6 +854,7 @@ const StoreOwnerEarningsPage = {
 };
 
 const StoreOwnerMenuPage = {
+  mixins: [StoreOwnerSession],
   template: `
     <div class="so-layout">
       <nav class="so-sidebar">
@@ -968,6 +980,7 @@ const StoreOwnerMenuPage = {
 };
 
 const StoreOwnerCategoriesPage = {
+  mixins: [StoreOwnerSession],
   setup() { return { Store }; },
   template: `
     <div class="so-layout">
@@ -1051,6 +1064,7 @@ const StoreOwnerCategoriesPage = {
 };
 
 const StoreOwnerAddonsPage = {
+  mixins: [StoreOwnerSession],
   template: `
     <div class="so-layout">
       <nav class="so-sidebar">
@@ -1176,6 +1190,7 @@ const StoreOwnerAddonsPage = {
 };
 
 const StoreOwnerSettingsPage = {
+  mixins: [StoreOwnerSession],
   setup() { return { Store }; },
   template: `
     <div class="so-layout">
@@ -1336,6 +1351,7 @@ const StoreOwnerSettingsPage = {
 };
 
 const StoreOwnerCouponsPage = {
+  mixins: [StoreOwnerSession],
   template: `
     <div class="so-layout">
       <nav class="so-sidebar">
@@ -1422,12 +1438,6 @@ const StoreOwnerCouponsPage = {
       } catch(e) { console.error(e); }
       this.saving = false;
     },
-    async deleteCoupon(c) { if (!confirm('Eliminar cupon ' + c.code + '?')) return; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/delete-coupon', { token, coupon_id: c.id }); this.coupons = this.coupons.filter(x => x.id !== c.id); } catch(e) {} },
-    logout() {
-      localStorage.removeItem('storeOwnerUser');
-      localStorage.removeItem('storeOwnerToken');
-      if (window.PushNotifications) PushNotifications.logout();
-      this.$router.push('/store-owner');
-    }
+    async deleteCoupon(c) { if (!confirm('Eliminar cupon ' + c.code + '?')) return; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/delete-coupon', { token, coupon_id: c.id }); this.coupons = this.coupons.filter(x => x.id !== c.id); } catch(e) {} }
   }
 };
