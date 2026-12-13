@@ -22,21 +22,21 @@ function categoryField(current) {
   categoryList.forEach(function(c) {
     opts += `<option value="${esc(c.id)}" ${Number(c.id) === Number(current) ? 'selected' : ''}>${esc(c.name)}</option>`;
   });
-  return `<div class="form-group"><label>Categoría</label><select name="restaurant_category_id" class="form-control">${opts}</select></div>`;
+  return `<div class="form-group"><label>Categoría del slider</label><select name="restaurant_category_id" class="form-control">${opts}</select><small class="form-text text-muted">Agrupa este slider en la lista. Las categorías se crean en <a href="/admin/store-category-slider">Categorías de slider</a>. Sin categoría: se muestra en el grupo "Sin categoría".</small></div>`;
 }
 
 // Edit form if editing
 if (typeof editSlider !== 'undefined' && editSlider) {
   slidersHtml += `
   <div class="card mb-3" style="border:2px solid var(--primary)">
-    <div class="card-header">Editar Slider: <strong>${esc(editSlider.name)}</strong></div>
+    <div class="card-header">Editar slider: <strong>${esc(editSlider.name)}</strong></div>
     <div class="card-body">
       <form method="POST" action="/admin/slider/edit/save" enctype="multipart/form-data">
         <input type="hidden" name="id" value="${esc(editSlider.id)}">
         <div class="row">
           <div class="col-md-6">
-            <div class="form-group"><label>Name *</label><input type="text" name="name" class="form-control" value="${esc(editSlider.name)}" required></div>
-            <div class="form-group"><label>Image</label><input type="file" name="image" class="form-control-file" accept="image/*">${editSlider.image ? `<img src="${esc(editSlider.image)}" width="120" class="mt-2" style="border-radius:6px">` : ''}</div>
+            <div class="form-group"><label>Nombre del slider *</label><input type="text" name="name" class="form-control" value="${esc(editSlider.name)}" required><small class="form-text text-muted">Solo para reconocerlo en el panel.</small></div>
+            <div class="form-group"><label>Imagen del slider</label><input type="file" name="image" class="form-control-file" accept="image/*">${editSlider.image ? `<img src="${esc(editSlider.image)}" width="120" class="mt-2" style="border-radius:6px">` : ''}</div>
           </div>
           <div class="col-md-6">
             <div class="form-group"><label>Position</label><select name="position_id" class="form-control"><option value="0" ${esc(editSlider.position_id==0?'selected':'')}>Main</option><option value="1" ${esc(editSlider.position_id==1?'selected':'')}>Top</option><option value="2" ${esc(editSlider.position_id==2?'selected':'')}>Bottom</option></select></div>
@@ -69,7 +69,7 @@ if (typeof sliders !== 'undefined' && sliders.length) {
           <form method="POST" action="/admin/slider/${esc(s.id)}/slide/delete/${esc(slide.id)}" class="d-inline" data-confirm="Eliminar slide?"><button type="submit" class="btn btn-sm btn-outline-danger mt-1"><i class="fas fa-trash"></i></button></form></div>`;
       });
     } else {
-      slidesHtml = '<div class="col-12"><p class="text-muted">No slides yet</p></div>';
+      slidesHtml = '<div class="col-12"><p class="text-muted">Este slider aún no tiene slides. Agrega el primero con el formulario de abajo.</p></div>';
     }
     slidersHtml += `
     <div class="card mb-3">
@@ -86,26 +86,35 @@ if (typeof sliders !== 'undefined' && sliders.length) {
         <div class="row">${slidesHtml}</div>
         <form method="POST" action="/admin/slider/${esc(s.id)}/slide/create" enctype="multipart/form-data" class="mt-3 border-top pt-3">
           <div class="row">
-            <div class="col-md-3"><div class="form-group"><label>Slide: nombre</label><input type="text" name="name" class="form-control" maxlength="255"></div></div>
+            <div class="col-md-3"><div class="form-group"><label>Nombre del slide (opcional)</label><input type="text" name="name" class="form-control" maxlength="255"><small class="form-text text-muted">Un slide es una imagen dentro de este slider.</small></div></div>
             <div class="col-md-3"><div class="form-group"><label>Imagen *</label><input type="file" name="image" class="form-control-file" accept="image/*" required></div></div>
-            <div class="col-md-2"><div class="form-group"><label>Orden</label><input type="number" name="sort_position" class="form-control" value="0"></div></div>
+            <div class="col-md-2"><div class="form-group"><label>Orden</label><input type="number" name="sort_position" class="form-control" value="0"><small class="form-text text-muted">Número menor aparece primero.</small></div></div>
             <div class="col-md-4">${destinoFields('')}</div>
           </div>
-          <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-plus"></i> Agregar slide</button>
+          <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-plus"></i> Agregar slide a este slider</button>
         </form>
       </div>
     </div>`;
   });
   });
 } else {
-  slidersHtml = '<p class="text-muted text-center py-4">No sliders found</p>';
+  slidersHtml = '<p class="text-muted text-center py-4">Aún no hay sliders. Pulsa "Nuevo slider" para crear el primero y luego agrégale slides.</p>';
 }
 
 var body = `
+<div class="alert alert-info">
+    <strong>Cómo funcionan los sliders</strong>
+    <ol class="mb-2 pl-3">
+        <li>Crea una categoría en <a href="/admin/store-category-slider">Categorías de slider</a> (opcional).</li>
+        <li>Aquí, pulsa <em>Nuevo slider</em> y elige su categoría.</li>
+        <li>Dentro del slider, agrega sus <em>slides</em> (imágenes) y define el orden.</li>
+    </ol>
+    <small class="d-block">Un slider es un carrusel promocional; un slide es cada imagen del carrusel. La categoría solo agrupa los sliders en esta lista. Un slider sin categoría aparece en "Sin categoría". Si borras una categoría, sus sliders quedan sin categoría (no se borran). Desactivar una categoría no oculta sus sliders al público.</small>
+</div>
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
-        <span>Promo Sliders (${esc(typeof count !== 'undefined' ? count : 0)})</span>
-        <button class="btn btn-primary btn-sm" data-toggle="modal" data-target="#newSliderModal"><i class="fas fa-plus"></i> New Slider</button>
+        <span>Sliders promocionales (${esc(typeof count !== 'undefined' ? count : 0)})</span>
+        <button class="btn btn-primary btn-sm" data-toggle="modal" data-target="#newSliderModal"><i class="fas fa-plus"></i> Nuevo slider</button>
     </div>
     <div class="card-body">${slidersHtml}</div>
 </div>
@@ -114,16 +123,16 @@ var body = `
     <div class="modal-dialog">
         <div class="modal-content">
             <form method="POST" action="/admin/slider/create" enctype="multipart/form-data">
-                <div class="modal-header"><h5>New Slider</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+                <div class="modal-header"><h5>Nuevo slider</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
                 <div class="modal-body">
-                    <div class="form-group"><label>Name *</label><input type="text" name="name" class="form-control" required></div>
-                    <div class="form-group"><label>Image *</label><input type="file" name="image" class="form-control-file" accept="image/*" required></div>
+                    <div class="form-group"><label>Nombre del slider *</label><input type="text" name="name" class="form-control" required><small class="form-text text-muted">Solo para reconocerlo en el panel.</small></div>
+                    <div class="form-group"><label>Imagen del slider *</label><input type="file" name="image" class="form-control-file" accept="image/*" required></div>
                     <div class="form-group"><label>Position</label><select name="position_id" class="form-control"><option value="0">Main</option><option value="1">Top</option><option value="2">Bottom</option></select></div>
                     <div class="form-group"><label>Size</label><select name="size" class="form-control"><option value="0">Default</option><option value="1">Small</option><option value="2">Large</option></select></div>
                     ${categoryField('')}
                     ${destinoFields('')}
                 </div>
-                <div class="modal-footer"><button type="submit" class="btn btn-primary">Create Slider</button></div>
+                <div class="modal-footer"><button type="submit" class="btn btn-primary">Crear slider</button></div>
             </form>
         </div>
     </div>

@@ -2,25 +2,34 @@
 <% var scripts = ''; %>
 <%
 var body = `
+<div class="alert alert-info">
+    <strong>Cómo funcionan las categorías de slider</strong>
+    <ol class="mb-2 pl-3">
+        <li>Crea aquí la categoría (nombre e imagen).</li>
+        <li>Ve a <a href="/admin/promo-sliders">Sliders promocionales</a>, crea o edita un slider y elígela en "Categoría del slider".</li>
+        <li>Agrega los slides (imágenes) dentro de cada slider.</li>
+    </ol>
+    <small class="d-block">Una categoría agrupa sliders; la columna "Sliders" muestra los de cada una (clic para editarlos). Si borras una categoría, sus sliders no se borran: quedan en "Sin categoría". Desactivar una categoría no oculta sus sliders al público.</small>
+</div>
 <div class="row">
     <div class="col-md-5">
         <div class="card">
-            <div class="card-header">Add Category Slide</div>
+            <div class="card-header">Nueva categoría de slider</div>
             <div class="card-body">
                 <form method="POST" action="/admin/store-category-slider/new" enctype="multipart/form-data">
-                    <div class="form-group"><label>Name *</label><input type="text" name="name" class="form-control" required></div>
-                    <div class="form-group"><label>Image</label><input type="file" name="image" class="form-control-file" accept="image/*"></div>
-                    <button type="submit" class="btn btn-primary btn-block">Create</button>
+                    <div class="form-group"><label>Nombre de la categoría *</label><input type="text" name="name" class="form-control" required><small class="form-text text-muted">Ej.: Restaurantes, Farmacias.</small></div>
+                    <div class="form-group"><label>Imagen (opcional)</label><input type="file" name="image" class="form-control-file" accept="image/*"></div>
+                    <button type="submit" class="btn btn-primary btn-block">Crear categoría</button>
                 </form>
             </div>
         </div>
     </div>
     <div class="col-md-7">
         <div class="card">
-            <div class="card-header">Category Slides</div>
+            <div class="card-header">Categorías existentes</div>
             <div class="card-body p-0">
                 <table class="table table-hover mb-0">
-                    <thead><tr><th>Image</th><th>Name</th><th>Sliders</th><th>Status</th><th>Actions</th></tr></thead>
+                    <thead><tr><th>Imagen</th><th>Nombre</th><th>Sliders</th><th>Estado</th><th>Acciones</th></tr></thead>
                     <tbody>`;
 
 var sliderList = typeof sliders !== 'undefined' && sliders ? sliders : [];
@@ -28,20 +37,20 @@ if (typeof categories !== 'undefined' && categories.length) {
   categories.forEach(function(c) {
     var img = c.image ? `<img src="${esc(c.image)}" width="50" height="50" style="object-fit:cover;border-radius:4px">` : '-';
     var assigned = sliderList.filter(function(s) { return Number(s.restaurant_category_id) === Number(c.id); });
-    var slidersCell = assigned.length ? assigned.map(function(s) { return `<a href="/admin/slider/edit/${esc(s.id)}" class="badge badge-info">${esc(s.name || 'Slider #' + s.id)}</a>`; }).join(' ') : '<span class="text-muted">-</span>';
+    var slidersCell = assigned.length ? assigned.map(function(s) { return `<a href="/admin/slider/edit/${esc(s.id)}" class="badge badge-info">${esc(s.name || 'Slider #' + s.id)}</a>`; }).join(' ') : '<span class="text-muted">Ninguno</span>';
     body += `<tr>
       <td>${img}</td>
       <td><strong>${esc(c.name)}</strong></td>
       <td>${slidersCell}</td>
-      <td><span class="badge badge-${esc(c.is_active ? 'success' : 'danger')}">${esc(c.is_active ? 'Active' : 'Inactive')}</span></td>
+      <td><span class="badge badge-${esc(c.is_active ? 'success' : 'danger')}">${esc(c.is_active ? 'Activa' : 'Inactiva')}</span></td>
       <td>
-        <form method="POST" action="/admin/store-category-slider/disable/${esc(c.id)}" class="d-inline"><button type="submit" class="btn btn-sm btn-outline-warning"><i class="fas fa-ban"></i></button></form>
-        <form method="POST" action="/admin/store-category-slider/delete/${esc(c.id)}" class="d-inline" data-confirm="Delete?"><button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button></form>
+        <form method="POST" action="/admin/store-category-slider/disable/${esc(c.id)}" class="d-inline"><button type="submit" class="btn btn-sm btn-outline-warning" title="Desactivar categoría" aria-label="Desactivar categoría"><i class="fas fa-ban"></i></button></form>
+        <form method="POST" action="/admin/store-category-slider/delete/${esc(c.id)}" class="d-inline" data-confirm="¿Eliminar categoría? Sus sliders quedarán sin categoría."><button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar categoría" aria-label="Eliminar categoría"><i class="fas fa-trash"></i></button></form>
       </td>
     </tr>`;
   });
 } else {
-  body += '<tr><td colspan="5" class="text-center text-muted py-4">No category slides found</td></tr>';
+  body += '<tr><td colspan="5" class="text-center text-muted py-4">Aún no hay categorías. Crea una para agrupar sliders.</td></tr>';
 }
 
 body += `</tbody></table></div></div></div></div>`;
