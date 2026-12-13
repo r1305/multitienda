@@ -692,32 +692,86 @@ const StoreOwnerReviewsPage = {
           <router-link to="/store-owner/menu"><i class="fas fa-box"></i><span>Productos</span></router-link>
           <router-link to="/store-owner/earnings"><i class="fas fa-chart-line"></i><span>Ganancias</span></router-link>
         </div>
-        <div v-if="loading" class="loading"><div class="spinner"></div></div>
+        <div v-if="loading" class="loading" role="status" aria-label="Cargando valoraciones"><div class="spinner"></div></div>
+        <div v-else-if="loadError" class="so-card"><div class="so-card-body so-empty" role="alert">
+          <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+          <p>No se pudieron cargar las valoraciones.</p>
+          <button type="button" class="so-btn so-btn-outline" @click="reload"><i class="fas fa-redo" aria-hidden="true"></i> Reintentar</button>
+        </div></div>
         <template v-else>
-          <div class="so-card"><div class="so-card-body" style="display:flex;justify-content:space-around;text-align:center">
-            <div><div style="font-size:24px;font-weight:700">{{total}}</div><div style="font-size:12px;color:var(--muted)">Valoraciones</div></div>
-            <div><div style="font-size:24px;font-weight:700"><i class="fas fa-star" style="color:#f5a623"></i> {{average}}</div><div style="font-size:12px;color:var(--muted)">Promedio</div></div>
-          </div></div>
-          <div v-if="!reviews.length" style="text-align:center;padding:40px;color:var(--muted)"><i class="fas fa-star" style="font-size:36px;margin-bottom:12px;display:block"></i><p>Sin valoraciones</p></div>
-          <div class="so-card" v-for="r in reviews" :key="r.id">
-            <div class="so-card-body">
-              <div style="display:flex;justify-content:space-between;align-items:center">
-                <strong style="font-size:14px">{{r.customer_name}}</strong>
-                <span><i class="fas fa-star" style="color:#f5a623"></i> {{r.rating}} / 5</span>
-              </div>
-              <div style="font-size:12px;color:var(--muted);margin:2px 0 6px">{{formatDate(r.created_at)}}</div>
-              <div style="font-size:13px">{{r.comment || '(sin comentario)'}}</div>
-              <div v-if="r.reply" style="font-size:12px;color:var(--muted);margin-top:6px">Tu respuesta: {{r.reply}}</div>
+          <div class="so-stats">
+            <div class="so-stat"><div class="so-stat-value">{{total}}</div><div class="so-stat-label">Valoraciones</div></div>
+            <div class="so-stat">
+              <div class="so-stat-value"><i class="fas fa-star so-star" aria-hidden="true"></i> {{average}}</div>
+              <div class="so-stat-label">Promedio de 5</div>
             </div>
           </div>
+          <div v-if="!reviews.length" class="so-card"><div class="so-card-body so-empty">
+            <i class="far fa-star" aria-hidden="true"></i>
+            <p><strong>Aún no tienes valoraciones</strong></p>
+            <p>Cuando tus clientes califiquen sus pedidos entregados, aparecerán aquí y podrás responderles.</p>
+          </div></div>
+          <article class="so-card so-review" v-for="r in reviews" :key="r.id" :aria-labelledby="'rev-name-'+r.id">
+            <div class="so-card-body">
+              <div class="so-review-head">
+                <div>
+                  <strong :id="'rev-name-'+r.id">{{r.customer_name}}</strong>
+                  <div class="so-review-date"><time :datetime="r.created_at">{{formatDate(r.created_at)}}</time></div>
+                </div>
+                <span class="so-review-stars" role="img" :aria-label="r.rating+' de 5 estrellas'">
+                  <i v-for="n in 5" :key="n" :class="n <= r.rating ? 'fas fa-star' : 'far fa-star'" aria-hidden="true"></i>
+                  <span class="so-review-score" aria-hidden="true">{{r.rating}}/5</span>
+                </span>
+              </div>
+              <p class="so-review-comment" :class="{ 'so-review-empty': !r.comment }">{{r.comment || 'Sin comentario'}}</p>
+              <div v-if="r.reply && editing !== r.id" class="so-review-reply">
+                <div class="so-review-reply-label"><i class="fas fa-reply" aria-hidden="true"></i> Tu respuesta</div>
+                <p>{{r.reply}}</p>
+              </div>
+              <form v-if="editing === r.id" class="so-review-form" @submit.prevent="saveReply(r)">
+                <div class="so-form-group">
+                  <label :for="'rev-reply-'+r.id">{{r.reply ? 'Editar respuesta' : 'Responder a ' + r.customer_name}}</label>
+                  <textarea :id="'rev-reply-'+r.id" v-model="draft" rows="3" maxlength="500" required :aria-describedby="'rev-help-'+r.id" :aria-invalid="replyError ? 'true' : 'false'"></textarea>
+                  <div :id="'rev-help-'+r.id" class="so-review-help">{{draft.length}}/500 · El cliente verá tu respuesta junto a su valoración.</div>
+                </div>
+                <div v-if="replyError" class="so-review-error" role="alert">{{replyError}}</div>
+                <div class="so-review-actions">
+                  <button type="button" class="so-btn so-btn-outline" @click="cancelReply" :disabled="saving">Cancelar</button>
+                  <button type="submit" class="so-btn so-btn-primary" :disabled="saving || !draft.trim()"><i class="fas fa-paper-plane" aria-hidden="true"></i> {{saving ? 'Guardando...' : 'Publicar respuesta'}}</button>
+                </div>
+              </form>
+              <div v-else class="so-review-actions">
+                <button type="button" class="so-btn so-btn-outline so-btn-sm" @click="startReply(r)" :disabled="saving">
+                  <i :class="r.reply ? 'fas fa-pen' : 'fas fa-reply'" aria-hidden="true"></i> {{r.reply ? 'Editar respuesta' : 'Responder'}}
+                </button>
+              </div>
+            </div>
+          </article>
         </template>
       </div>
     </div>`,
   setup() { return { Store }; },
-  data() { return { reviews: [], total: 0, average: '0', loading: true }; },
+  data() { return { reviews: [], total: 0, average: '0', loading: true, loadError: false, editing: null, draft: '', saving: false, replyError: '' }; },
   mounted() { if (!localStorage.getItem('storeOwnerToken')) { this.$router.push('/store-owner'); return; } this.load(); },
   methods: {
-    async load() { try { const token = localStorage.getItem('storeOwnerToken'); const res = await API.post('/store-owner/get-ratings', { token }); this.reviews = res.reviews || []; this.total = res.total || 0; this.average = res.average || '0'; } catch(e) {} this.loading = false; },
+    async load() { this.loadError = false; try { const token = localStorage.getItem('storeOwnerToken'); const res = await API.post('/store-owner/get-ratings', { token }); this.reviews = res.reviews || []; this.total = res.total || 0; this.average = res.average || '0'; } catch(e) { this.loadError = true; } this.loading = false; },
+    reload() { this.loading = true; this.load(); },
+    startReply(r) { this.editing = r.id; this.draft = r.reply || ''; this.replyError = ''; this.$nextTick(() => { const el = document.getElementById('rev-reply-' + r.id); if (el) el.focus(); }); },
+    cancelReply() { this.editing = null; this.draft = ''; this.replyError = ''; },
+    async saveReply(r) {
+      const reply = this.draft.trim();
+      if (!reply) { this.replyError = 'Escribe una respuesta'; return; }
+      this.saving = true; this.replyError = '';
+      try {
+        const token = localStorage.getItem('storeOwnerToken');
+        await API.post('/store-owner/reply-rating', { token, rating_id: r.id, reply });
+        r.reply = reply.slice(0, 500);
+        this.cancelReply();
+      } catch (e) {
+        this.replyError = e && e.status ? (e.message || 'No se pudo guardar la respuesta') : 'No se pudo guardar la respuesta. Solo se responden valoraciones de pedidos entregados; inténtalo de nuevo.';
+      }
+      this.saving = false;
+    },
     formatDate(d) { if (!d) return ''; return new Date(d).toLocaleDateString('es', { day:'numeric', month:'short', year:'numeric' }); }
   }
 };

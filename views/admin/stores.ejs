@@ -1,15 +1,46 @@
 <% var active = 'stores'; var pageTitle = 'Stores'; %>
-<% var scripts = '<script>$(function(){ initAdminListTable("#storesTable"); wireAdminListSearch("#storesTableSearch", "#storesTable");'
-+ ' $(document).on("click", ".js-store-reviews", function(){ var b = $(this), $m = $("#storeReviewsModal"), $l = $("#storeReviewsList");'
-+ ' $("#storeReviewsTitle").text("Valoraciones: " + b.data("name")); $("#storeReviewsSummary").text(""); $l.empty().append($("<p class=\'text-muted\'>").text("Cargando...")); $m.modal("show");'
-+ ' $.getJSON("/admin/store/" + encodeURIComponent(b.data("id")) + "/reviews").done(function(d){ $l.empty();'
-+ ' $("#storeReviewsSummary").text(d.total + " valoraciones - promedio " + d.average + " / 5");'
-+ ' if(!d.reviews.length){ $l.append($("<p class=\'text-muted\'>").text("Sin valoraciones")); return; }'
-+ ' d.reviews.forEach(function(r){ var dt = r.created_at ? new Date(r.created_at).toLocaleDateString("es") : "";'
-+ ' var $i = $("<div class=\'border-bottom py-2\'>"); $i.append($("<div>").append($("<strong>").text(r.customer_name)).append($("<span class=\'badge badge-warning ml-2\'>").text(r.rating + " / 5")).append($("<small class=\'text-muted ml-2\'>").text(dt)));'
-+ ' $i.append($("<div>").text(r.comment || "(sin comentario)")); if(r.reply){ $i.append($("<small class=\'text-muted d-block\'>").text("Respuesta de la tienda: " + r.reply)); } $l.append($i); });'
-+ ' }).fail(function(){ $l.empty().append($("<p class=\'text-danger\'>").text("No se pudieron cargar las valoraciones")); }); });'
-+ ' });</script>'; %>
+<% var scripts = `<script>$(function(){ initAdminListTable("#storesTable"); wireAdminListSearch("#storesTableSearch", "#storesTable");
+  function stars(n){ var $s = $('<span class="store-review-stars" aria-hidden="true">'); for (var i = 1; i <= 5; i++) { $s.append($('<i>').addClass(i <= n ? 'fas fa-star' : 'far fa-star')); } return $s; }
+  function state(icon, cls, text, role){ return $('<div class="store-review-state">').addClass(cls).attr('role', role || null).append($('<i aria-hidden="true">').addClass(icon)).append($('<p class="mb-0">').text(text)); }
+  $(document).on("click", ".js-store-reviews", function(){
+    var b = $(this), $m = $("#storeReviewsModal"), $l = $("#storeReviewsList"), $s = $("#storeReviewsSummary");
+    $("#storeReviewsTitle").text("Valoraciones: " + b.data("name"));
+    $s.empty().addClass("d-none");
+    $l.empty().attr("aria-busy", "true").append(state("fas fa-spinner fa-spin", "text-muted", "Cargando valoraciones...", "status"));
+    $m.modal("show");
+    $.getJSON("/admin/store/" + encodeURIComponent(b.data("id")) + "/reviews").done(function(d){
+      $l.empty().attr("aria-busy", "false");
+      $s.removeClass("d-none")
+        .append($('<div class="store-review-avg">').text(d.average))
+        .append($('<div>').append(stars(Math.round(Number(d.average)))).append($('<div class="small text-muted">').text(d.total + (d.total === 1 ? " valoración" : " valoraciones") + " · promedio de 5")));
+      if (!d.reviews.length) { $l.append(state("far fa-star", "text-muted", "Esta tienda aún no tiene valoraciones.")); return; }
+      var $ul = $('<ul class="list-unstyled mb-0">');
+      d.reviews.forEach(function(r){
+        var dt = r.created_at ? new Date(r.created_at).toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" }) : "";
+        var $head = $('<div class="d-flex justify-content-between align-items-start flex-wrap" style="gap:6px">')
+          .append($('<div>').append($('<strong>').text(r.customer_name)).append($('<div class="small text-muted">').text(dt)))
+          .append($('<span role="img">').attr("aria-label", r.rating + " de 5 estrellas").append(stars(r.rating)).append($('<span class="badge badge-light ml-1" aria-hidden="true">').text(r.rating + "/5")));
+        var $li = $('<li class="store-review">').append($head)
+          .append($('<p class="store-review-comment">').toggleClass("text-muted font-italic", !r.comment).text(r.comment || "Sin comentario"));
+        if (r.reply) { $li.append($('<div class="store-review-reply">').append($('<div class="small font-weight-bold">').text("Respuesta de la tienda")).append($('<p class="mb-0">').text(r.reply))); }
+        $ul.append($li);
+      });
+      $l.append($ul);
+    }).fail(function(){ $l.empty().attr("aria-busy", "false").append(state("fas fa-exclamation-circle", "text-danger", "No se pudieron cargar las valoraciones. Cierra e inténtalo de nuevo.", "alert")); });
+  });
+});</script>
+<style>
+#storeReviewsSummary { display: flex; align-items: center; gap: 14px; padding: 12px 16px; margin-bottom: 12px; border-radius: 8px; background: rgba(245,166,35,.1); }
+#storeReviewsSummary.d-none { display: none !important; }
+.store-review-avg { font-size: 2rem; font-weight: 700; line-height: 1; }
+.store-review-stars { color: #f5a623; white-space: nowrap; }
+.store-review { padding: 12px 0; border-bottom: 1px solid rgba(128,128,128,.25); }
+.store-review:last-child { border-bottom: 0; }
+.store-review-comment { margin: 8px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+.store-review-reply { margin-top: 8px; padding: 8px 12px; border-left: 3px solid #f5a623; border-radius: 0 6px 6px 0; background: rgba(128,128,128,.1); overflow-wrap: anywhere; white-space: pre-line; }
+.store-review-state { text-align: center; padding: 28px 12px; }
+.store-review-state i { font-size: 1.8rem; display: block; margin-bottom: 8px; }
+</style>`; %>
 <%
 var businessTypeSelectOptions = '<option value="">Sin rubro (se muestra como Restaurante)</option>';
 if (typeof businessTypeOptions !== 'undefined' && businessTypeOptions.length) {
@@ -38,7 +69,7 @@ if (typeof stores !== 'undefined' && stores.length) {
       <td>${img}</td>
       <td><strong>${esc(s.name)}</strong> <span class="badge badge-info">${esc(s.business_type_name || 'Restaurante')}</span><br><small class="text-muted">${esc(s.address || '')}</small></td>
       <td><span class="badge badge-${esc(!s.is_accepted ? 'secondary' : (s.is_active ? 'success' : 'danger'))}">${esc(!s.is_accepted ? 'Disabled' : (s.is_active ? 'Open' : 'Closed'))}</span></td>
-      <td>${Number(s.reviews_count) > 0 ? `<button type="button" class="btn btn-sm btn-outline-warning js-store-reviews" data-id="${esc(s.id)}" data-name="${esc(s.name)}" title="Ver valoraciones"><i class="fas fa-star"></i> ${esc(s.avg_rating)} (${esc(s.reviews_count)})</button>` : '<span class="text-muted">-</span>'}</td>
+      <td>${Number(s.reviews_count) > 0 ? `<button type="button" class="btn btn-sm btn-outline-warning js-store-reviews" data-id="${esc(s.id)}" data-name="${esc(s.name)}" title="Ver valoraciones" aria-label="Ver valoraciones de ${esc(s.name)}: promedio ${esc(s.avg_rating)} de 5, ${esc(s.reviews_count)} valoraciones"><i class="fas fa-star" aria-hidden="true"></i> ${esc(s.avg_rating)} (${esc(s.reviews_count)})</button>` : '<span class="text-muted">-</span>'}</td>
       <td><strong class="text-success">${esc(typeof currency !== 'undefined' ? currency : '$')}${esc(earnings)}</strong></td>
       <td>
         <a href="/admin/store/edit/${esc(s.id)}" class="btn btn-sm btn-outline-primary" title="Editar"><i class="fas fa-edit"></i></a>
@@ -53,11 +84,11 @@ if (typeof stores !== 'undefined' && stores.length) {
 
 body += `</tbody></table></div></div></div>
 
-<div class="modal fade" id="storeReviewsModal" tabindex="-1">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+<div class="modal fade" id="storeReviewsModal" tabindex="-1" role="dialog" aria-labelledby="storeReviewsTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
         <div class="modal-content">
-            <div class="modal-header"><h5 class="modal-title" id="storeReviewsTitle">Valoraciones</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
-            <div class="modal-body"><p class="font-weight-bold" id="storeReviewsSummary"></p><div id="storeReviewsList"></div></div>
+            <div class="modal-header"><h5 class="modal-title" id="storeReviewsTitle">Valoraciones</h5><button type="button" class="close" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button></div>
+            <div class="modal-body"><div id="storeReviewsSummary" class="d-none" aria-live="polite"></div><div id="storeReviewsList" aria-live="polite"></div></div>
         </div>
     </div>
 </div>
