@@ -36,6 +36,17 @@ const Store = Vue.reactive({
     }
     this.saveCart();
   },
+  async ensureStoreOpen(restaurantId, allowSchedulable) {
+    if (!restaurantId) return true;
+    try {
+      const st = await API.post('/get-store-status/' + restaurantId, {});
+      if (st && st.open === false && !(allowSchedulable && st.is_schedulable)) {
+        alert(st.message || 'La tienda está cerrada en este momento.');
+        return false;
+      }
+    } catch (e) {}
+    return true;
+  },
   removeItem(itemId) {
     const idx = this.cart.findIndex(i => i.id === itemId && !i.selectedaddons?.length);
     if (idx > -1) { if (this.cart[idx].quantity > 1) this.cart[idx].quantity--; else this.cart.splice(idx, 1); }

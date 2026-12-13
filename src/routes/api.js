@@ -53,6 +53,7 @@ router.post('/get-restaurant-info-by-id/:id', restaurant.getRestaurantInfoById);
 router.post('/get-schedule-slots/:id', restaurant.getScheduleSlots);
 router.post('/get-restaurant-info-and-operational-status', restaurant.getRestaurantInfoAndOperationalStatus);
 router.post('/get-restaurant-items/:slug', restaurant.getRestaurantItems);
+router.post('/get-store-status/:id', restaurant.getStoreStatus);
 router.post('/search-restaurants', restaurant.searchRestaurants);
 router.post('/send-otp', otpRateLimit, misc.sendOtp);
 router.post('/verify-otp', otpRateLimit, misc.verifyOtp);

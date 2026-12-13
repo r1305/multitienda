@@ -127,6 +127,18 @@ exports.getRestaurantInfoById = async (req, res) => {
   }
 };
 
+exports.getStoreStatus = async (req, res) => {
+  try {
+    const r = await Restaurant.findByPk(req.params.id, { attributes: ['id', 'is_active', 'is_accepted', 'is_schedulable', 'schedule_data', 'manual_status', 'manual_status_at'] });
+    if (!r) return res.status(404).json({ error: 'Not found' });
+    const st = storeHours.storeStatus(r);
+    res.json({ open: st.open, message: st.closed, is_schedulable: !!r.is_schedulable });
+  } catch (err) {
+    console.error('[restaurant]', err.message);
+    res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};
+
 exports.getScheduleSlots = async (req, res) => {
   try {
     const r = await Restaurant.findByPk(req.params.id, { attributes: ['id', 'is_schedulable', 'schedule_data'] });
@@ -197,18 +209,25 @@ exports.searchRestaurants = async (req, res) => {
     const withAvg = rows.map((r) => ({ ...r, avgRating: avgMap[r.id] ?? r.rating }));
 
     const nearRestaurants = withAvg
-      .filter((r) => r.is_accepted && rq.matchesMode(r, mode) && rq.checkOperation(latitude, longitude, r))
+      .filter((r) => rq.isOpenNow(r) && rq.matchesMode(r, mode) && rq.checkOperation(latitude, longitude, r))
       .map((r) => rq.mapRow(r, latitude, longitude));
 
     const items = await Item.findAll({
       where: { is_active: 1, name: { [Op.like]: `%${q}%` } },
-      include: [{ association: 'restaurant', attributes: ['id', 'name', 'slug', 'image', 'is_active', 'is_accepted', 'is_featured', 'is_pureveg', 'delivery_type', 'latitude', 'longitude', 'delivery_radius'] }],
+      include: [{ association: 'restaurant', attributes: ['id', 'name', 'slug', 'image', 'is_active', 'is_accepted', 'is_featured', 'is_pureveg', 'delivery_type', 'latitude', 'longitude', 'delivery_radius', 'schedule_data', 'manual_status', 'manual_status_at'] }],
       limit: 40,
     });
 
     const nearItems = items
-      .filter((i) => i.restaurant?.is_active && i.restaurant?.is_accepted && rq.matchesMode(i.restaurant, mode) && rq.checkOperation(latitude, longitude, i.restaurant))
-      .slice(0, 20);
+      .filter((i) => i.restaurant && rq.isOpenNow(i.restaurant) && rq.matchesMode(i.restaurant, mode) && rq.checkOperation(latitude, longitude, i.restaurant))
+      .slice(0, 20)
+      .map((i) => {
+        const j = i.toJSON();
+        delete j.restaurant.schedule_data;
+        delete j.restaurant.manual_status;
+        delete j.restaurant.manual_status_at;
+        return j;
+      });
 
     res.json({ restaurants: nearRestaurants, items: nearItems });
   } catch (err) {
@@ -251,9 +270,7 @@ exports.getFilteredRestaurants = async (req, res) => {
     const avgMap = await rq.loadAvgRatings(rows.map((r) => r.id));
     const withAvg = rows.filter((r) => rq.matchesMode(r, mode)).map((r) => ({ ...r, avgRating: avgMap[r.id] ?? r.rating }));
 
-    const active = withAvg.filter((r) => r.is_active).filter((r) => rq.checkOperation(latitude, longitude, r)).map((r) => rq.mapRow(r, latitude, longitude));
-    const inactive = withAvg.filter((r) => !r.is_active).filter((r) => rq.checkOperation(latitude, longitude, r)).map((r) => rq.mapRow(r, latitude, longitude));
-    res.json([...active, ...inactive]);
+    res.json(withAvg.filter((r) => rq.isOpenNow(r) && rq.checkOperation(latitude, longitude, r)).map((r) => rq.mapRow(r, latitude, longitude)));
   } catch (err) {
     console.error('[restaurant]', err.message);
     res.status(500).json({ error: 'Error interno del servidor' });

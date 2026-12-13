@@ -2,6 +2,7 @@ const { sequelize, Restaurant } = require('../models');
 const { getDistance } = require('./utils');
 const cache = require('./cache');
 const { DEFAULT_BUSINESS_TYPE_LABEL } = require('./businessTypes');
+const storeHours = require('./storeHours');
 
 function safeDistance(lat1, lon1, lat2, lon2) {
   const a = parseFloat(lat1);
@@ -99,14 +100,22 @@ async function queryRestaurants(deliveryTypes, isActive) {
   }));
 }
 
+function isOpenNow(r) {
+  return storeHours.storeStatus(r).open;
+}
+
+function openOnly(list) {
+  return list.filter((r) => isOpenNow(r._st)).map(({ _st, ...rest }) => rest);
+}
+
 async function getRestaurantsForLocation({ deliveryTypes, latitude, longitude, cachePrefix }) {
   const latKey = cache.roundCoord(latitude);
   const lngKey = cache.roundCoord(longitude);
   const typesKey = deliveryTypes.join('-');
-  const cacheKey = `${cachePrefix}:${typesKey}:${latKey}:${lngKey}`;
+  const cacheKey = `${cachePrefix}:v2:${typesKey}:${latKey}:${lngKey}`;
 
   const cached = await cache.get(cacheKey);
-  if (cached) return cached;
+  if (cached) return openOnly(cached);
 
   const [activeRows, inactiveRows] = await Promise.all([
     queryRestaurants(deliveryTypes, true),
@@ -115,12 +124,15 @@ async function getRestaurantsForLocation({ deliveryTypes, latitude, longitude, c
 
   const mapForLocation = (rows) => rows
     .filter((r) => checkOperation(latitude, longitude, r))
-    .map((r) => mapRow(r, latitude, longitude));
+    .map((r) => ({
+      ...mapRow(r, latitude, longitude),
+      _st: { is_accepted: r.is_accepted, is_active: r.is_active, schedule_data: r.schedule_data, manual_status: r.manual_status, manual_status_at: r.manual_status_at },
+    }));
 
   const ttl = parseInt(process.env.CACHE_RESTAURANTS_TTL || '120', 10);
   const result = [...mapForLocation(activeRows), ...mapForLocation(inactiveRows)];
   await cache.set(cacheKey, result, ttl);
-  return result;
+  return openOnly(result);
 }
 
 const MODE_TYPES = { delivery: [1, 3], pickup: [2, 3] };
@@ -149,6 +161,7 @@ module.exports = {
   checkOperation,
   formatAvgRating,
   getRestaurantsForLocation,
+  isOpenNow,
   getAvgRatingForRestaurant,
   loadAvgRatings,
   mapRow,

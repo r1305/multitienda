@@ -259,7 +259,8 @@ const StoreDetailPage = {
   },
   methods: {
     getQty(id) { return Store.getItemQty(id); },
-    addToCart(item) {
+    async addToCart(item) {
+      if (!(await Store.ensureStoreOpen(item.restaurant_id))) return;
       if (item.addon_categories && item.addon_categories.length) {
         this.selectedItem = item;
         this.selectedAddons = [];
@@ -268,7 +269,8 @@ const StoreDetailPage = {
         Store.addItem({ id: item.id, name: item.name, price: parseFloat(item.price), image: item.image, restaurant_id: item.restaurant_id, selectedaddons: [] });
       }
     },
-    confirmAddons() {
+    async confirmAddons() {
+      if (!(await Store.ensureStoreOpen(this.selectedItem.restaurant_id))) { this.showAddonModal = false; return; }
       const addonTotal = parseFloat(this.selectedItem.price) + this.selectedAddons.reduce((s, a) => s + parseFloat(a.price), 0);
       Store.addItem({ id: this.selectedItem.id, name: this.selectedItem.name, price: parseFloat(this.selectedItem.price), image: this.selectedItem.image, restaurant_id: this.selectedItem.restaurant_id, selectedaddons: this.selectedAddons, addonTotal });
       this.showAddonModal = false;
@@ -346,7 +348,7 @@ const CartPage = {
     if (Store.appliedCoupon && Store.cart.length) { this.couponCode = Store.appliedCoupon.code; this.applyCoupon(); }
   },
   methods: {
-    add(item) { Store.addItem(item); },
+    async add(item) { if (await Store.ensureStoreOpen(item.restaurant_id)) Store.addItem(item); },
     remove(item, idx) { Store.removeItemByIndex(idx); },
     async applyCoupon(code = this.couponCode) {
       if (!code) return;
@@ -357,7 +359,7 @@ const CartPage = {
         Store.appliedCoupon = r.ok ? { code: r.code } : null; Store.saveCart();
       } catch(e) { this.couponMsg = 'Error aplicando cupón'; }
     },
-    checkout() { this.$router.push('/checkout'); }
+    async checkout() { if (await Store.ensureStoreOpen(Store.cart[0] && Store.cart[0].restaurant_id, true)) this.$router.push('/checkout'); }
   }
 };
 
