@@ -1,4 +1,5 @@
 <% var active = 'stores'; var pageTitle = 'Stores'; %>
+<% var baseJs = JSON.stringify(typeof appBase !== 'undefined' && appBase ? String(appBase) : ''); %>
 <% var scripts = `<script>$(function(){ initAdminListTable("#storesTable"); wireAdminListSearch("#storesTableSearch", "#storesTable");
   function stars(n){ var $s = $('<span class="store-review-stars" aria-hidden="true">'); for (var i = 1; i <= 5; i++) { $s.append($('<i>').addClass(i <= n ? 'fas fa-star' : 'far fa-star')); } return $s; }
   function state(icon, cls, text, role){ return $('<div class="store-review-state">').addClass(cls).attr('role', role || null).append($('<i aria-hidden="true">').addClass(icon)).append($('<p class="mb-0">').text(text)); }
@@ -8,7 +9,7 @@
     $s.empty().addClass("d-none");
     $l.empty().attr("aria-busy", "true").append(state("fas fa-spinner fa-spin", "text-muted", "Cargando valoraciones...", "status"));
     $m.modal("show");
-    $.getJSON("/admin/store/" + encodeURIComponent(b.data("id")) + "/reviews").done(function(d){
+    $.getJSON(${baseJs} + "/admin/store/" + encodeURIComponent(b.data("id")) + "/reviews").done(function(d){
       $l.empty().attr("aria-busy", "false");
       $s.removeClass("d-none")
         .append($('<div class="store-review-avg">').text(d.average))
