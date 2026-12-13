@@ -27,6 +27,7 @@ const REQUIRED_COLUMNS = [
   'restaurants.business_type_id', 'popular_geo_places.is_default', 'users.pin_code',
   'restaurants.is_pureveg', 'restaurants.is_schedulable', 'restaurants.schedule_data', 'delivery_guy_details.commission_type', 'addon_categories.type',
   'restaurant_category_restaurant.created_at', 'orders.ready_at', 'restaurant_categories.is_active',
+  'promo_sliders.restaurant_category_id',
 ];
 
 test('migrate: crea tablas faltantes y añade columnas que no existen', async () => {
@@ -85,4 +86,13 @@ test('migrate: slides.promo_slider_id (INT UNSIGNED, indice, FK CASCADE) es idem
   state.sql = [];
   assert.strictEqual(await run(), 0);
   assert.strictEqual(state.sql.filter(alter).length, 0);
+});
+
+test('migrate: promo_sliders.restaurant_category_id (INT UNSIGNED, indice) esta alineado con db/fix-schema.sql', async () => {
+  state.sql = []; state.existing = new Set(); state.indexes = new Set();
+  await run();
+  const ddl = state.sql.find((s) => /^ALTER TABLE promo_sliders ADD COLUMN restaurant_category_id /.test(s));
+  assert.match(ddl, /restaurant_category_id INT UNSIGNED NULL, ADD INDEX promo_sliders_category_idx \(restaurant_category_id\)/);
+  const fixSql = require('fs').readFileSync(path.join(__dirname, '..', 'db/fix-schema.sql'), 'utf8').replace(/\r\n/g, '\n');
+  assert.ok(fixSql.includes(`'${ddl}'`), 'db/fix-schema.sql desalineado con migrate.js');
 });

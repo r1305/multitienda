@@ -20,15 +20,19 @@ var body = `
             <div class="card-header">Category Slides</div>
             <div class="card-body p-0">
                 <table class="table table-hover mb-0">
-                    <thead><tr><th>Image</th><th>Name</th><th>Status</th><th>Actions</th></tr></thead>
+                    <thead><tr><th>Image</th><th>Name</th><th>Sliders</th><th>Status</th><th>Actions</th></tr></thead>
                     <tbody>`;
 
+var sliderList = typeof sliders !== 'undefined' && sliders ? sliders : [];
 if (typeof categories !== 'undefined' && categories.length) {
   categories.forEach(function(c) {
     var img = c.image ? `<img src="${esc(c.image)}" width="50" height="50" style="object-fit:cover;border-radius:4px">` : '-';
+    var assigned = sliderList.filter(function(s) { return Number(s.restaurant_category_id) === Number(c.id); });
+    var slidersCell = assigned.length ? assigned.map(function(s) { return `<a href="/admin/slider/edit/${esc(s.id)}" class="badge badge-info">${esc(s.name || 'Slider #' + s.id)}</a>`; }).join(' ') : '<span class="text-muted">-</span>';
     body += `<tr>
       <td>${img}</td>
       <td><strong>${esc(c.name)}</strong></td>
+      <td>${slidersCell}</td>
       <td><span class="badge badge-${esc(c.is_active ? 'success' : 'danger')}">${esc(c.is_active ? 'Active' : 'Inactive')}</span></td>
       <td>
         <form method="POST" action="/admin/store-category-slider/disable/${esc(c.id)}" class="d-inline"><button type="submit" class="btn btn-sm btn-outline-warning"><i class="fas fa-ban"></i></button></form>
@@ -37,7 +41,7 @@ if (typeof categories !== 'undefined' && categories.length) {
     </tr>`;
   });
 } else {
-  body += '<tr><td colspan="4" class="text-center text-muted py-4">No category slides found</td></tr>';
+  body += '<tr><td colspan="5" class="text-center text-muted py-4">No category slides found</td></tr>';
 }
 
 body += `</tbody></table></div></div></div></div>`;

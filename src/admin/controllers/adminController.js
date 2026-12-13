@@ -1301,6 +1301,26 @@ async function sliderStores() {
   return stores;
 }
 
+async function sliderCategories() {
+  const [categories] = await sequelize.query('SELECT id, name FROM restaurant_categories ORDER BY name ASC');
+  return categories;
+}
+
+// promo_sliders.restaurant_category_id solo existe tras migrate.js: sin la columna, las pantallas siguen cargando sin agrupar.
+async function slidersByCategory() {
+  try {
+    const [rows] = await sequelize.query('SELECT id, name, restaurant_category_id FROM promo_sliders ORDER BY id DESC');
+    return rows;
+  } catch (e) {
+    const code = e && ((e.original && e.original.code) || (e.parent && e.parent.code) || e.code);
+    if (code !== 'ER_BAD_FIELD_ERROR' && code !== 'ER_NO_SUCH_TABLE') console.error('[sliders]', e.message);
+    return [];
+  }
+}
+
+// Un id inexistente se guarda como NULL (sin categoría) gracias a la subconsulta.
+const SLIDER_CATEGORY_SQL = '(SELECT id FROM restaurant_categories WHERE id = ?)';
+
 const UPLOADS_DIR = path.join(__dirname, '../../../public/uploads');
 
 function removeUploadedFile(image) {
@@ -1324,10 +1344,10 @@ exports.sliders = async (req, res) => {
   try {
     const [sliders] = await sequelize.query('SELECT * FROM promo_sliders ORDER BY id DESC');
     for (const s of sliders) s.slides = await slidesOf(s.id);
-    res.render('admin/sliders', { user: req.session.user, sliders, stores: await sliderStores(), count: sliders.length, success: req.flash('success')[0], error: req.flash('error')[0] });
+    res.render('admin/sliders', { user: req.session.user, sliders, stores: await sliderStores(), categories: await sliderCategories(), count: sliders.length, success: req.flash('success')[0], error: req.flash('error')[0] });
   } catch (err) {
     console.error(err);
-    res.render('admin/sliders', { user: req.session.user, sliders: [], stores: [], count: 0, success: null, error: 'Error loading sliders' });
+    res.render('admin/sliders', { user: req.session.user, sliders: [], stores: [], categories: [], count: 0, success: null, error: 'Error loading sliders' });
   }
 };
 
@@ -1336,7 +1356,7 @@ exports.editSlider = async (req, res) => {
     const [rows] = await sequelize.query('SELECT * FROM promo_sliders WHERE id = ? LIMIT 1', { replacements: [req.params.id] });
     const [sliders] = await sequelize.query('SELECT * FROM promo_sliders ORDER BY id DESC');
     for (const s of sliders) s.slides = await slidesOf(s.id);
-    res.render('admin/sliders', { user: req.session.user, sliders, stores: await sliderStores(), count: sliders.length, editSlider: rows[0] || null, success: req.flash('success')[0], error: req.flash('error')[0] });
+    res.render('admin/sliders', { user: req.session.user, sliders, stores: await sliderStores(), categories: await sliderCategories(), count: sliders.length, editSlider: rows[0] || null, success: req.flash('success')[0], error: req.flash('error')[0] });
   } catch (err) {
     req.flash('error', 'Error loading slider');
     res.redirect('/admin/promo-sliders');
@@ -1348,7 +1368,7 @@ exports.createSlider = async (req, res) => {
     const { name, position_id, size } = req.body;
     const image = req.file ? await uploadedFileUrl(req.file.filename) : null;
     const url = sliderUrlFromForm(req.body, getAppBasePath());
-    await sequelize.query('INSERT INTO promo_sliders (name, position_id, size, image, url, created_at, updated_at) VALUES (?,?,?,?,?,NOW(),NOW())', { replacements: [name, position_id||0, size||0, image, url] });
+    await sequelize.query(`INSERT INTO promo_sliders (name, position_id, size, image, url, restaurant_category_id, created_at, updated_at) VALUES (?,?,?,?,?,${SLIDER_CATEGORY_SQL},NOW(),NOW())`, { replacements: [name, position_id||0, size||0, image, url, rules.toPositiveId(req.body.restaurant_category_id)] });
     req.flash('success', 'Slider created');
   } catch (err) { sliderSaveFailed(req, err, 'Error creating slider'); }
   res.redirect('/admin/promo-sliders');
@@ -1359,10 +1379,11 @@ exports.updateSlider = async (req, res) => {
     const { id, name, position_id, size } = req.body;
     const image = req.file ? await uploadedFileUrl(req.file.filename) : null;
     const url = sliderUrlFromForm(req.body, getAppBasePath());
+    const categoryId = rules.toPositiveId(req.body.restaurant_category_id);
     if (image) {
-      await sequelize.query('UPDATE promo_sliders SET name=?, position_id=?, size=?, image=?, url=?, updated_at=NOW() WHERE id=?', { replacements: [name, position_id||0, size||0, image, url, id] });
+      await sequelize.query(`UPDATE promo_sliders SET name=?, position_id=?, size=?, image=?, url=?, restaurant_category_id=${SLIDER_CATEGORY_SQL}, updated_at=NOW() WHERE id=?`, { replacements: [name, position_id||0, size||0, image, url, categoryId, id] });
     } else {
-      await sequelize.query('UPDATE promo_sliders SET name=?, position_id=?, size=?, url=?, updated_at=NOW() WHERE id=?', { replacements: [name, position_id||0, size||0, url, id] });
+      await sequelize.query(`UPDATE promo_sliders SET name=?, position_id=?, size=?, url=?, restaurant_category_id=${SLIDER_CATEGORY_SQL}, updated_at=NOW() WHERE id=?`, { replacements: [name, position_id||0, size||0, url, categoryId, id] });
     }
     req.flash('success', 'Slider updated');
   } catch (err) { sliderSaveFailed(req, err, 'Error updating slider'); }
@@ -1560,10 +1581,10 @@ exports.rejectPayout = async (req, res) => {
 exports.categorySlider = async (req, res) => {
   try {
     const [categories] = await sequelize.query('SELECT * FROM restaurant_categories ORDER BY id DESC');
-    res.render('admin/categorySlider', { user: req.session.user, categories, success: req.flash('success')[0], error: req.flash('error')[0] });
+    res.render('admin/categorySlider', { user: req.session.user, categories, sliders: await slidersByCategory(), success: req.flash('success')[0], error: req.flash('error')[0] });
   } catch (err) {
     console.error(err);
-    res.render('admin/categorySlider', { user: req.session.user, categories: [], success: null, error: 'Error loading categories' });
+    res.render('admin/categorySlider', { user: req.session.user, categories: [], sliders: [], success: null, error: 'Error loading categories' });
   }
 };
 
@@ -1588,6 +1609,7 @@ exports.disableCategorySlide = async (req, res) => {
 exports.deleteCategorySlide = async (req, res) => {
   try {
     await sequelize.query('DELETE FROM restaurant_categories WHERE id = ?', { replacements: [req.params.id] });
+    await sequelize.query('UPDATE promo_sliders SET restaurant_category_id = NULL WHERE restaurant_category_id = ?', { replacements: [req.params.id] }).catch((e) => console.error('[sliders]', e.message));
     req.flash('success', 'Category slide deleted');
   } catch (err) { req.flash('error', 'Error deleting category slide'); }
   res.redirect('/admin/store-category-slider');

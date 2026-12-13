@@ -844,6 +844,8 @@ const columns = [
   { table: 'store_payouts', column: 'created_at', ddl: 'ALTER TABLE store_payouts ADD COLUMN created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP' },
   { table: 'store_payouts', column: 'updated_at', ddl: 'ALTER TABLE store_payouts ADD COLUMN updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP' },
   { table: 'restaurant_categories', column: 'is_active', ddl: 'ALTER TABLE restaurant_categories ADD COLUMN is_active TINYINT(1) DEFAULT 1' },
+  // categoría a la que se agrupa el slider (restaurant_categories.id, INT UNSIGNED); NULL = sin categoría
+  { table: 'promo_sliders', column: 'restaurant_category_id', ddl: 'ALTER TABLE promo_sliders ADD COLUMN restaurant_category_id INT UNSIGNED NULL, ADD INDEX promo_sliders_category_idx (restaurant_category_id)' },
 ];
 
 const uniques = [

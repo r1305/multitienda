@@ -19,7 +19,9 @@ function schemaError(column) {
 
 const sequelize = {
   async query(sql, opts = {}) {
+    if (/FROM restaurant_categories ORDER BY/.test(sql)) return [[{ id: 3, name: 'Pizzas' }]];
     if (/^INSERT INTO promo_sliders/.test(sql)) {
+      db.lastSql = sql;
       if (db.fail) throw db.fail;
       db.inserted.push(opts.replacements);
       return [undefined, 1];
@@ -64,9 +66,26 @@ test('slider: alta guarda imagen y destino en promo_sliders', async () => {
   db.fail = null;
   const { req, res, flashes } = fakeReqRes({ name: 'Promo', store_slug: 'pizza' }, { filename: 'x.png', path: '/no/existe' });
   await admin.createSlider(req, res);
-  assert.deepStrictEqual(db.inserted.pop(), ['Promo', 0, 0, '/uploads/x.png', '/store/pizza']);
+  assert.deepStrictEqual(db.inserted.pop(), ['Promo', 0, 0, '/uploads/x.png', '/store/pizza', null]);
   assert.deepStrictEqual(flashes.success, ['Slider created']);
   assert.strictEqual(res.redirected, '/admin/promo-sliders');
+});
+
+test('slider: alta guarda la categoria elegida y la valida contra restaurant_categories', async () => {
+  db.fail = null;
+  const { req, res } = fakeReqRes({ name: 'Promo', restaurant_category_id: '3' }, { filename: 'x.png', path: '/no/existe' });
+  await admin.createSlider(req, res);
+  assert.strictEqual(db.inserted.pop()[5], 3);
+  assert.match(db.lastSql, /restaurant_category_id, created_at, updated_at\) VALUES \(\?,\?,\?,\?,\?,\(SELECT id FROM restaurant_categories WHERE id = \?\),/);
+  const bad = fakeReqRes({ name: 'Promo', restaurant_category_id: 'abc' }, { filename: 'x.png', path: '/no/existe' });
+  await admin.createSlider(bad.req, bad.res);
+  assert.strictEqual(db.inserted.pop()[5], null);
+});
+
+test('slider: el listado y el formulario de edicion reciben las categorias', async () => {
+  const { req, res } = fakeReqRes();
+  await admin.sliders(req, res);
+  assert.deepStrictEqual(res.rendered.locals.categories, [{ id: 3, name: 'Pizzas' }]);
 });
 
 test('slider: si falta la columna avisa de migrate.js y borra la imagen subida', async () => {
