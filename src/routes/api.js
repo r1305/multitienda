@@ -125,6 +125,7 @@ router.post('/delivery/get-completed-orders', auth, deliveryOnly, misc.getComple
 router.post('/delivery/get-active-orders', auth, deliveryOnly, misc.getActiveDeliveryOrders);
 router.post('/delivery/get-earnings', auth, deliveryOnly, misc.getDeliveryEarnings);
 router.post('/delivery/get-balance', auth, deliveryOnly, misc.getDeliveryBalance);
+router.post('/delivery/get-rating', auth, deliveryOnly, misc.getDeliveryRating);
 router.post('/conversation/chat', auth, misc.deliveryCustomerChat);
 router.post('/conversation/send', auth, misc.sendChatMessage);
 router.post('/conversation/realtime-token', auth, misc.chatRealtimeToken);

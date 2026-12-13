@@ -1,7 +1,8 @@
 const bcrypt = require('bcryptjs');
 const axios = require('axios');
-const { User, Address, Order, AcceptDelivery, Rating, Wallet, Transaction, sequelize } = require('../models');
+const { User, Address, Order, AcceptDelivery, Wallet, Transaction, sequelize } = require('../models');
 const { generateToken } = require('../middleware/auth');
+const { getDeliveryStats } = require('../helpers/deliveryReviews');
 
 async function getDefaultAddress(user) {
   if (user.default_address_id && user.default_address_id !== 0) {
@@ -231,13 +232,10 @@ exports.updateUserInfo = async (req, res) => {
     if (runningOrder && [3, 4].includes(runningOrder.orderstatus_id)) {
       const acceptDelivery = await AcceptDelivery.findOne({ where: { order_id: runningOrder.id } });
       if (acceptDelivery) {
-        const deliveryUser = await User.findByPk(acceptDelivery.user_id, { include: [{ association: 'delivery_guy_detail' }] });
-        if (deliveryUser?.delivery_guy_detail) {
-          deliveryDetails = deliveryUser.delivery_guy_detail.toJSON();
-          deliveryDetails.phone = deliveryUser.phone;
-          const ratings = await Rating.findAll({ where: { delivery_id: deliveryUser.id }, attributes: ['rating_delivery'] });
-          const avg = ratings.length ? ratings.reduce((s, r) => s + parseFloat(r.rating_delivery || 0), 0) / ratings.length : 0;
-          deliveryDetails.rating = avg.toFixed(1);
+        const deliveryUser = await User.findByPk(acceptDelivery.user_id);
+        if (deliveryUser) {
+          const stats = await getDeliveryStats(deliveryUser.id);
+          deliveryDetails = { phone: deliveryUser.phone, rating: stats.average, orders_delivered: stats.orders_delivered };
         }
       }
     }

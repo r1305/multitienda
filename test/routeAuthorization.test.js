@@ -31,7 +31,7 @@ stub('src/middleware/auth', {
 });
 stub('src/controllers/storeOwnerController', new Proxy({}, { get: (_, name) => spy('store.' + String(name)) }));
 const realMisc = require('../src/controllers/miscControllers');
-for (const name of ['deliverOrder', 'getDeliveryBalance']) realMisc[name] = spy('delivery.' + name);
+for (const name of ['deliverOrder', 'getDeliveryBalance', 'getDeliveryRating']) realMisc[name] = spy('delivery.' + name);
 
 const adminRouter = require('../src/admin/routes/admin');
 const apiRouter = require('../src/routes/api');
@@ -111,7 +111,7 @@ test('rutas de tienda: solo Store Owner autenticado llega al controlador', async
 });
 
 test('rutas de repartidor (entrega y saldo): solo Delivery Guy', async () => {
-  for (const [url, handler] of [['/delivery/deliver-order', 'delivery.deliverOrder'], ['/delivery/get-balance', 'delivery.getDeliveryBalance']]) {
+  for (const [url, handler] of [['/delivery/deliver-order', 'delivery.deliverOrder'], ['/delivery/get-balance', 'delivery.getDeliveryBalance'], ['/delivery/get-rating', 'delivery.getDeliveryRating']]) {
     const store = await dispatch(apiRouter, 'POST', url, { user: { id: 5, roles: ['Store Owner'] } });
     assert.strictEqual(store.res.statusCode, 403);
     assert.deepStrictEqual(store.calls, []);

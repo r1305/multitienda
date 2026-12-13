@@ -486,6 +486,14 @@ const DeliveryEarningsPage = {
             <div style="font-size:11px;color:var(--muted)">Esta semana</div>
           </div>
         </div>
+        <div v-if="rating" style="padding:0 16px;margin-bottom:16px">
+          <div style="background:var(--bg);border-radius:8px;padding:14px;text-align:center">
+            <div style="font-size:11px;color:var(--muted)">Mi valoracion</div>
+            <div v-if="rating.reviews_count" style="font-size:20px;font-weight:700;color:#f9a825">{{rating.average}} &#9733;</div>
+            <div v-else style="font-size:14px;color:var(--muted);margin-top:4px">Sin valoraciones</div>
+            <div v-if="rating.reviews_count" style="font-size:11px;color:var(--muted)">{{rating.reviews_count}} valoraciones</div>
+          </div>
+        </div>
         <div v-if="balance" style="padding:0 16px;margin-bottom:16px">
           <div class="section-title" style="padding-left:0">Mi saldo</div>
           <div style="background:#fff8e1;border:1px solid #ffc107;border-radius:8px;padding:12px;margin-bottom:8px">
@@ -523,7 +531,7 @@ const DeliveryEarningsPage = {
     </div>`,
   components: { AppHeader },
   setup() { return { Store }; },
-  data() { return { balance: null, closings: [], payouts: [], orders: [], loading: true, totalEarnings: 0, todayEarnings: 0, weekEarnings: 0, totalDeliveries: 0 }; },
+  data() { return { rating: null, balance: null, closings: [], payouts: [], orders: [], loading: true, totalEarnings: 0, todayEarnings: 0, weekEarnings: 0, totalDeliveries: 0 }; },
   async mounted() {
     if (!localStorage.getItem('deliveryToken')) { this.$router.push('/delivery'); return; }
     try {
@@ -534,6 +542,11 @@ const DeliveryEarningsPage = {
       this.todayEarnings = res.todayEarnings || 0;
       this.weekEarnings = res.weekEarnings || 0;
       this.totalDeliveries = res.totalDeliveries || 0;
+    } catch(e) {}
+    try {
+      const token = localStorage.getItem('deliveryToken');
+      const r = await API.post('/delivery/get-rating', { token });
+      if (r && r.success) this.rating = { average: r.average, reviews_count: r.reviews_count };
     } catch(e) {}
     try {
       const token = localStorage.getItem('deliveryToken');

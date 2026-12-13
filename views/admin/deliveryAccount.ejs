@@ -25,6 +25,7 @@ if (typeof guy !== 'undefined' && guy) {
   <div class="mb-3">
     <a href="/admin/cash-collections" class="btn btn-sm btn-outline-secondary"><i class="fas fa-arrow-left"></i> Volver a la caja</a>
     <a href="/admin/delivery-guy/earnings/${esc(guy.id)}" class="btn btn-sm btn-outline-success"><i class="fas fa-chart-line"></i> Gráfico de ganancias</a>
+    <a href="#valoraciones" class="btn btn-sm btn-outline-warning"><i class="fas fa-star"></i> Valoraciones</a>
   </div>
   <div class="row">
     <div class="col-md-6"><div class="card"><div class="card-header">Efectivo</div><div class="card-body">
@@ -110,7 +111,30 @@ if (typeof guy !== 'undefined' && guy) {
   } else {
     body += '<tr><td colspan="5" class="text-center text-muted">Sin pagos</td></tr>';
   }
-  body += `</tbody></table></div></div></div>`;
+  body += `</tbody></table></div></div></div>
+
+  <div class="card" id="valoraciones">
+    <div class="card-header">Valoraciones</div>
+    <div class="card-body">`;
+  var rs = typeof ratingStats !== 'undefined' && ratingStats ? ratingStats : { average: '0.0', reviews_count: 0, orders_delivered: 0 };
+  var rv = typeof reviews !== 'undefined' && reviews ? reviews : [];
+  body += `<p class="mb-1"><strong>Promedio:</strong> ${rs.reviews_count ? esc(rs.average) + ' &#9733;' : 'Sin valoraciones'}
+      <small class="text-muted">(${esc(rs.reviews_count)} valoraciones &middot; ${esc(rs.orders_delivered)} pedidos entregados)</small></p>
+    <div class="table-responsive"><table class="table table-sm table-hover">
+      <thead><tr><th>Fecha</th><th>Cliente</th><th>Pedido</th><th>Estrellas</th><th>Comentario</th></tr></thead><tbody>`;
+  if (rv.length) {
+    rv.forEach(function(r) {
+      var stars = Math.max(0, Math.min(5, Math.round(Number(r.rating) || 0)));
+      body += `<tr><td>${fdate(r.created_at)}</td><td>${esc(r.customer_name)}</td><td>#${esc(r.unique_order_id || r.order_id)}</td>
+        <td style="color:#f9a825;white-space:nowrap">${'&#9733;'.repeat(stars)}${'&#9734;'.repeat(5 - stars)} <small class="text-muted">${esc(Number(r.rating).toFixed(1))}</small></td>
+        <td>${esc(r.comment || '-')}</td></tr>`;
+    });
+  } else {
+    body += '<tr><td colspan="5" class="text-center text-muted">Sin valoraciones</td></tr>';
+  }
+  body += `</tbody></table></div>`;
+  if (rs.reviews_count > rv.length) body += `<small class="text-muted">Mostrando las ${esc(rv.length)} más recientes de ${esc(rs.reviews_count)}.</small>`;
+  body += `</div></div>`;
 }
 %>
 <%- include('./layouts/master', { body, active, pageTitle, user: typeof user !== 'undefined' ? user : null, success: typeof success !== 'undefined' ? success : null, error: typeof error !== 'undefined' ? error : null, message: typeof message !== 'undefined' ? message : null, scripts }) %>

@@ -4,6 +4,7 @@ const bcrypt = require('bcryptjs');
 const otpHelper = require('../helpers/otp');
 const mailer = require('../helpers/mailer');
 const states = require('../helpers/orderStates');
+const { getDeliveryStats } = require('../helpers/deliveryReviews');
 const rules = require('../helpers/orderRules');
 const { emitOrderEvent } = require('../helpers/orderEvents');
 const { releaseDueScheduledOrders } = require('../helpers/scheduledOrders');
@@ -866,6 +867,16 @@ exports.getDeliveryBalance = async (req, res) => {
     res.json({ success: true, balance, closings, payouts });
   } catch (err) {
     console.error('getDeliveryBalance error:', err.message);
+    res.status(500).json({ success: false });
+  }
+};
+
+exports.getDeliveryRating = async (req, res) => {
+  try {
+    const { average, reviews_count } = await getDeliveryStats(req.user.id);
+    res.json({ success: true, average, reviews_count });
+  } catch (err) {
+    console.error('getDeliveryRating error:', err.message);
     res.status(500).json({ success: false });
   }
 };

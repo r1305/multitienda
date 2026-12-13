@@ -16,6 +16,7 @@ const firebaseConfig = require('../../helpers/firebaseConfig');
 const cache = require('../../helpers/cache');
 const { formatAvgRating } = require('../../helpers/restaurantQueries');
 const { listStoreReviews } = require('../../helpers/storeReviews');
+const { getDeliveryStats } = require('../../helpers/deliveryReviews');
 
 const nullIfEmpty = (v) => (v === '' || v == null ? null : v);
 
@@ -80,6 +81,7 @@ exports.dashboard = async (req, res) => {
       topStores,
       activeDelivery,
       settingsRows,
+      deliveryRating,
     ] = await Promise.all([
       q('SELECT COUNT(*) as v FROM orders'),
       q("SELECT COUNT(*) as v FROM orders WHERE orderstatus_id = 5"),
@@ -117,6 +119,7 @@ exports.dashboard = async (req, res) => {
       ORDER BY active_orders DESC, u.name ASC LIMIT 5
     `),
       sequelize.query("SELECT `value` FROM settings WHERE `key` = 'currencySymbol' LIMIT 1").catch(() => [[]]),
+      getDeliveryStats().catch(() => ({ average: '0.0', reviews_count: 0 })),
     ]);
 
     const currency = settingsRows[0]?.length ? settingsRows[0][0].value : '$';
@@ -146,6 +149,7 @@ exports.dashboard = async (req, res) => {
       recentOrders,
       topStores,
       activeDelivery,
+      deliveryRating,
       currency,
       formatOrderElapsed,
       success: req.flash('success')[0],

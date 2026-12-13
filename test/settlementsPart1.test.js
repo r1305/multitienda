@@ -196,7 +196,10 @@ test('vistas admin de caja compilan y renderizan', async () => {
     pendingOrders: [{ id: 1, unique_order_id: 'A1', payable: 30, updated_at: new Date() }],
     closings: [{ id: 1, created_at: new Date(), orders_count: 2, expected_amount: 50, received_amount: 45, difference: -5, note: 'n' }],
     payouts: [{ id: 1, created_at: new Date(), amount: 9.5, reference: 'R', note: null }],
+    ratingStats: { average: '4.5', reviews_count: 1, orders_delivered: 3 },
+    reviews: [{ id: 1, order_id: 5, unique_order_id: 'A5', rating: 4.5, comment: '<i>rapido</i>', created_at: new Date(), customer_name: '<b>Luis</b>' }],
   });
+  assert.ok(html2.includes('Valoraciones') && html2.includes('&lt;b&gt;Luis') && html2.includes('&lt;i&gt;rapido') && !html2.includes('<i>rapido'));
   assert.ok(html2.includes('close-cash') && html2.includes('pay-earnings') && html2.includes('Confirmar cierre'));
 });
 

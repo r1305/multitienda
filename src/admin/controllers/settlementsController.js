@@ -1,6 +1,7 @@
 const { QueryTypes } = require('sequelize');
 const { sequelize } = require('../../models');
 const settlements = require('../../helpers/settlements');
+const { getDeliveryStats, listDeliveryReviews } = require('../../helpers/deliveryReviews');
 const { toPositiveId, DEFAULT_CASH_METHOD } = require('../../helpers/orderRules');
 
 function adminId(req) {
@@ -60,14 +61,16 @@ exports.deliveryAccount = async (req, res) => {
       req.flash('error', 'Repartidor no encontrado');
       return res.redirect('/admin/cash-collections');
     }
-    const [balance, pendingOrders, closings, payouts] = await Promise.all([
+    const [balance, pendingOrders, closings, payouts, ratingStats, reviews] = await Promise.all([
       settlements.getDeliveryBalance(sequelize, id),
       settlements.listPendingCashOrders(sequelize, id),
       settlements.listCashCollections(sequelize, id, 100),
       settlements.listDeliveryPayouts(sequelize, id, 100),
+      getDeliveryStats(id),
+      listDeliveryReviews(id, 100),
     ]);
     res.render('admin/deliveryAccount', {
-      user: req.session.user, guy, balance, pendingOrders, closings, payouts,
+      user: req.session.user, guy, balance, pendingOrders, closings, payouts, ratingStats, reviews,
       success: req.flash('success')[0], error: req.flash('error')[0],
     });
   } catch (err) {
