@@ -32,7 +32,15 @@ fallo() {
   exit 1
 }
 
-[ -f "$ACTIVATE" ] || fallo "no existe $ACTIVATE; revisa APP, CPANEL_USER o NODE_VERSION"
+if [ ! -f "$ACTIVATE" ]; then
+  echo "ERROR: no existe $ACTIVATE" >&2
+  echo "  Valores usados: APP=$APP CPANEL_USER=$CPANEL_USER NODE_VERSION=$NODE_VERSION (repo: $RAIZ)" >&2
+  echo "  APP debe ser la ruta de la app en cPanel relativa a /home/$CPANEL_USER (carpeta de nodevenv), no el dominio." >&2
+  echo "  activate existentes en /home/$CPANEL_USER/nodevenv:" >&2
+  find "/home/$CPANEL_USER/nodevenv" -maxdepth 5 -path '*/bin/activate' 2>/dev/null | sed 's/^/    /' >&2 || true
+  echo "  Reintenta con APP=<ruta> NODE_VERSION=<n> bash redeploy.sh (o sin NODE_VERSION para autodetectar)." >&2
+  exit 1
+fi
 set +u
 source "$ACTIVATE" || fallo "source $ACTIVATE falló."
 set -u
