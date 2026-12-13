@@ -1365,8 +1365,9 @@ exports.editSlider = async (req, res) => {
 
 exports.createSlider = async (req, res) => {
   try {
+    if (!req.file) { req.flash('error', 'Slider requires an image'); return res.redirect('/admin/promo-sliders'); }
     const { name, position_id, size } = req.body;
-    const image = req.file ? await uploadedFileUrl(req.file.filename) : null;
+    const image = await uploadedFileUrl(req.file.filename);
     const url = sliderUrlFromForm(req.body, getAppBasePath());
     await sequelize.query(`INSERT INTO promo_sliders (name, position_id, size, image, url, restaurant_category_id, created_at, updated_at) VALUES (?,?,?,?,?,${SLIDER_CATEGORY_SQL},NOW(),NOW())`, { replacements: [name, position_id||0, size||0, image, url, rules.toPositiveId(req.body.restaurant_category_id)] });
     req.flash('success', 'Slider created');
@@ -1412,25 +1413,6 @@ exports.deleteSlider = async (req, res) => {
       req.flash('success', 'Slider deleted');
     }
   } catch (err) { console.error('[slider]', err && err.message); req.flash('error', 'Error deleting slider'); }
-  res.redirect('/admin/promo-sliders');
-};
-
-exports.createSlide = async (req, res) => {
-  const sliderId = rules.toPositiveId(req.params.id);
-  try {
-    const [rows] = sliderId ? await sequelize.query('SELECT id FROM promo_sliders WHERE id = ? LIMIT 1', { replacements: [sliderId] }) : [[]];
-    if (!rows.length || !req.file) {
-      if (req.file) fs.unlink(req.file.path, () => {});
-      req.flash('error', rows.length ? 'Slide requires an image' : 'Slider not found');
-    } else {
-      const name = String(req.body.name || '').trim().slice(0, 255) || null;
-      const image = await uploadedFileUrl(req.file.filename);
-      const url = sliderUrlFromForm(req.body, getAppBasePath());
-      const sortPosition = parseInt(req.body.sort_position, 10) || 0;
-      await sequelize.query('INSERT INTO slides (name, image, url, sort_position, promo_slider_id, created_at, updated_at) VALUES (?,?,?,?,?,NOW(),NOW())', { replacements: [name, image, url, sortPosition, sliderId] });
-      req.flash('success', 'Slide created');
-    }
-  } catch (err) { sliderSaveFailed(req, err, 'Error creating slide'); }
   res.redirect('/admin/promo-sliders');
 };
 

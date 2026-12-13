@@ -1,7 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 
 function stub(relPath, exports) {
@@ -30,11 +29,6 @@ const sequelize = {
     if (/^SELECT image FROM promo_sliders WHERE id = \?/.test(sql)) return [db.sliders.filter((s) => s.id === r[0])];
     if (/^SELECT \* FROM slides WHERE promo_slider_id = \?/.test(sql)) return [db.slides.filter((s) => s.promo_slider_id === r[0])];
     if (/^SELECT image FROM slides WHERE id = \? AND promo_slider_id = \?/.test(sql)) return [db.slides.filter((s) => s.id === r[0] && s.promo_slider_id === r[1])];
-    if (/^INSERT INTO slides/.test(sql)) {
-      const [name, image, url, sort_position, promo_slider_id] = r;
-      db.slides.push({ id: db.nextId++, name, image, url, sort_position, promo_slider_id });
-      return [undefined, 1];
-    }
     if (/^DELETE FROM slides WHERE id = \? AND promo_slider_id = \?/.test(sql)) {
       db.slides = db.slides.filter((s) => !(s.id === r[0] && s.promo_slider_id === r[1]));
       return [[], 1];
@@ -72,35 +66,6 @@ function fakeReqRes(params = {}, body = {}, file = null) {
   const res = { redirected: null, redirect(url) { this.redirected = url; return this; } };
   return { req, res, flashes };
 }
-
-test('slides: alta asocia el slide a su promo_slider y valida el destino', async () => {
-  reset();
-  const { req, res, flashes } = fakeReqRes({ id: '7' }, { name: ' Oferta ', store_slug: 'pizza', sort_position: '3' }, { filename: 'a.png', path: '/no/existe' });
-  await admin.createSlide(req, res);
-  assert.deepStrictEqual(db.slides, [{ id: 100, name: 'Oferta', image: '/uploads/a.png', url: '/store/pizza', sort_position: 3, promo_slider_id: 7 }]);
-  assert.deepStrictEqual(flashes.success, ['Slide created']);
-  assert.strictEqual(res.redirected, '/admin/promo-sliders');
-});
-
-test('slides: enlace invalido queda sin url y slider inexistente o sin imagen no inserta', async () => {
-  reset();
-  let c = fakeReqRes({ id: '7' }, { url: 'javascript:alert(1)' }, { filename: 'b.png', path: '/no/existe' });
-  await admin.createSlide(c.req, c.res);
-  assert.strictEqual(db.slides[0].url, null);
-
-  const tmp = path.join(os.tmpdir(), `slide-${process.pid}-${Date.now()}.png`);
-  fs.writeFileSync(tmp, 'x');
-  c = fakeReqRes({ id: '999' }, {}, { filename: path.basename(tmp), path: tmp });
-  await admin.createSlide(c.req, c.res);
-  assert.deepStrictEqual(c.flashes.error, ['Slider not found']);
-  await wait(50);
-  assert.strictEqual(fs.existsSync(tmp), false);
-
-  c = fakeReqRes({ id: '7' }, {}, null);
-  await admin.createSlide(c.req, c.res);
-  assert.deepStrictEqual(c.flashes.error, ['Slide requires an image']);
-  assert.strictEqual(db.slides.length, 1);
-});
 
 test('slides: el listado solo trae los slides de su slider', async () => {
   reset();

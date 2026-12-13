@@ -121,3 +121,13 @@ test('slider: un error que no es de esquema en slides se registra y el listado s
   assert.strictEqual(res.rendered.locals.error, undefined);
   assert.deepStrictEqual(res.rendered.locals.sliders[0].slides, []);
 });
+
+test('slider: alta sin imagen se rechaza y no inserta', async () => {
+  db.fail = null;
+  const before = db.inserted.length;
+  const { req, res, flashes } = fakeReqRes({ name: 'Promo', store_slug: 'pizza' }, null);
+  await admin.createSlider(req, res);
+  assert.strictEqual(db.inserted.length, before);
+  assert.deepStrictEqual(flashes.error, ['Slider requires an image']);
+  assert.strictEqual(res.redirected, '/admin/promo-sliders');
+});

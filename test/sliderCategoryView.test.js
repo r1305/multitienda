@@ -42,3 +42,16 @@ test('categorias de slider: muestra los sliders asignados y escapa nombres', asy
   assert.ok(html.includes('/admin/slider/edit/10'));
   assert.ok(html.includes('<th>Sliders</th>'));
 });
+
+test('sliders: un slider es una imagen con destino; sin formulario de slides y con aviso solo si hay heredados', async () => {
+  const withLegacy = [{ id: 10, name: 'Promo', image: '/uploads/a.png', url: '/store/pizza', restaurant_category_id: null, slides: [{ id: 4, name: '<b>x</b>', image: '/uploads/s.png' }] }];
+  let html = await ejs.renderFile(path.join(views, 'sliders.ejs'), { ...common, sliders: withLegacy, categories, stores: [], count: 1 });
+  assert.ok(!html.includes('/slide/create'));
+  assert.ok(html.includes('Destino: /store/pizza'));
+  assert.ok(html.includes('/admin/slider/10/slide/delete/4'));
+  assert.ok(html.includes('Slides heredados'));
+  assert.ok(!html.includes('<b>x</b>'));
+  html = await ejs.renderFile(path.join(views, 'sliders.ejs'), { ...common, sliders, categories, stores: [], count: 2 });
+  assert.ok(!html.includes('Slides heredados'));
+  assert.ok(!html.includes('/slide/'));
+});
