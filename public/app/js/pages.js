@@ -1109,6 +1109,29 @@ const OrderDetailPage = {
 };
 
 // ==================== 15. ADDRESSES ====================
+// Carga Google Maps una sola vez (clave pública en Store.settings.googleApiKey). Rechaza con un mensaje legible.
+let addressMapsPromise = null;
+function loadAddressMaps() {
+  if (addressMapsPromise) return addressMapsPromise;
+  addressMapsPromise = new Promise((resolve, reject) => {
+    const start = () => {
+      const apiKey = Store.settings.googleApiKey;
+      if (!apiKey) { reject(new Error('Mapa no disponible: falta la clave de Google Maps')); return; }
+      if (window.google && window.google.maps) { google.maps.importLibrary('marker').then(resolve, reject); return; }
+      const s = document.createElement('script');
+      s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(apiKey) + '&loading=async&libraries=marker&callback=__addrGmapsLoaded';
+      s.async = true;
+      s.onerror = () => reject(new Error('No se pudo cargar Google Maps'));
+      window.gm_authFailure = () => console.error('[Maps] gm_authFailure: clave invalida, API no habilitada o referrer no permitido');
+      window.__addrGmapsLoaded = () => google.maps.importLibrary('marker').then(resolve, reject);
+      document.head.appendChild(s);
+    };
+    if (Object.keys(Store.settings).length) start();
+    else window.addEventListener('app:settings-ready', start, { once: true });
+  }).catch((e) => { addressMapsPromise = null; throw e; });
+  return addressMapsPromise;
+}
+
 const AddressesPage = {
   template: `
     <div class="page" style="background:var(--white);min-height:100vh">
@@ -1128,27 +1151,161 @@ const AddressesPage = {
         <div style="padding:16px">
           <div style="font-size:14px;font-weight:600;margin-bottom:12px">Agregar dirección</div>
           <form @submit.prevent="saveAddr">
-            <input v-model="newAddr.address" placeholder="Dirección" required style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;font-size:14px">
+            <button type="button" @click="useMyLocation" :disabled="busy" style="width:100%;padding:10px;border:1px solid var(--primary);border-radius:8px;background:none;color:var(--primary);font-size:14px;font-weight:600;margin-bottom:8px"><i class="fas fa-crosshairs"></i> Usar mi ubicación actual</button>
+            <div v-show="mapReady">
+              <div ref="addrMap" style="width:100%;height:220px;border-radius:8px;margin-bottom:4px"></div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Toca el mapa o arrastra el pin para fijar la ubicación exacta.</div>
+            </div>
+            <div v-if="mapNote" style="font-size:12px;color:var(--muted);margin-bottom:8px">{{mapNote}}</div>
+            <div v-if="coords" style="font-size:12px;color:#2e7d32;margin-bottom:8px">{{coordsLabel}}. Si editas el texto, se buscará la ubicación de la nueva dirección.</div>
+            <input :value="newAddr.address" @input="onAddressInput($event.target.value)" placeholder="Escribe tu dirección" required style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;font-size:14px">
+            <template v-if="!coords">
+              <div v-for="s in suggestions" :key="s.place_id" @click="!busy && pickSuggestion(s)" style="display:flex;align-items:center;gap:10px;padding:8px 4px;cursor:pointer">
+                <i class="fas fa-map-marker-alt" style="color:var(--muted)"></i>
+                <div><div style="font-size:14px">{{s.main_text || s.description}}</div><div v-if="s.secondary_text" style="font-size:12px;color:var(--muted)">{{s.secondary_text}}</div></div>
+              </div>
+            </template>
             <div style="display:flex;gap:8px;margin-bottom:8px">
               <input v-model="newAddr.house" placeholder="Casa/Depto" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:14px">
               <input v-model="newAddr.tag" placeholder="Etiqueta" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:14px">
             </div>
-            <button type="submit" class="btn-primary" :disabled="saving">{{saving ? 'Guardando...' : 'Guardar'}}</button>
+            <div v-if="error" style="font-size:13px;color:#e53935;margin-bottom:8px">{{error}}</div>
+            <button type="submit" class="btn-primary" :disabled="busy || !newAddr.address.trim()">{{saving ? 'Guardando...' : 'Guardar'}}</button>
           </form>
         </div>
       </template>
     </div>`,
   components: { AppHeader },
   setup() { return { Store }; },
-  data() { return { addresses: [], loading: false, saving: false, defaultId: null, newAddr: { address: '', house: '', tag: '' } }; },
+  data() { return { addresses: [], loading: false, saving: false, defaultId: null, newAddr: { address: '', house: '', tag: '' }, coords: null, coordsLabel: '', suggestions: [], pending: 0, error: '', mapReady: false, mapNote: '' }; },
+  computed: { busy() { return this.saving || this.pending > 0; } },
   async mounted() {
     if (!Store.isLoggedIn) return this.$router.push('/login');
     this.loading = true;
     this.defaultId = Store.user.default_address_id || null;
     try { this.addresses = await API.getAddresses(Store.user.id, Store.user.auth_token) || []; } catch(e) {}
     this.loading = false;
+    await this.$nextTick();
+    this.initMap();
   },
+  beforeUnmount() { this._gone = true; clearTimeout(this._suggestTimer); },
   methods: {
+    async initMap() {
+      try {
+        await loadAddressMaps();
+        if (this._gone) return;
+        this.mapReady = true;
+        await this.$nextTick();
+        const el = this.$refs.addrMap;
+        if (!el) return;
+        const loc = Store.location && AddressPin.pinCoordinates(Number(Store.location.lat), Number(Store.location.lng));
+        this._map = Vue.markRaw(new google.maps.Map(el, { zoom: loc ? 15 : 11, center: loc || { lat: -12.0464, lng: -77.0428 }, mapId: Store.settings.googleMapId || 'DEMO_MAP_ID', disableDefaultUI: true, zoomControl: true, gestureHandling: 'cooperative' }));
+        this._map.addListener('click', (e) => { if (e.latLng) this.pickPin(e.latLng.lat(), e.latLng.lng()); });
+        this.syncPin(true);
+      } catch (e) {
+        this.mapReady = false;
+        this.mapNote = String((e && e.message) || 'Mapa no disponible') + '. Puedes escribir la dirección, elegir una sugerencia o usar tu ubicación actual.';
+      }
+    },
+    syncPin(center) {
+      if (!this._map) return;
+      const c = this.coords;
+      if (!c) { if (this._pin) this._pin.map = null; return; }
+      const pos = { lat: c.lat, lng: c.lng };
+      if (!this._pin) {
+        this._pin = Vue.markRaw(new google.maps.marker.AdvancedMarkerElement({ map: this._map, position: pos, gmpDraggable: true, title: 'Arrastra para ajustar' }));
+        this._pin.addListener('dragend', () => {
+          const p = this._pin.position;
+          if (p) this.pickPin(typeof p.lat === 'function' ? p.lat() : p.lat, typeof p.lng === 'function' ? p.lng() : p.lng);
+        });
+      } else { this._pin.position = pos; this._pin.map = this._map; }
+      if (center) { this._map.setCenter(pos); this._map.setZoom(17); }
+    },
+    onAddressInput(v) {
+      this.newAddr.address = v;
+      this.coords = null;
+      this.coordsLabel = '';
+      this.error = '';
+      this.syncPin();
+      clearTimeout(this._suggestTimer);
+      const q = v.trim();
+      if (q.length < 3) { this.suggestions = []; return; }
+      this._suggestTimer = setTimeout(() => this.loadSuggestions(q), 400);
+    },
+    async loadSuggestions(q) {
+      const near = Store.location;
+      let list = [];
+      try { const r = await API.addressSuggestions(q, near && near.lat, near && near.lng); list = Array.isArray(r) ? r : []; } catch(e) {}
+      if (this._gone || this.coords || this.newAddr.address.trim() !== q) return;
+      this.suggestions = list;
+    },
+    async reverseGeocode(c) {
+      try { const r = await API.coordinateToAddress(c.lat, c.lng); return typeof r === 'string' ? r : ''; } catch(e) { return ''; }
+    },
+    async pickSuggestion(s) {
+      this.error = '';
+      const origin = this.newAddr.address;
+      const before = this.coords;
+      this.pending++;
+      try {
+        let p = null;
+        try { p = await API.placeCoordinates(s.place_id); } catch(e) {}
+        if (!AddressPin.isCurrentResult(origin, this.newAddr.address, before, this.coords)) return;
+        const c = p && AddressPin.pinCoordinates(Number(p.latitude), Number(p.longitude));
+        if (c) {
+          this.coords = c;
+          this.coordsLabel = 'Ubicación tomada de la sugerencia';
+          this.newAddr.address = s.description;
+          this.suggestions = [];
+          this.syncPin(true);
+        } else this.error = 'No se pudo obtener la ubicación de esa sugerencia. Prueba con otra.';
+      } finally { this.pending--; }
+    },
+    async pickPin(lat, lng) {
+      const c = AddressPin.pinCoordinates(lat, lng);
+      if (!c) { this.error = 'Ese punto no es una ubicación válida. Toca otro lugar del mapa.'; this.syncPin(); return; }
+      this.error = '';
+      this.coords = c;
+      this.coordsLabel = 'Ubicación marcada en el mapa';
+      this.suggestions = [];
+      this.syncPin();
+      const origin = this.newAddr.address;
+      this.pending++;
+      try {
+        const found = await this.reverseGeocode(c);
+        if (!AddressPin.isCurrentResult(origin, this.newAddr.address, c, this.coords)) return;
+        const out = AddressPin.pinAddressOutcome(found, this.newAddr.address);
+        this.newAddr.address = out.address;
+        this.error = out.error;
+      } finally { this.pending--; }
+    },
+    async useMyLocation() {
+      this.error = '';
+      const origin = this.newAddr.address;
+      const before = this.coords;
+      this.pending++;
+      try {
+        const pos = await window.obtenerPosicion();
+        const c = AddressPin.pinCoordinates(pos.latitude, pos.longitude);
+        if (!c) { this.error = 'No se pudo obtener una ubicación válida. Inténtalo de nuevo.'; return; }
+        const found = (await this.reverseGeocode(c)).trim();
+        if (!AddressPin.isCurrentResult(origin, this.newAddr.address, before, this.coords)) return;
+        this.suggestions = [];
+        if (found) {
+          this.coords = c;
+          this.coordsLabel = 'Ubicación GPS capturada';
+          this.newAddr.address = found;
+        } else {
+          this.coords = null;
+          this.coordsLabel = '';
+          this.newAddr.address = '';
+          this.error = 'No se pudo obtener la dirección de tu ubicación. Escríbela o elige una sugerencia.';
+        }
+        this.syncPin(true);
+      } catch (e) {
+        this.error = AddressPin.gpsErrorText(e);
+      } finally { this.pending--; }
+    },
     async setDefault(a) {
       try { await API.setDefaultAddress(Store.user.id, a.id, Store.user.auth_token); this.defaultId = a.id; Store.setLocation({ lat: parseFloat(a.latitude), lng: parseFloat(a.longitude), address: a.address }); } catch(e) {}
     },
@@ -1157,14 +1314,26 @@ const AddressesPage = {
       try { await API.deleteAddress(Store.user.id, id, Store.user.auth_token); this.addresses = this.addresses.filter(a => a.id !== id); } catch(e) {}
     },
     async saveAddr() {
+      const address = this.newAddr.address.trim();
+      if (!address) return;
       this.saving = true;
-      const loc = Store.location || { lat: 0, lng: 0 };
+      this.error = '';
       try {
-        await API.saveAddress(Store.user.id, Store.user.auth_token, loc.lat, loc.lng, this.newAddr.address, this.newAddr.house, this.newAddr.tag);
+        let c = this.coords;
+        if (!c) {
+          try { const r = await API.addressToCoordinate(address); c = r && AddressPin.pinCoordinates(Number(r.latitude), Number(r.longitude)); } catch(e) {}
+        }
+        if (!c) { this.error = 'No se pudo ubicar la dirección. Elige una sugerencia, marca el punto en el mapa o usa tu ubicación actual.'; return; }
+        await API.saveAddress(Store.user.id, Store.user.auth_token, c.lat, c.lng, address, this.newAddr.house, this.newAddr.tag);
         this.newAddr = { address: '', house: '', tag: '' };
+        this.coords = null;
+        this.coordsLabel = '';
+        this.suggestions = [];
+        this.syncPin();
         this.addresses = await API.getAddresses(Store.user.id, Store.user.auth_token) || [];
-      } catch(e) {}
-      this.saving = false;
+      } catch(e) {
+        this.error = (e && e.message) || 'No se pudo guardar la dirección.';
+      } finally { this.saving = false; }
     }
   }
 };
