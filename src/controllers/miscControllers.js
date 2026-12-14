@@ -129,7 +129,7 @@ exports.saveAddress = async (req, res) => {
       user_id: req.user.id,
       address: address.trim().slice(0, 500),
       house: text(house, 100),
-      tag: text(tag, 50),
+      tag: text(tag, 100),
       latitude: coords ? coords.lat : null,
       longitude: coords ? coords.lng : null,
     });

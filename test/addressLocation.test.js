@@ -251,3 +251,10 @@ test('placeCoordinates valida place_id y devuelve coordenadas', async () => {
     assert.deepStrictEqual(ok.body, { latitude: -12.05, longitude: -77.04, address: 'Av. Lima 123, Lima' });
   });
 });
+
+test('saveAddress guarda nombre o referencia libre en tag y lo limita a 100 caracteres', async () => {
+  const res = fakeRes();
+  await controller.saveAddress(req({ address: 'Av. Lima 1', tag: `  Casa de mamá ${'x'.repeat(200)}` }), res);
+  assert.strictEqual(created[created.length - 1].tag.length, 100);
+  assert.ok(created[created.length - 1].tag.startsWith('Casa de mamá'));
+});

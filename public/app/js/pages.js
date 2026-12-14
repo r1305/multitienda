@@ -1167,7 +1167,7 @@ const AddressesPage = {
             </template>
             <div style="display:flex;gap:8px;margin-bottom:8px">
               <input v-model="newAddr.house" placeholder="Casa/Depto" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:14px">
-              <input v-model="newAddr.tag" placeholder="Etiqueta" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:14px">
+              <input v-model="newAddr.tag" placeholder="Nombre o referencia (ej. Casa de mamá, Oficina Juan)" maxlength="100" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:14px">
             </div>
             <div v-if="error" style="font-size:13px;color:#e53935;margin-bottom:8px">{{error}}</div>
             <button type="submit" class="btn-primary" :disabled="busy || !newAddr.address.trim()">{{saving ? 'Guardando...' : 'Guardar'}}</button>

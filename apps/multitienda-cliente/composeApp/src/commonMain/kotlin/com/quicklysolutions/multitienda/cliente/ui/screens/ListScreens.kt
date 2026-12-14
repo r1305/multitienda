@@ -263,7 +263,7 @@ fun AddressesScreen() {
                     }
                     Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
                         Field(house, { house = it }, "Casa / Depto", Modifier.weight(1f))
-                        Field(tag, { tag = it }, app.t("addressTagPlaceholder", "Etiqueta"), Modifier.weight(1f))
+                        Field(tag, { tag = it.take(100) }, "Nombre o referencia (ej. Casa de mamá)", Modifier.weight(1f))
                     }
                     ErrorText(error)
                     Button(
