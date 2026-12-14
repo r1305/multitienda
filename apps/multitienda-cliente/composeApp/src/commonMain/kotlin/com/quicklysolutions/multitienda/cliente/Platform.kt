@@ -1,6 +1,7 @@
 package com.quicklysolutions.multitienda.cliente
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import io.ktor.client.HttpClient
 
 interface KeyValueStore {
@@ -25,3 +26,6 @@ interface PlatformServices {
 
 @Composable
 expect fun PlatformBackHandler(enabled: Boolean, onBack: () -> Unit)
+
+@Composable
+expect fun AddressMap(pin: Pair<Double, Double>?, center: Pair<Double, Double>?, enabled: Boolean, onPick: (Double, Double) -> Unit, modifier: Modifier)

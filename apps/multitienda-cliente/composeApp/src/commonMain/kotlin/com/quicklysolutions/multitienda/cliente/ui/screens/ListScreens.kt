@@ -2,10 +2,13 @@ package com.quicklysolutions.multitienda.cliente.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -36,9 +39,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.quicklysolutions.multitienda.cliente.AddressMap
 import com.quicklysolutions.multitienda.cliente.LocationResult
 import com.quicklysolutions.multitienda.cliente.Screen
 import com.quicklysolutions.multitienda.cliente.data.AddressDto
@@ -47,6 +53,7 @@ import com.quicklysolutions.multitienda.cliente.data.AppNotification
 import com.quicklysolutions.multitienda.cliente.data.PlaceSuggestion
 import com.quicklysolutions.multitienda.cliente.domain.isSameAddressInput
 import com.quicklysolutions.multitienda.cliente.domain.isUsableCoordinate
+import com.quicklysolutions.multitienda.cliente.domain.pinCoordinates
 import com.quicklysolutions.multitienda.cliente.domain.formatDate
 import com.quicklysolutions.multitienda.cliente.ui.AppBar
 import com.quicklysolutions.multitienda.cliente.ui.EmptyBox
@@ -84,6 +91,7 @@ fun AddressesScreen() {
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var toDelete by remember { mutableStateOf<AddressDto?>(null) }
+    var mapTouched by remember { mutableStateOf(false) }
 
     LaunchedEffect(typed) {
         val q = typed.trim()
@@ -123,12 +131,37 @@ fun AddressesScreen() {
         }
     }
 
+    fun pickPin(lat: Double, lng: Double) {
+        val c = pinCoordinates(lat, lng) ?: run { error = "Ese punto no es una ubicación válida. Toca otro lugar del mapa."; return }
+        scope.launch {
+            busy = true; error = null
+            coords = c
+            coordsLabel = "Ubicación marcada en el mapa"
+            suggestions = emptyList()
+            val origin = address
+            try {
+                val found = try {
+                    app.api.coordinateToAddress(c.first, c.second)
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    ""
+                }
+                if (!isSameAddressInput(origin, address) || coords != c) return@launch
+                if (found.isNotBlank()) address = found
+                else if (address.isBlank()) error = "No se pudo obtener la dirección de ese punto. Escríbela y vuelve a marcar el punto en el mapa."
+            } finally {
+                busy = false
+            }
+        }
+    }
+
     Column(Modifier.fillMaxSize()) {
         AppBar(app.t("accountManageAddress", "Mis direcciones"), onBack = { app.nav.pop() })
         if (!app.isLoggedIn) { LoginPrompt("Inicia sesión para ver tus direcciones"); return@Column }
         LoadView(load) { list ->
             val defaultId = app.user?.defaultAddressId
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState(), enabled = !mapTouched)) {
                 if (list.isEmpty()) Text("No tienes direcciones guardadas", Modifier.padding(16.dp), color = Color.Gray)
                 list.forEach { a ->
                     Row(
@@ -197,6 +230,21 @@ fun AddressesScreen() {
                         },
                         enabled = !busy,
                     ) { Icon(Icons.Default.MyLocation, null); Text("  Usar mi ubicación actual") }
+                    AddressMap(
+                        pin = coords,
+                        center = app.location?.let { it.lat to it.lng },
+                        enabled = !busy,
+                        onPick = ::pickPin,
+                        modifier = Modifier.fillMaxWidth().height(220.dp).pointerInput(Unit) {
+                            awaitEachGesture {
+                                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                mapTouched = true
+                                do { val e = awaitPointerEvent(PointerEventPass.Initial) } while (e.changes.any { it.pressed })
+                                mapTouched = false
+                            }
+                        },
+                    )
+                    Text("Toca el mapa o arrastra el pin para fijar la ubicación exacta.", fontSize = 12.sp, color = Color.Gray)
                     if (coords != null) Text("$coordsLabel. Si editas el texto, se buscará la ubicación de la nueva dirección.", fontSize = 12.sp, color = Color(0xFF2E7D32))
                     Field(address, {
                         address = it

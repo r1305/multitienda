@@ -17,6 +17,7 @@ val localProps = Properties().apply {
 val apiBaseUrl: String = localProps.getProperty("api.baseUrl")
     ?: providers.gradleProperty("apiBaseUrl").orNull
     ?: "http://10.0.2.2:3001/api"
+val mapsApiKey: String = localProps.getProperty("MAPS_API_KEY")?.trim().orEmpty()
 
 kotlin {
     androidTarget {
@@ -43,6 +44,8 @@ kotlin {
             implementation(libs.androidx.core.ktx)
             implementation(libs.kotlinx.coroutines.android)
             implementation(libs.ktor.client.okhttp)
+            implementation(libs.maps.compose)
+            implementation(libs.play.services.maps)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
@@ -54,7 +57,7 @@ kotlin {
 
 android {
     namespace = "com.quicklysolutions.multitienda.cliente"
-    compileSdk = 35
+    compileSdk = 36
     buildToolsVersion = "35.0.0"
 
     defaultConfig {
@@ -64,6 +67,8 @@ android {
         versionCode = 1
         versionName = "1.0.0"
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
+        buildConfigField("Boolean", "HAS_MAPS_KEY", mapsApiKey.isNotEmpty().toString())
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
     }
     buildFeatures { buildConfig = true }
     compileOptions {

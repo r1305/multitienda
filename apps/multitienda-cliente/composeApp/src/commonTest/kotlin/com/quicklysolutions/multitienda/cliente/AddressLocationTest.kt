@@ -6,6 +6,7 @@ import com.quicklysolutions.multitienda.cliente.data.ApiJson
 import com.quicklysolutions.multitienda.cliente.data.MultitiendaApi
 import com.quicklysolutions.multitienda.cliente.domain.isSameAddressInput
 import com.quicklysolutions.multitienda.cliente.domain.isUsableCoordinate
+import com.quicklysolutions.multitienda.cliente.domain.pinCoordinates
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandler
@@ -97,6 +98,24 @@ class AddressLocationTest {
         assertFalse(isUsableCoordinate(0.0, -180.5))
         assertFalse(isUsableCoordinate(0.0, 0.0))
         assertFalse(isUsableCoordinate(Double.NaN, 10.0))
+    }
+
+    @Test
+    fun pinDefinesCoordinatesOnlyWhenUsable() {
+        assertEquals(-12.0464 to -77.0428, pinCoordinates(-12.0464, -77.0428))
+        assertNull(pinCoordinates(0.0, 0.0))
+        assertNull(pinCoordinates(91.0, -77.0))
+        assertNull(pinCoordinates(Double.NaN, -77.0))
+    }
+
+    @Test
+    fun reverseGeocodeSendsPinCoordinates() = runTest {
+        var seen: HttpRequestData? = null
+        val text = api { req -> seen = req; respond("\"Av. Lima 123, Lima\"", HttpStatusCode.OK, json) }.coordinateToAddress(-12.0464, -77.0428)
+        assertEquals("https://x.com/api/coordinate-to-address", seen!!.url.toString())
+        assertEquals("-12.0464", seen.bodyJson()["lat"]!!.jsonPrimitive.content)
+        assertEquals("-77.0428", seen.bodyJson()["lng"]!!.jsonPrimitive.content)
+        assertEquals("Av. Lima 123, Lima", text)
     }
 
     @Test
