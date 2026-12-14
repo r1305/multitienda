@@ -14,6 +14,17 @@ function scheduleLabel(o) {
   return [clean(o.schedule_date), clean(o.schedule_slot)].filter(Boolean).join(' ');
 }
 
+function soStatusClass(id) {
+  if ([5, 7, 13, 14].includes(id)) return 'so-badge-success';
+  if (id === 6) return 'so-badge-danger';
+  if ([3, 4].includes(id)) return 'so-badge-delivery';
+  if (id === 12) return 'so-badge-prep';
+  if ([1, 8, 10].includes(id)) return 'so-badge-warn';
+  return 'so-badge-info';
+}
+
+function soCssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
 function positive(v) { return parseFloat(v) > 0; }
 function fmtDate(d) {
   const t = d ? new Date(d) : null;
@@ -52,8 +63,8 @@ function mapDot(map, position, title, color, kind) {
   el.setAttribute('role', 'img');
   el.setAttribute('aria-label', title);
   el.title = title;
-  el.style.cssText = 'width:36px;height:36px;border-radius:50%;border:2px solid #fff;box-sizing:border-box;box-shadow:0 1px 4px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;background:' + color;
-  el.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths[kind] + '</svg>';
+  el.style.cssText = 'width:36px;height:36px;border-radius:50%;border:2px solid var(--so-surface);box-sizing:border-box;box-shadow:0 1px 4px var(--so-shadow);display:flex;align-items:center;justify-content:center;color:var(--so-surface);background:' + color;
+  el.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths[kind] + '</svg>';
   return Vue.markRaw(new google.maps.marker.AdvancedMarkerElement({ position, map, title, content: el }));
 }
 
@@ -79,7 +90,7 @@ const StoreOrderAlerts = (() => {
     if (!prompt) {
       prompt = document.createElement('button');
       prompt.type = 'button';
-      prompt.style.cssText = 'position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;padding:12px;border:none;border-radius:10px;background:#ff5722;color:#fff;font-weight:600;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.25)';
+      prompt.className = 'so-sound-prompt';
       document.body.appendChild(prompt);
     }
     prompt.textContent = text;
@@ -218,20 +229,20 @@ const StoreOwnerSession = {
 const StoreOwnerLoginPage = {
   setup() { return { Store }; },
   template: `
-    <div class="page" style="background:var(--white);min-height:100vh">
-      <div style="padding:40px 16px;text-align:center">
-        <i class="fas fa-store" style="font-size:50px;color:var(--primary);margin-bottom:16px"></i>
-        <h2 style="font-size:20px;margin-bottom:4px">Mi Tienda</h2>
-        <p style="color:var(--muted);font-size:13px;margin-bottom:30px">Panel de administración de tu tienda</p>
+    <div class="page so-login">
+      <div class="so-login-head">
+        <i class="fas fa-store"></i>
+        <h2>Mi Tienda</h2>
+        <p>Panel de administración de tu tienda</p>
       </div>
-      <div style="padding:0 16px">
-        <div v-if="error" style="background:#ffebee;color:#c62828;padding:10px;border-radius:8px;font-size:13px;margin-bottom:16px">{{error}}</div>
+      <div class="so-login-body">
+        <div v-if="error" class="so-msg so-msg-err" role="alert">{{error}}</div>
         <form @submit.prevent="doLogin">
-          <div style="margin-bottom:14px"><input v-model="email" type="email" placeholder="Email" required style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:15px"></div>
-          <div style="margin-bottom:14px"><input v-model="password" type="password" placeholder="Contraseña" required style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:15px"></div>
-          <button type="submit" class="btn-primary" :disabled="loading">{{loading ? 'Cargando...' : 'Iniciar Sesión'}}</button>
+          <input class="so-input" v-model="email" type="email" placeholder="Correo" aria-label="Correo" required>
+          <input class="so-input" v-model="password" type="password" placeholder="Contraseña" aria-label="Contraseña" required>
+          <button type="submit" class="so-btn so-btn-primary so-btn-block" :disabled="loading">{{loading ? 'Cargando…' : 'Iniciar sesión'}}</button>
         </form>
-        <div style="text-align:center;margin-top:20px"><router-link to="/" style="color:var(--muted);font-size:13px"><i class="fas fa-arrow-left"></i> Volver a la app</router-link></div>
+        <div class="so-login-back"><router-link to="/"><i class="fas fa-arrow-left"></i> Volver a la app</router-link></div>
       </div>
     </div>`,
   data() { return { email: '', password: '', error: '', loading: false }; },
@@ -260,23 +271,23 @@ const StoreOwnerDashboardPage = {
     <div class="so-layout">
       <nav class="so-sidebar">
         <div class="so-sidebar-brand"><i class="fas fa-store"></i> Mi Tienda</div>
-        <router-link to="/store-owner/dashboard" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</router-link>
+        <router-link to="/store-owner/dashboard" class="active"><i class="fas fa-tachometer-alt"></i> Panel</router-link>
         <router-link to="/store-owner/orders"><i class="fas fa-receipt"></i> Pedidos</router-link>
         <router-link to="/store-owner/menu"><i class="fas fa-box"></i> Productos</router-link>
-        <router-link to="/store-owner/categories"><i class="fas fa-list"></i> Categorias</router-link>
-        <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Addons</router-link>
+        <router-link to="/store-owner/categories"><i class="fas fa-list"></i> Categorías</router-link>
+        <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Complementos</router-link>
         <router-link to="/store-owner/coupons"><i class="fas fa-ticket-alt"></i> Cupones</router-link>
         <router-link to="/store-owner/earnings"><i class="fas fa-chart-line"></i> Ganancias</router-link>
         <router-link to="/store-owner/reviews"><i class="fas fa-star"></i> Valoraciones</router-link>
         <router-link to="/store-owner/history"><i class="fas fa-history"></i> Historial</router-link>
-        <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Settings</router-link>
-        <a @click="logout" style="cursor:pointer"><i class="fas fa-sign-out-alt"></i> Salir</a>
-        <a @click="Store.toggleTheme()" style="cursor:pointer"><i :class="Store.theme==='dark'?'fas fa-sun':'fas fa-moon'"></i> {{Store.theme==='dark'?'Modo Claro':'Modo Oscuro'}}</a>
+        <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Configuración</router-link>
+        <a @click="logout"><i class="fas fa-sign-out-alt"></i> Salir</a>
+        <a @click="Store.toggleTheme()"><i :class="Store.theme==='dark'?'fas fa-sun':'fas fa-moon'"></i> {{Store.theme==='dark'?'Modo claro':'Modo oscuro'}}</a>
       </nav>
       <div class="so-main">
         <div class="so-topbar">
-          <span class="so-topbar-title">Dashboard</span>
-          <span style="font-size:12px;color:var(--muted)">{{store.name}}</span>
+          <span class="so-topbar-title">Panel</span>
+          <span class="so-status"><span class="so-dot" :class="isOpen ? 'is-open' : 'is-closed'" aria-hidden="true"></span>{{store.name || 'Mi Tienda'}} · {{isOpen ? 'Abierto' : 'Cerrado'}}</span>
         </div>
         <div class="so-bottom-nav">
           <router-link to="/store-owner/dashboard" class="active"><i class="fas fa-home"></i><span>Inicio</span></router-link>
@@ -286,33 +297,60 @@ const StoreOwnerDashboardPage = {
         </div>
         <div v-if="loading" class="loading"><div class="spinner"></div></div>
         <template v-else>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-            <div><h2 style="font-size:20px;font-weight:700;margin:0">{{store.name || 'Mi Tienda'}}</h2><p style="font-size:13px;color:var(--muted);margin:4px 0 0">{{store.address || ''}}</p></div>
-            <button class="so-btn" :class="(store.is_open !== undefined ? store.is_open : store.is_active)?'so-btn-success':'so-btn-danger'" @click="toggleStatus()">{{(store.is_open !== undefined ? store.is_open : store.is_active) ? 'Abierto' : 'Cerrado'}}</button>
+          <div class="so-card">
+            <div v-if="newOrder" class="so-new-order">
+              <div>
+                <div class="so-new-order-label">Pedido nuevo por aceptar</div>
+                <div class="so-new-order-id">#{{newOrder.unique_order_id}}</div>
+                <div class="so-meta">{{newOrder.orderitems ? newOrder.orderitems.length : 0}} productos<template v-if="deliveryTypeLabel(newOrder)"> · {{deliveryTypeLabel(newOrder)}}</template></div>
+              </div>
+              <div class="so-new-order-side">
+                <div class="so-new-order-total">{{Store.formatPrice(newOrder.total)}}</div>
+                <button class="so-btn so-btn-primary" @click="acceptNew" :disabled="accepting">{{accepting ? 'Aceptando' : 'Aceptar pedido'}}</button>
+              </div>
+            </div>
+            <div v-else class="so-quiet">No hay pedidos por aceptar</div>
+            <div v-if="newOrder && moreNew > 0" class="so-new-order-more"><router-link to="/store-owner/orders">{{moreNew === 1 ? '1 pedido más por aceptar' : moreNew + ' pedidos más por aceptar'}}</router-link></div>
+            <div v-if="acceptError" class="so-new-order-more so-bad" role="alert">{{acceptError}}</div>
           </div>
           <div class="so-stats">
-            <div class="so-stat"><div class="so-stat-value" style="color:var(--primary)">{{stats.todayOrders}}</div><div class="so-stat-label">Pedidos hoy</div></div>
-            <div class="so-stat"><div class="so-stat-value" style="color:#4caf50">{{Store.formatPrice(stats.todayEarnings)}}</div><div class="so-stat-label">Ganancias hoy</div></div>
-            <div class="so-stat"><div class="so-stat-value" style="color:#ff9800">{{stats.pendingOrders}}</div><div class="so-stat-label">Pendientes</div></div>
+            <div class="so-stat"><div class="so-stat-value">{{stats.todayOrders}}</div><div class="so-stat-label">Pedidos hoy</div></div>
+            <div class="so-stat"><div class="so-stat-value">{{Store.formatPrice(stats.todayEarnings)}}</div><div class="so-stat-label">Ganancias hoy</div></div>
+            <div class="so-stat"><div class="so-stat-value">{{stats.pendingOrders}}</div><div class="so-stat-label">Pendientes</div></div>
           </div>
           <div class="so-card">
-            <div class="so-card-header">Accesos rapidos</div>
-            <div class="so-card-body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">
-              <router-link to="/store-owner/orders" class="so-btn so-btn-primary" style="justify-content:center"><i class="fas fa-receipt"></i> Pedidos</router-link>
-              <router-link to="/store-owner/menu" class="so-btn so-btn-outline" style="justify-content:center"><i class="fas fa-box"></i> Productos</router-link>
-              <router-link to="/store-owner/categories" class="so-btn so-btn-outline" style="justify-content:center"><i class="fas fa-list"></i> Categorias</router-link>
-              <router-link to="/store-owner/addons" class="so-btn so-btn-outline" style="justify-content:center"><i class="fas fa-puzzle-piece"></i> Addons</router-link>
-        <router-link to="/store-owner/coupons"><i class="fas fa-ticket-alt"></i> Cupones</router-link>
-              <router-link to="/store-owner/earnings" class="so-btn so-btn-outline" style="justify-content:center"><i class="fas fa-chart-line"></i> Ganancias</router-link>
+            <div class="so-card-header"><span>Hoy en {{store.name || 'Mi Tienda'}}<span v-if="store.address" class="so-meta"> · {{store.address}}</span></span><button class="so-btn so-btn-sm" :class="isOpen ? 'so-btn-outline' : 'so-btn-primary'" @click="toggleStatus()">{{isOpen ? 'Cerrar tienda' : 'Abrir tienda'}}</button></div>
+            <div class="so-card-body so-actions">
+              <router-link to="/store-owner/orders" class="so-btn so-btn-outline">Pedidos</router-link>
+              <router-link to="/store-owner/menu" class="so-btn so-btn-outline">Productos</router-link>
+              <router-link to="/store-owner/categories" class="so-btn so-btn-outline">Categorías</router-link>
+              <router-link to="/store-owner/addons" class="so-btn so-btn-outline">Complementos</router-link>
+              <router-link to="/store-owner/coupons" class="so-btn so-btn-outline">Cupones</router-link>
+              <router-link to="/store-owner/earnings" class="so-btn so-btn-outline">Ganancias</router-link>
             </div>
           </div>
         </template>
       </div>
     </div>`,
-  setup() { return { Store }; },
-  data() { return { loading: true, store: {}, stats: { todayOrders: 0, todayEarnings: 0, pendingOrders: 0 } }; },
-  mounted() { if (!localStorage.getItem('storeOwnerToken')) { this.$router.push('/store-owner'); return; } PushNotifications.registerForContext(); this.loadDashboard(); },
+  setup() { return { Store, deliveryTypeLabel }; },
+  data() { return { loading: true, store: {}, orders: [], accepting: false, acceptError: '', stats: { todayOrders: 0, todayEarnings: 0, pendingOrders: 0 } }; },
+  computed: {
+    isOpen() { return !!(this.store.is_open !== undefined ? this.store.is_open : this.store.is_active); },
+    toAccept() { return this.orders.filter(o => o.orderstatus_id === 1).sort((a, b) => a.id - b.id); },
+    newOrder() { return this.toAccept[0] || null; },
+    moreNew() { return Math.max(0, this.toAccept.length - 1); }
+  },
+  mounted() { if (!localStorage.getItem('storeOwnerToken')) { this.$router.push('/store-owner'); return; } PushNotifications.registerForContext(); this._onNewOrders = () => this.loadOrders(); window.addEventListener('store-owner:new-orders', this._onNewOrders); this.loadDashboard(); this.loadOrders(); },
+  beforeUnmount() { if (this._onNewOrders) window.removeEventListener('store-owner:new-orders', this._onNewOrders); },
   methods: {
+    async loadOrders() { try { const token = localStorage.getItem('storeOwnerToken'); const res = await API.post('/store-owner/get-orders', { token }); this.orders = Array.isArray(res) ? res : (res.data || []); } catch (e) {} },
+    async acceptNew() {
+      if (!this.newOrder || this.accepting) return;
+      this.accepting = true; this.acceptError = '';
+      try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/accept-order', { token, order_id: this.newOrder.id }); } catch (e) { this.acceptError = e.message || 'No se pudo aceptar el pedido'; }
+      await this.loadOrders();
+      this.accepting = false;
+    },
     async loadDashboard() {
       try {
         const token = localStorage.getItem('storeOwnerToken');
@@ -341,18 +379,18 @@ const StoreOwnerOrdersPage = {
     <div class="so-layout">
       <nav class="so-sidebar">
         <div class="so-sidebar-brand"><i class="fas fa-store"></i> Mi Tienda</div>
-        <router-link to="/store-owner/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</router-link>
+        <router-link to="/store-owner/dashboard"><i class="fas fa-tachometer-alt"></i> Panel</router-link>
         <router-link to="/store-owner/orders" class="active"><i class="fas fa-receipt"></i> Pedidos</router-link>
         <router-link to="/store-owner/menu"><i class="fas fa-box"></i> Productos</router-link>
-        <router-link to="/store-owner/categories"><i class="fas fa-list"></i> Categorias</router-link>
-        <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Addons</router-link>
+        <router-link to="/store-owner/categories"><i class="fas fa-list"></i> Categorías</router-link>
+        <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Complementos</router-link>
         <router-link to="/store-owner/coupons"><i class="fas fa-ticket-alt"></i> Cupones</router-link>
         <router-link to="/store-owner/earnings"><i class="fas fa-chart-line"></i> Ganancias</router-link>
         <router-link to="/store-owner/reviews"><i class="fas fa-star"></i> Valoraciones</router-link>
         <router-link to="/store-owner/history"><i class="fas fa-history"></i> Historial</router-link>
-        <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Settings</router-link>
-        <a @click="logout" style="cursor:pointer"><i class="fas fa-sign-out-alt"></i> Salir</a>
-        <a @click="Store.toggleTheme()" style="cursor:pointer"><i :class="Store.theme==='dark'?'fas fa-sun':'fas fa-moon'"></i> {{Store.theme==='dark'?'Modo Claro':'Modo Oscuro'}}</a>
+        <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Configuración</router-link>
+        <a @click="logout"><i class="fas fa-sign-out-alt"></i> Salir</a>
+        <a @click="Store.toggleTheme()"><i :class="Store.theme==='dark'?'fas fa-sun':'fas fa-moon'"></i> {{Store.theme==='dark'?'Modo claro':'Modo oscuro'}}</a>
       </nav>
       <div class="so-main">
         <div class="so-topbar">
@@ -364,23 +402,23 @@ const StoreOwnerOrdersPage = {
           <router-link to="/store-owner/menu"><i class="fas fa-box"></i><span>Productos</span></router-link>
           <router-link to="/store-owner/earnings"><i class="fas fa-chart-line"></i><span>Ganancias</span></router-link>
         </div>
-        <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+        <div class="so-tabs">
           <button v-for="tab in tabs" :key="tab.id" class="so-btn so-btn-sm" :class="activeTab===tab.id?'so-btn-primary':'so-btn-outline'" @click="activeTab=tab.id">{{tab.label}}</button>
         </div>
         <div v-if="loading" class="loading"><div class="spinner"></div></div>
         <template v-else>
-          <div v-if="!filteredOrders.length" style="text-align:center;padding:40px;color:var(--muted)"><i class="fas fa-receipt" style="font-size:36px;margin-bottom:12px;display:block"></i><p>Sin pedidos</p></div>
-          <div class="so-card" v-for="o in filteredOrders" :key="o.id" style="cursor:pointer" @click="$router.push('/store-owner/order/'+o.id)">
-            <div class="so-card-body" style="display:flex;justify-content:space-between;align-items:center">
+          <div v-if="!filteredOrders.length" class="so-empty"><p>Sin pedidos</p></div>
+          <div class="so-card so-card-link" v-for="o in filteredOrders" :key="o.id" @click="$router.push('/store-owner/order/'+o.id)">
+            <div class="so-card-body so-row">
               <div>
-                <strong style="font-size:14px">#{{o.unique_order_id}}</strong>
-                <div style="font-size:12px;color:var(--muted);margin-top:2px">{{o.orderitems ? o.orderitems.length : 0}} items</div>
-                <div v-if="deliveryTypeLabel(o)" style="font-size:12px;color:var(--muted);margin-top:2px"><i :class="o.delivery_type==2?'fas fa-store':'fas fa-motorcycle'"></i> {{deliveryTypeLabel(o)}}</div>
-                <div v-if="scheduleLabel(o)" style="font-size:12px;color:#ff9800;margin-top:2px"><i class="fas fa-clock"></i> Programado: {{scheduleLabel(o)}}</div>
+                <strong>#{{o.unique_order_id}}</strong>
+                <div class="so-meta">{{o.orderitems ? o.orderitems.length : 0}} productos</div>
+                <div v-if="deliveryTypeLabel(o)" class="so-meta"><i :class="o.delivery_type==2?'fas fa-store':'fas fa-motorcycle'"></i> {{deliveryTypeLabel(o)}}</div>
+                <div v-if="scheduleLabel(o)" class="so-meta so-meta-warn"><i class="fas fa-clock"></i> Programado: {{scheduleLabel(o)}}</div>
               </div>
-              <div style="text-align:right">
+              <div class="so-right">
                 <span class="so-badge" :class="statusClass(o.orderstatus_id)">{{statusText(o.orderstatus_id)}}</span>
-                <div style="font-size:14px;font-weight:600;margin-top:4px">{{Store.formatPrice(o.total)}}</div>
+                <div class="so-amount">{{Store.formatPrice(o.total)}}</div>
               </div>
             </div>
           </div>
@@ -401,8 +439,8 @@ const StoreOwnerOrdersPage = {
   methods: {
     async loadOrders() { try { const token = localStorage.getItem('storeOwnerToken'); const [res, past] = await Promise.all([API.post('/store-owner/get-orders', { token }), API.post('/store-owner/get-past-orders', { token })]); this.orders = Array.isArray(res) ? res : (res.data || []); this.pastOrders = Array.isArray(past) ? past : (past.data || []); } catch(e) {} this.syncRealtime(); this.loading = false; },
     syncRealtime() { if (!window.OrderRealtime) return; const ids = (this.orders || []).map(o => o.unique_order_id).filter(Boolean).sort(); const key = ids.join(','); if (key === this._rtKey) return; this._rtKey = key; if (this._stopRealtime) this._stopRealtime(); this._stopRealtime = OrderRealtime.watch(ids, () => this.loadOrders()); },
-    statusText(id) { return {1:'Nuevo',2:'Aceptado',3:'En delivery',4:'En camino',5:'Entregado',6:'Cancelado',7:'Listo para recojo',8:'Pago pendiente',10:'Programado',11:'Confirmado',12:'En preparacion',13:'Listo para recojo',14:'Pedido recogido'}[id] || ''; },
-    statusClass(id) { return [5,7,13,14].includes(id)?'so-badge-success':[6].includes(id)?'so-badge-danger':'so-badge-info'; }
+    statusText(id) { return {1:'Nuevo',2:'Aceptado',3:'En delivery',4:'En camino',5:'Entregado',6:'Cancelado',7:'Listo para recojo',8:'Pago pendiente',10:'Programado',11:'Confirmado',12:'En preparación',13:'Listo para recojo',14:'Pedido recogido'}[id] || ''; },
+    statusClass(id) { return soStatusClass(id); }
   }
 };
 
@@ -412,40 +450,40 @@ const StoreOwnerOrderDetailPage = {
     <div class="so-layout">
       <nav class="so-sidebar">
         <div class="so-sidebar-brand"><i class="fas fa-store"></i> Mi Tienda</div>
-        <router-link to="/store-owner/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</router-link>
+        <router-link to="/store-owner/dashboard"><i class="fas fa-tachometer-alt"></i> Panel</router-link>
         <router-link to="/store-owner/orders" class="active"><i class="fas fa-receipt"></i> Pedidos</router-link>
         <router-link to="/store-owner/menu"><i class="fas fa-box"></i> Productos</router-link>
-        <router-link to="/store-owner/categories"><i class="fas fa-list"></i> Categorias</router-link>
-        <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Addons</router-link>
+        <router-link to="/store-owner/categories"><i class="fas fa-list"></i> Categorías</router-link>
+        <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Complementos</router-link>
         <router-link to="/store-owner/coupons"><i class="fas fa-ticket-alt"></i> Cupones</router-link>
         <router-link to="/store-owner/earnings"><i class="fas fa-chart-line"></i> Ganancias</router-link>
         <router-link to="/store-owner/reviews"><i class="fas fa-star"></i> Valoraciones</router-link>
         <router-link to="/store-owner/history"><i class="fas fa-history"></i> Historial</router-link>
-        <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Settings</router-link>
-        <a @click="logout" style="cursor:pointer"><i class="fas fa-sign-out-alt"></i> Salir</a>
-        <a @click="Store.toggleTheme()" style="cursor:pointer"><i :class="Store.theme==='dark'?'fas fa-sun':'fas fa-moon'"></i> {{Store.theme==='dark'?'Modo Claro':'Modo Oscuro'}}</a>
+        <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Configuración</router-link>
+        <a @click="logout"><i class="fas fa-sign-out-alt"></i> Salir</a>
+        <a @click="Store.toggleTheme()"><i :class="Store.theme==='dark'?'fas fa-sun':'fas fa-moon'"></i> {{Store.theme==='dark'?'Modo claro':'Modo oscuro'}}</a>
       </nav>
       <div class="so-main">
-        <div class="so-topbar">
-          <button style="background:none;border:none;font-size:18px" @click="$router.back()"><i class="fas fa-arrow-left"></i></button>
+        <div class="so-topbar so-topbar-left">
+          <button class="so-icon-btn" aria-label="Volver" @click="$router.back()"><i class="fas fa-arrow-left"></i></button>
           <span class="so-topbar-title">Pedido #{{order ? order.unique_order_id : ''}}</span>
         </div>
         <div v-if="loading" class="loading"><div class="spinner"></div></div>
         <template v-else-if="order">
-          <div style="text-align:center;margin-bottom:16px">
-            <span class="so-badge" :class="statusClass(order.orderstatus_id)" style="font-size:13px;padding:6px 14px">{{statusText(order.orderstatus_id)}}</span>
-            <div v-if="deliveryTypeLabel(order)" style="font-size:13px;color:var(--muted);margin-top:8px"><i :class="order.delivery_type==2?'fas fa-store':'fas fa-motorcycle'"></i> {{deliveryTypeLabel(order)}}</div>
-            <div v-if="scheduleLabel(order)" style="font-size:13px;color:#ff9800;margin-top:8px"><i class="fas fa-clock"></i> Programado: {{scheduleLabel(order)}}</div>
+          <div class="so-status-head">
+            <span class="so-badge so-badge-lg" :class="statusClass(order.orderstatus_id)">{{statusText(order.orderstatus_id)}}</span>
+            <div v-if="deliveryTypeLabel(order)" class="so-meta"><i :class="order.delivery_type==2?'fas fa-store':'fas fa-motorcycle'"></i> {{deliveryTypeLabel(order)}}</div>
+            <div v-if="scheduleLabel(order)" class="so-meta so-meta-warn"><i class="fas fa-clock"></i> Programado: {{scheduleLabel(order)}}</div>
           </div>
           <div class="so-card" v-if="order.customer">
             <div class="so-card-header">Cliente</div>
             <div class="so-card-body">
               <div class="so-form-row">
-                <div><strong style="font-size:12px;color:var(--muted)">Nombre</strong><p style="margin:4px 0 0;font-size:14px">{{order.customer.name || '-'}}</p></div>
-                <div><strong style="font-size:12px;color:var(--muted)">Telefono</strong><p style="margin:4px 0 0;font-size:14px"><a v-if="order.customer.phone" :href="'tel:'+order.customer.phone">{{order.customer.phone}}</a><span v-else>-</span></p></div>
-                <div><strong style="font-size:12px;color:var(--muted)">Correo</strong><p style="margin:4px 0 0;font-size:14px;word-break:break-all"><a v-if="order.customer.email" :href="'mailto:'+order.customer.email">{{order.customer.email}}</a><span v-else>-</span></p></div>
-                <div><strong style="font-size:12px;color:var(--muted)">Pedidos en tu tienda</strong><p style="margin:4px 0 0;font-size:14px">{{order.customer.total_orders}} ({{order.customer.delivered_orders}} entregados)</p></div>
-                <div v-if="order.customer.created_at"><strong style="font-size:12px;color:var(--muted)">Cliente desde</strong><p style="margin:4px 0 0;font-size:14px">{{fmtDate(order.customer.created_at)}}</p></div>
+                <div><span class="so-field-label">Nombre</span><p class="so-field-value">{{order.customer.name || '-'}}</p></div>
+                <div><span class="so-field-label">Teléfono</span><p class="so-field-value"><a v-if="order.customer.phone" :href="'tel:'+order.customer.phone">{{order.customer.phone}}</a><span v-else>-</span></p></div>
+                <div><span class="so-field-label">Correo</span><p class="so-field-value"><a v-if="order.customer.email" :href="'mailto:'+order.customer.email">{{order.customer.email}}</a><span v-else>-</span></p></div>
+                <div><span class="so-field-label">Pedidos en tu tienda</span><p class="so-field-value">{{order.customer.total_orders}} ({{order.customer.delivered_orders}} entregados)</p></div>
+                <div v-if="order.customer.created_at"><span class="so-field-label">Cliente desde</span><p class="so-field-value">{{fmtDate(order.customer.created_at)}}</p></div>
               </div>
             </div>
           </div>
@@ -453,15 +491,15 @@ const StoreOwnerOrderDetailPage = {
             <div class="so-card-header">Entrega</div>
             <div class="so-card-body">
               <div class="so-form-row">
-                <div><strong style="font-size:12px;color:var(--muted)">Tipo</strong><p style="margin:4px 0 0;font-size:14px">{{deliveryTypeLabel(order) || (order.delivery_type==2?'Recojo en tienda':'Entrega a domicilio')}}</p></div>
-                <div><strong style="font-size:12px;color:var(--muted)">Pedido realizado</strong><p style="margin:4px 0 0;font-size:14px">{{fmtDate(order.created_at)}}</p></div>
+                <div><span class="so-field-label">Tipo</span><p class="so-field-value">{{deliveryTypeLabel(order) || (order.delivery_type==2?'Recojo en tienda':'Entrega a domicilio')}}</p></div>
+                <div><span class="so-field-label">Pedido realizado</span><p class="so-field-value">{{fmtDate(order.created_at)}}</p></div>
                 <template v-if="order.delivery_address">
-                  <div><strong style="font-size:12px;color:var(--muted)">Direccion</strong><p style="margin:4px 0 0;font-size:14px">{{order.delivery_address.address || '-'}}</p></div>
-                  <div v-if="order.delivery_address.house||order.delivery_address.tag"><strong style="font-size:12px;color:var(--muted)">Casa / referencia</strong><p style="margin:4px 0 0;font-size:14px">{{[order.delivery_address.tag, order.delivery_address.house].filter(Boolean).join(' - ')}}</p></div>
-                  <div v-if="order.distance"><strong style="font-size:12px;color:var(--muted)">Distancia</strong><p style="margin:4px 0 0;font-size:14px">{{order.distance}} km</p></div>
+                  <div><span class="so-field-label">Dirección</span><p class="so-field-value">{{order.delivery_address.address || '-'}}</p></div>
+                  <div v-if="order.delivery_address.house||order.delivery_address.tag"><span class="so-field-label">Casa / referencia</span><p class="so-field-value">{{[order.delivery_address.tag, order.delivery_address.house].filter(Boolean).join(' - ')}}</p></div>
+                  <div v-if="order.distance"><span class="so-field-label">Distancia</span><p class="so-field-value">{{order.distance}} km</p></div>
                 </template>
               </div>
-              <div v-if="order.order_comment" style="margin-top:12px;background:#fff3e0;padding:10px;border-radius:6px;font-size:13px"><i class="fas fa-comment" style="color:#ff9800;margin-right:6px"></i>{{order.order_comment}}</div>
+              <div v-if="order.order_comment" class="so-note">{{order.order_comment}}</div>
             </div>
           </div>
           <div class="so-card" v-if="order.delivery_address">
@@ -469,27 +507,27 @@ const StoreOwnerOrderDetailPage = {
             <div class="so-card-body">
               <template v-if="order.delivery_guy">
                 <div class="so-form-row">
-                  <div><strong style="font-size:12px;color:var(--muted)">Nombre</strong><p style="margin:4px 0 0;font-size:14px">{{order.delivery_guy.name || '-'}}</p></div>
-                  <div><strong style="font-size:12px;color:var(--muted)">Telefono</strong><p style="margin:4px 0 0;font-size:14px"><a v-if="order.delivery_guy.phone" :href="'tel:'+order.delivery_guy.phone">{{order.delivery_guy.phone}}</a><span v-else>-</span></p></div>
-                  <div v-if="order.delivery_guy.vehicle_type||order.delivery_guy.vehicle_number"><strong style="font-size:12px;color:var(--muted)">Vehiculo</strong><p style="margin:4px 0 0;font-size:14px">{{[order.delivery_guy.vehicle_type, order.delivery_guy.vehicle_number].filter(Boolean).join(' - ')}}</p></div>
-                  <div v-if="[3,4].includes(order.orderstatus_id)"><strong style="font-size:12px;color:var(--muted)">Ubicacion</strong><p style="margin:4px 0 0;font-size:14px">{{driverSeenText}}</p></div>
+                  <div><span class="so-field-label">Nombre</span><p class="so-field-value">{{order.delivery_guy.name || '-'}}</p></div>
+                  <div><span class="so-field-label">Teléfono</span><p class="so-field-value"><a v-if="order.delivery_guy.phone" :href="'tel:'+order.delivery_guy.phone">{{order.delivery_guy.phone}}</a><span v-else>-</span></p></div>
+                  <div v-if="order.delivery_guy.vehicle_type||order.delivery_guy.vehicle_number"><span class="so-field-label">Vehículo</span><p class="so-field-value">{{[order.delivery_guy.vehicle_type, order.delivery_guy.vehicle_number].filter(Boolean).join(' - ')}}</p></div>
+                  <div v-if="[3,4].includes(order.orderstatus_id)"><span class="so-field-label">Ubicación</span><p class="so-field-value">{{driverSeenText}}</p></div>
                 </div>
               </template>
-              <p v-else style="margin:0;font-size:14px;color:var(--muted)">Aun no hay repartidor asignado.</p>
-              <div v-if="mapEnabled" style="margin-top:14px">
-                <div id="storeOrderMap" style="width:100%;height:300px;border-radius:10px;background:var(--bg)"></div>
-                <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px"><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#4caf50;margin-right:4px"></span>Tienda</span><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#2196f3;margin-right:4px"></span>Entrega</span><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff5722;margin-right:4px"></span>Repartidor</span></div>
-                <div v-if="mapMsg" style="font-size:12px;color:var(--muted);margin-top:6px">{{mapMsg}}</div>
+              <p v-else class="so-muted">Aún no hay repartidor asignado</p>
+              <div v-if="mapEnabled" class="so-sub">
+                <div id="storeOrderMap" class="so-map"></div>
+                <div class="so-legend"><span><i class="store"></i>Tienda</span><span><i class="home"></i>Entrega</span><span><i class="driver"></i>Repartidor</span></div>
+                <div v-if="mapMsg" class="so-meta">{{mapMsg}}</div>
               </div>
             </div>
           </div>
           <div class="so-card">
-            <div class="so-card-header">Items del pedido</div>
-            <div class="so-card-body" style="padding:0">
+            <div class="so-card-header">Productos del pedido</div>
+            <div class="so-card-body so-flush">
               <table class="so-table">
-                <thead><tr><th>Item</th><th>Cant</th><th>Precio</th></tr></thead>
+                <thead><tr><th>Item</th><th class="so-num">Cantidad</th><th class="so-num">Precio</th></tr></thead>
                 <tbody>
-                  <tr v-for="item in order.orderitems" :key="item.id"><td>{{item.name}}<div v-for="a in (item.order_item_addons||[])" :key="a.id" style="font-size:12px;color:var(--muted)">+ {{a.addon_category_name ? a.addon_category_name + ': ' : ''}}{{a.addon_name}}</div></td><td>{{item.quantity}}</td><td>{{Store.formatPrice(item.price * item.quantity)}}</td></tr>
+                  <tr v-for="item in order.orderitems" :key="item.id"><td>{{item.name}}<div v-for="a in (item.order_item_addons||[])" :key="a.id" class="so-meta">+ {{a.addon_category_name ? a.addon_category_name + ': ' : ''}}{{a.addon_name}}</div></td><td class="so-num">{{item.quantity}}</td><td class="so-num">{{Store.formatPrice(item.price * item.quantity)}}</td></tr>
                 </tbody>
               </table>
             </div>
@@ -499,41 +537,41 @@ const StoreOwnerOrderDetailPage = {
             <div class="so-card-body">
               <table class="so-table">
                 <tbody>
-                  <tr v-if="positive(order.sub_total)"><td>Subtotal</td><td style="text-align:right">{{Store.formatPrice(order.sub_total)}}</td></tr>
-                  <tr v-if="positive(order.delivery_charge)"><td>Envio</td><td style="text-align:right">{{Store.formatPrice(order.delivery_charge)}}</td></tr>
-                  <tr v-if="positive(order.restaurant_charge)"><td>Cargo de la tienda</td><td style="text-align:right">{{Store.formatPrice(order.restaurant_charge)}}</td></tr>
-                  <tr v-if="positive(order.coupon_amount)"><td>Cupon {{order.coupon_name}}</td><td style="text-align:right">-{{Store.formatPrice(order.coupon_amount)}}</td></tr>
-                  <tr v-if="positive(order.tip_amount)"><td>Propina</td><td style="text-align:right">{{Store.formatPrice(order.tip_amount)}}</td></tr>
-                  <tr v-if="positive(order.wallet_amount)"><td>Pagado con billetera</td><td style="text-align:right">{{Store.formatPrice(order.wallet_amount)}}</td></tr>
-                  <tr><td style="font-weight:600">Total</td><td style="text-align:right;font-weight:600">{{Store.formatPrice(order.total)}}</td></tr>
-                  <tr><td>Metodo de pago</td><td style="text-align:right">{{order.payment_mode || 'COD'}}</td></tr>
-                  <tr v-if="positive(order.cash_change_amount)"><td>Cliente paga con</td><td style="text-align:right">{{Store.formatPrice(order.cash_change_amount)}}</td></tr>
+                  <tr v-if="positive(order.sub_total)"><td>Subtotal</td><td class="so-num">{{Store.formatPrice(order.sub_total)}}</td></tr>
+                  <tr v-if="positive(order.delivery_charge)"><td>Envío</td><td class="so-num">{{Store.formatPrice(order.delivery_charge)}}</td></tr>
+                  <tr v-if="positive(order.restaurant_charge)"><td>Cargo de la tienda</td><td class="so-num">{{Store.formatPrice(order.restaurant_charge)}}</td></tr>
+                  <tr v-if="positive(order.coupon_amount)"><td>Cupón {{order.coupon_name}}</td><td class="so-num">-{{Store.formatPrice(order.coupon_amount)}}</td></tr>
+                  <tr v-if="positive(order.tip_amount)"><td>Propina</td><td class="so-num">{{Store.formatPrice(order.tip_amount)}}</td></tr>
+                  <tr v-if="positive(order.wallet_amount)"><td>Pagado con billetera</td><td class="so-num">{{Store.formatPrice(order.wallet_amount)}}</td></tr>
+                  <tr><td class="so-strong">Total</td><td class="so-num so-strong">{{Store.formatPrice(order.total)}}</td></tr>
+                  <tr><td>Método de pago</td><td class="so-num">{{order.payment_mode || 'COD'}}</td></tr>
+                  <tr v-if="positive(order.cash_change_amount)"><td>Cliente paga con</td><td class="so-num">{{Store.formatPrice(order.cash_change_amount)}}</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <button v-if="order.orderstatus_id===1" class="so-btn so-btn-success" style="flex:1" @click="acceptOrder" :disabled="actionLoading"><i class="fas fa-check"></i> Aceptar</button>
-            <button v-if="order.orderstatus_id===10" class="so-btn so-btn-success" style="flex:1" @click="confirmScheduled" :disabled="actionLoading"><i class="fas fa-check"></i> Confirmar programado</button>
-            <button v-if="order.orderstatus_id===2" class="so-btn so-btn-primary" style="flex:1" @click="markPreparing" :disabled="actionLoading"><i class="fas fa-fire"></i> En preparacion</button>
-            <button v-if="(order.orderstatus_id===2||order.orderstatus_id===12)&&order.delivery_type===2" class="so-btn so-btn-primary" style="flex:1" @click="markReady" :disabled="actionLoading"><i class="fas fa-box"></i> Listo para Recoger</button>
-            <button v-if="order.orderstatus_id===7&&order.delivery_type===2" class="so-btn so-btn-success" style="flex:1" @click="markPickedUp" :disabled="actionLoading"><i class="fas fa-hand-holding"></i> Pedido recogido</button>
-            <button v-if="order.orderstatus_id===14&&order.delivery_type===2" class="so-btn so-btn-success" style="flex:1" @click="markCompleted" :disabled="actionLoading"><i class="fas fa-check-double"></i> Pedido entregado</button>
+          <div class="so-actions">
+            <button v-if="order.orderstatus_id===1" class="so-btn so-btn-primary" @click="acceptOrder" :disabled="actionLoading"><i class="fas fa-check"></i> Aceptar</button>
+            <button v-if="order.orderstatus_id===10" class="so-btn so-btn-primary" @click="confirmScheduled" :disabled="actionLoading"><i class="fas fa-check"></i> Confirmar programado</button>
+            <button v-if="order.orderstatus_id===2" class="so-btn so-btn-primary" @click="markPreparing" :disabled="actionLoading"><i class="fas fa-fire"></i> En preparación</button>
+            <button v-if="(order.orderstatus_id===2||order.orderstatus_id===12)&&order.delivery_type===2" class="so-btn so-btn-primary" style="flex:1" @click="markReady" :disabled="actionLoading"><i class="fas fa-box"></i> Listo para recoger</button>
+            <button v-if="order.orderstatus_id===7&&order.delivery_type===2" class="so-btn so-btn-primary" @click="markPickedUp" :disabled="actionLoading"><i class="fas fa-hand-holding"></i> Pedido recogido</button>
+            <button v-if="order.orderstatus_id===14&&order.delivery_type===2" class="so-btn so-btn-primary" @click="markCompleted" :disabled="actionLoading"><i class="fas fa-check-double"></i> Pedido entregado</button>
             <button v-if="[2,3,12].includes(order.orderstatus_id)&&order.delivery_type===1&&!order.ready_at" class="so-btn so-btn-primary" style="flex:1" @click="markDeliveryReady" :disabled="actionLoading"><i class="fas fa-box"></i> Listo para recojo</button>
-            <button v-if="[1,2,10,11,12].includes(order.orderstatus_id)&&!order.ready_at" class="so-btn so-btn-danger" style="flex:1" @click="showCancelModal=true" :disabled="actionLoading"><i class="fas fa-times"></i> {{[1,10,11].includes(order.orderstatus_id)?'Rechazar':'Cancelar'}}</button>
+            <button v-if="[1,2,10,11,12].includes(order.orderstatus_id)&&!order.ready_at" class="so-btn so-btn-danger" @click="showCancelModal=true" :disabled="actionLoading"><i class="fas fa-times"></i> {{[1,10,11].includes(order.orderstatus_id)?'Rechazar':'Cancelar'}}</button>
           </div>
           <div v-if="showCancelModal" class="so-modal" @click.self="closeCancelModal">
             <div class="so-modal-content" role="dialog" aria-modal="true">
               <div class="so-modal-title">{{[1,10,11].includes(order.orderstatus_id)?'Rechazar pedido':'Cancelar pedido'}}</div>
-              <p style="font-size:14px;margin-bottom:16px">{{[1,10,11].includes(order.orderstatus_id)?'Seguro que quieres rechazar este pedido?':'Seguro que quieres cancelar este pedido?'}} Esta accion no se puede deshacer.</p>
-              <div style="display:flex;gap:10px;flex-wrap:wrap">
-                <button class="so-btn so-btn-danger" style="flex:1;justify-content:center" @click="cancelOrder" :disabled="actionLoading"><i class="fas fa-times"></i> {{actionLoading?'Procesando...':([1,10,11].includes(order.orderstatus_id)?'Si, rechazar':'Si, cancelar')}}</button>
-                <button class="so-btn so-btn-outline" style="flex:1;justify-content:center" @click="closeCancelModal" :disabled="actionLoading">Volver</button>
+              <p class="so-field-value">{{[1,10,11].includes(order.orderstatus_id)?'¿Seguro que quieres rechazar este pedido?':'¿Seguro que quieres cancelar este pedido?'}} Esta acción no se puede deshacer.</p>
+              <div class="so-actions">
+                <button class="so-btn so-btn-danger" @click="cancelOrder" :disabled="actionLoading"><i class="fas fa-times"></i> {{actionLoading?'Procesando':([1,10,11].includes(order.orderstatus_id)?'Sí, rechazar':'Sí, cancelar')}}</button>
+                <button class="so-btn so-btn-outline" @click="closeCancelModal" :disabled="actionLoading">Volver</button>
               </div>
             </div>
           </div>
-          <div v-if="successMsg" style="margin-top:12px;background:#e8f5e9;color:#2e7d32;padding:10px;border-radius:8px;font-size:13px;text-align:center">{{successMsg}}</div>
-          <div v-if="errorMsg" style="margin-top:12px;background:#ffebee;color:#c62828;padding:10px;border-radius:8px;font-size:13px;text-align:center">{{errorMsg}}</div>
+          <div v-if="successMsg" class="so-msg so-msg-ok">{{successMsg}}</div>
+          <div v-if="errorMsg" class="so-msg so-msg-err">{{errorMsg}}</div>
         </template>
       </div>
     </div>`,
@@ -543,9 +581,9 @@ const StoreOwnerOrderDetailPage = {
     mapEnabled() { const o = this.order; return !!(o && o.delivery_address && (o.delivery_address.lat !== null || (o.store_location && o.store_location.lat !== null))); },
     driverSeenText() {
       const g = this.order && this.order.delivery_guy;
-      if (!g || g.lat === null) return 'Sin ubicacion reciente';
+      if (!g || g.lat === null) return 'Sin ubicación reciente';
       const min = g.updated_at ? Math.max(0, Math.round((Date.now() - g.updated_at) / 60000)) : null;
-      return min === null ? 'Ubicacion disponible' : (min < 1 ? 'Actualizada hace instantes' : 'Actualizada hace ' + min + ' min');
+      return min === null ? 'Ubicación disponible' : (min < 1 ? 'Actualizada hace instantes' : 'Actualizada hace ' + min + ' min');
     },
     trackable() { const o = this.order; return !!(o && o.delivery_address && o.delivery_guy && [3, 4].includes(o.orderstatus_id)); }
   },
@@ -581,9 +619,9 @@ const StoreOwnerOrderDetailPage = {
           ? Vue.markRaw(new google.maps.marker.AdvancedMarkerElement({ position: pos, map: this._map, title, content: window.motoIcon(color, title) }))
           : mapDot(this._map, pos, title, color, kind);
       };
-      put('store', st, 'Tienda', '#4caf50', 'store');
-      put('home', loc, 'Direccion de entrega', '#2196f3', 'home');
-      put('driver', g, 'Repartidor', '#ff5722', 'driver');
+      put('store', st, 'Tienda', soCssVar('--so-ok'), 'store');
+      put('home', loc, 'Dirección de entrega', soCssVar('--so-info'), 'home');
+      put('driver', g, 'Repartidor', soCssVar('--so-accent'), 'driver');
       if (!this._fitted || (ok(g) && !this._fittedDriver)) {
         const pts = [st, loc, g].filter(ok);
         if (pts.length === 1) { this._map.setCenter({ lat: pts[0].lat, lng: pts[0].lng }); this._map.setZoom(15); }
@@ -597,17 +635,17 @@ const StoreOwnerOrderDetailPage = {
         if (ok(g)) this._fittedDriver = true;
       }
     },
-    async acceptOrder() { this.actionLoading = true; this.errorMsg = ''; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/accept-order', { token, order_id: this.order.id }); this.order.orderstatus_id = 2; this.successMsg = 'Pedido aceptado!'; } catch(e) { this.errorMsg = e.message || 'No se pudo aceptar el pedido'; await this.loadOrder(); } this.actionLoading = false; },
+    async acceptOrder() { this.actionLoading = true; this.errorMsg = ''; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/accept-order', { token, order_id: this.order.id }); this.order.orderstatus_id = 2; this.successMsg = 'Pedido aceptado'; } catch(e) { this.errorMsg = e.message || 'No se pudo aceptar el pedido'; await this.loadOrder(); } this.actionLoading = false; },
     async confirmScheduled() { this.actionLoading = true; this.errorMsg = ''; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/confirm-scheduled-order', { token, order_id: this.order.id }); await this.loadOrder(); this.successMsg = 'Pedido programado confirmado'; } catch(e) { this.errorMsg = e.message || 'No se pudo confirmar el pedido'; await this.loadOrder(); } this.actionLoading = false; },
-    async markPreparing() { this.actionLoading = true; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/mark-order-preparing', { token, order_id: this.order.id }); this.order.orderstatus_id = 12; this.successMsg = 'Pedido en preparacion'; } catch(e) {} this.actionLoading = false; },
-    async markReady() { this.actionLoading = true; this.errorMsg = ''; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/mark-selfpickup-order-ready', { token, order_id: this.order.id }); this.order.orderstatus_id = 7; this.successMsg = 'Marcado como listo!'; } catch(e) { this.errorMsg = e.message || 'No se pudo marcar como listo'; await this.loadOrder(); } this.actionLoading = false; },
+    async markPreparing() { this.actionLoading = true; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/mark-order-preparing', { token, order_id: this.order.id }); this.order.orderstatus_id = 12; this.successMsg = 'Pedido en preparación'; } catch(e) {} this.actionLoading = false; },
+    async markReady() { this.actionLoading = true; this.errorMsg = ''; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/mark-selfpickup-order-ready', { token, order_id: this.order.id }); this.order.orderstatus_id = 7; this.successMsg = 'Marcado como listo'; } catch(e) { this.errorMsg = e.message || 'No se pudo marcar como listo'; await this.loadOrder(); } this.actionLoading = false; },
     async markPickedUp() { this.actionLoading = true; this.successMsg = ''; this.errorMsg = ''; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/mark-selfpickup-order-picked-up', { token, order_id: this.order.id }); this.order.orderstatus_id = 14; this.successMsg = 'Pedido recogido. Avisamos al cliente'; } catch(e) { this.errorMsg = e.message || 'No se pudo marcar como recogido'; await this.loadOrder(); } this.actionLoading = false; },
     async markCompleted() { this.actionLoading = true; this.successMsg = ''; this.errorMsg = ''; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/mark-selfpickup-order-completed', { token, order_id: this.order.id }); this.order.orderstatus_id = 5; this.successMsg = 'Pedido entregado. Avisamos al cliente'; } catch(e) { this.errorMsg = e.message || 'No se pudo marcar como entregado'; await this.loadOrder(); } this.actionLoading = false; },
     async markDeliveryReady() { this.actionLoading = true; this.successMsg = ''; this.errorMsg = ''; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/mark-order-ready', { token, order_id: this.order.id }); if (this.order.orderstatus_id !== 3) this.order.orderstatus_id = 13; this.order.ready_at = new Date().toISOString(); this.successMsg = 'Avisamos al cliente y al repartidor'; } catch(e) { this.errorMsg = e.message || 'No se pudo marcar como listo'; await this.loadOrder(); } this.actionLoading = false; },
     closeCancelModal() { if (!this.actionLoading) this.showCancelModal = false; },
     async cancelOrder() { this.actionLoading = true; this.errorMsg = ''; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/cancel-order', { token, order_id: this.order.id }); this.order.orderstatus_id = 6; this.successMsg = 'Pedido rechazado'; } catch(e) { this.errorMsg = e.message || 'No se pudo rechazar el pedido'; await this.loadOrder(); } this.actionLoading = false; this.showCancelModal = false; },
-    statusText(id) { return {1:'Nuevo',2:'Aceptado',3:'En delivery',4:'En camino',5:'Entregado',6:'Cancelado',7:'Listo para recojo',8:'Pago pendiente',10:'Programado',11:'Confirmado',12:'En preparacion',13:'Listo para recojo',14:'Pedido recogido'}[id] || ''; },
-    statusClass(id) { return [5,7,13,14].includes(id)?'so-badge-success':[6].includes(id)?'so-badge-danger':'so-badge-info'; }
+    statusText(id) { return {1:'Nuevo',2:'Aceptado',3:'En delivery',4:'En camino',5:'Entregado',6:'Cancelado',7:'Listo para recojo',8:'Pago pendiente',10:'Programado',11:'Confirmado',12:'En preparación',13:'Listo para recojo',14:'Pedido recogido'}[id] || ''; },
+    statusClass(id) { return soStatusClass(id); }
   }
 };
 
@@ -617,18 +655,18 @@ const StoreOwnerHistoryPage = {
     <div class="so-layout">
       <nav class="so-sidebar">
         <div class="so-sidebar-brand"><i class="fas fa-store"></i> Mi Tienda</div>
-        <router-link to="/store-owner/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</router-link>
+        <router-link to="/store-owner/dashboard"><i class="fas fa-tachometer-alt"></i> Panel</router-link>
         <router-link to="/store-owner/orders"><i class="fas fa-receipt"></i> Pedidos</router-link>
         <router-link to="/store-owner/menu"><i class="fas fa-box"></i> Productos</router-link>
-        <router-link to="/store-owner/categories"><i class="fas fa-list"></i> Categorias</router-link>
-        <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Addons</router-link>
+        <router-link to="/store-owner/categories"><i class="fas fa-list"></i> Categorías</router-link>
+        <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Complementos</router-link>
         <router-link to="/store-owner/coupons"><i class="fas fa-ticket-alt"></i> Cupones</router-link>
         <router-link to="/store-owner/earnings"><i class="fas fa-chart-line"></i> Ganancias</router-link>
         <router-link to="/store-owner/reviews"><i class="fas fa-star"></i> Valoraciones</router-link>
         <router-link to="/store-owner/history" class="active"><i class="fas fa-history"></i> Historial</router-link>
-        <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Settings</router-link>
-        <a @click="logout" style="cursor:pointer"><i class="fas fa-sign-out-alt"></i> Salir</a>
-        <a @click="Store.toggleTheme()" style="cursor:pointer"><i :class="Store.theme==='dark'?'fas fa-sun':'fas fa-moon'"></i> {{Store.theme==='dark'?'Modo Claro':'Modo Oscuro'}}</a>
+        <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Configuración</router-link>
+        <a @click="logout"><i class="fas fa-sign-out-alt"></i> Salir</a>
+        <a @click="Store.toggleTheme()"><i :class="Store.theme==='dark'?'fas fa-sun':'fas fa-moon'"></i> {{Store.theme==='dark'?'Modo claro':'Modo oscuro'}}</a>
       </nav>
       <div class="so-main">
         <div class="so-topbar"><span class="so-topbar-title">Historial</span></div>
@@ -640,16 +678,16 @@ const StoreOwnerHistoryPage = {
         </div>
         <div v-if="loading" class="loading"><div class="spinner"></div></div>
         <template v-else>
-          <div v-if="!orders.length" style="text-align:center;padding:40px;color:var(--muted)"><i class="fas fa-history" style="font-size:36px;margin-bottom:12px;display:block"></i><p>Sin pedidos completados</p></div>
-          <div class="so-card" v-for="o in orders" :key="o.id" style="cursor:pointer" @click="$router.push('/store-owner/order/'+o.id)">
-            <div class="so-card-body" style="display:flex;justify-content:space-between;align-items:center">
+          <div v-if="!orders.length" class="so-empty"><p>Sin pedidos completados</p></div>
+          <div class="so-card so-card-link" v-for="o in orders" :key="o.id" @click="$router.push('/store-owner/order/'+o.id)">
+            <div class="so-card-body so-row">
               <div>
-                <strong style="font-size:14px">#{{o.unique_order_id}}</strong>
-                <div style="font-size:12px;color:var(--muted);margin-top:2px">{{formatDate(o.created_at)}}</div>
+                <strong>#{{o.unique_order_id}}</strong>
+                <div class="so-meta">{{formatDate(o.created_at)}}</div>
               </div>
-              <div style="text-align:right">
+              <div class="so-right">
                 <span class="so-badge" :class="o.orderstatus_id===5?'so-badge-success':'so-badge-danger'">{{o.orderstatus_id===5?'Entregado':'Cancelado'}}</span>
-                <div style="font-size:14px;font-weight:600;margin-top:4px">{{Store.formatPrice(o.total)}}</div>
+                <div class="so-amount">{{Store.formatPrice(o.total)}}</div>
               </div>
             </div>
           </div>
@@ -671,18 +709,18 @@ const StoreOwnerReviewsPage = {
     <div class="so-layout">
       <nav class="so-sidebar">
         <div class="so-sidebar-brand"><i class="fas fa-store"></i> Mi Tienda</div>
-        <router-link to="/store-owner/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</router-link>
+        <router-link to="/store-owner/dashboard"><i class="fas fa-tachometer-alt"></i> Panel</router-link>
         <router-link to="/store-owner/orders"><i class="fas fa-receipt"></i> Pedidos</router-link>
         <router-link to="/store-owner/menu"><i class="fas fa-box"></i> Productos</router-link>
-        <router-link to="/store-owner/categories"><i class="fas fa-list"></i> Categorias</router-link>
-        <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Addons</router-link>
+        <router-link to="/store-owner/categories"><i class="fas fa-list"></i> Categorías</router-link>
+        <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Complementos</router-link>
         <router-link to="/store-owner/coupons"><i class="fas fa-ticket-alt"></i> Cupones</router-link>
         <router-link to="/store-owner/earnings"><i class="fas fa-chart-line"></i> Ganancias</router-link>
         <router-link to="/store-owner/reviews" class="active"><i class="fas fa-star"></i> Valoraciones</router-link>
         <router-link to="/store-owner/history"><i class="fas fa-history"></i> Historial</router-link>
-        <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Settings</router-link>
-        <a @click="logout" style="cursor:pointer"><i class="fas fa-sign-out-alt"></i> Salir</a>
-        <a @click="Store.toggleTheme()" style="cursor:pointer"><i :class="Store.theme==='dark'?'fas fa-sun':'fas fa-moon'"></i> {{Store.theme==='dark'?'Modo Claro':'Modo Oscuro'}}</a>
+        <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Configuración</router-link>
+        <a @click="logout"><i class="fas fa-sign-out-alt"></i> Salir</a>
+        <a @click="Store.toggleTheme()"><i :class="Store.theme==='dark'?'fas fa-sun':'fas fa-moon'"></i> {{Store.theme==='dark'?'Modo claro':'Modo oscuro'}}</a>
       </nav>
       <div class="so-main">
         <div class="so-topbar"><span class="so-topbar-title">Valoraciones</span></div>
@@ -694,9 +732,8 @@ const StoreOwnerReviewsPage = {
         </div>
         <div v-if="loading" class="loading" role="status" aria-label="Cargando valoraciones"><div class="spinner"></div></div>
         <div v-else-if="loadError" class="so-card"><div class="so-card-body so-empty" role="alert">
-          <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
           <p>No se pudieron cargar las valoraciones.</p>
-          <button type="button" class="so-btn so-btn-outline" @click="reload"><i class="fas fa-redo" aria-hidden="true"></i> Reintentar</button>
+          <button type="button" class="so-btn so-btn-outline" @click="reload">Reintentar</button>
         </div></div>
         <template v-else>
           <div class="so-stats">
@@ -707,7 +744,6 @@ const StoreOwnerReviewsPage = {
             </div>
           </div>
           <div v-if="!reviews.length" class="so-card"><div class="so-card-body so-empty">
-            <i class="far fa-star" aria-hidden="true"></i>
             <p><strong>Aún no tienes valoraciones</strong></p>
             <p>Cuando tus clientes califiquen sus pedidos entregados, aparecerán aquí y podrás responderles.</p>
           </div></div>
@@ -737,7 +773,7 @@ const StoreOwnerReviewsPage = {
                 <div v-if="replyError" class="so-review-error" role="alert">{{replyError}}</div>
                 <div class="so-review-actions">
                   <button type="button" class="so-btn so-btn-outline" @click="cancelReply" :disabled="saving">Cancelar</button>
-                  <button type="submit" class="so-btn so-btn-primary" :disabled="saving || !draft.trim()"><i class="fas fa-paper-plane" aria-hidden="true"></i> {{saving ? 'Guardando...' : 'Publicar respuesta'}}</button>
+                  <button type="submit" class="so-btn so-btn-primary" :disabled="saving || !draft.trim()"><i class="fas fa-paper-plane" aria-hidden="true"></i> {{saving ? 'Guardando' : 'Publicar respuesta'}}</button>
                 </div>
               </form>
               <div v-else class="so-review-actions">
@@ -782,18 +818,18 @@ const StoreOwnerEarningsPage = {
     <div class="so-layout">
       <nav class="so-sidebar">
         <div class="so-sidebar-brand"><i class="fas fa-store"></i> Mi Tienda</div>
-        <router-link to="/store-owner/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</router-link>
+        <router-link to="/store-owner/dashboard"><i class="fas fa-tachometer-alt"></i> Panel</router-link>
         <router-link to="/store-owner/orders"><i class="fas fa-receipt"></i> Pedidos</router-link>
         <router-link to="/store-owner/menu"><i class="fas fa-box"></i> Productos</router-link>
-        <router-link to="/store-owner/categories"><i class="fas fa-list"></i> Categorias</router-link>
-        <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Addons</router-link>
+        <router-link to="/store-owner/categories"><i class="fas fa-list"></i> Categorías</router-link>
+        <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Complementos</router-link>
         <router-link to="/store-owner/coupons"><i class="fas fa-ticket-alt"></i> Cupones</router-link>
         <router-link to="/store-owner/earnings" class="active"><i class="fas fa-chart-line"></i> Ganancias</router-link>
         <router-link to="/store-owner/reviews"><i class="fas fa-star"></i> Valoraciones</router-link>
         <router-link to="/store-owner/history"><i class="fas fa-history"></i> Historial</router-link>
-        <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Settings</router-link>
-        <a @click="logout" style="cursor:pointer"><i class="fas fa-sign-out-alt"></i> Salir</a>
-        <a @click="Store.toggleTheme()" style="cursor:pointer"><i :class="Store.theme==='dark'?'fas fa-sun':'fas fa-moon'"></i> {{Store.theme==='dark'?'Modo Claro':'Modo Oscuro'}}</a>
+        <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Configuración</router-link>
+        <a @click="logout"><i class="fas fa-sign-out-alt"></i> Salir</a>
+        <a @click="Store.toggleTheme()"><i :class="Store.theme==='dark'?'fas fa-sun':'fas fa-moon'"></i> {{Store.theme==='dark'?'Modo claro':'Modo oscuro'}}</a>
       </nav>
       <div class="so-main">
         <div class="so-topbar"><span class="so-topbar-title">Ganancias</span></div>
@@ -806,45 +842,45 @@ const StoreOwnerEarningsPage = {
         <div v-if="loading" class="loading"><div class="spinner"></div></div>
         <template v-else>
           <div class="so-stats">
-            <div class="so-stat"><div class="so-stat-value" style="color:#4caf50">{{Store.formatPrice(total)}}</div><div class="so-stat-label">Total del periodo</div></div>
-            <div class="so-stat"><div class="so-stat-value" style="color:var(--primary)">{{orderCount}}</div><div class="so-stat-label">Pedidos</div></div>
+            <div class="so-stat"><div class="so-stat-value">{{Store.formatPrice(total)}}</div><div class="so-stat-label">Total del periodo</div></div>
+            <div class="so-stat"><div class="so-stat-value">{{orderCount}}</div><div class="so-stat-label">Pedidos</div></div>
           </div>
           <div v-if="balance" class="so-card">
             <div class="so-card-header"><span>Mi saldo</span></div>
             <div class="so-card-body">
-              <div class="so-stats" style="margin-bottom:12px">
-                <div class="so-stat"><div class="so-stat-value" style="color:#4caf50">{{Store.formatPrice(balance.available)}}</div><div class="so-stat-label">Disponible</div></div>
-                <div class="so-stat"><div class="so-stat-value" style="color:#ff9800">{{Store.formatPrice(balance.requested)}}</div><div class="so-stat-label">Solicitado</div></div>
+              <div class="so-stats">
+                <div class="so-stat"><div class="so-stat-value">{{Store.formatPrice(balance.available)}}</div><div class="so-stat-label">Disponible</div></div>
+                <div class="so-stat"><div class="so-stat-value">{{Store.formatPrice(balance.requested)}}</div><div class="so-stat-label">Solicitado</div></div>
                 <div class="so-stat"><div class="so-stat-value">{{Store.formatPrice(balance.paid)}}</div><div class="so-stat-label">Pagado</div></div>
               </div>
-              <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Recibes el subtotal de tus productos menos la comisión de la plataforma ({{commissionRate}}%). El envío y la propina no pagan comisión.</div>
-              <button class="so-btn so-btn-success" :disabled="requesting || !(balance.available > 0)" @click="requestPayout"><i class="fas fa-hand-holding-usd"></i> {{requesting ? 'Enviando...' : 'Solicitar pago de ' + Store.formatPrice(balance.available)}}</button>
-              <div v-if="payoutMsg" style="margin-top:8px;font-size:13px" :style="{color: payoutOk ? '#2e7d32' : '#c62828'}">{{payoutMsg}}</div>
-              <div v-if="payouts.length" style="margin-top:16px">
-                <div style="font-size:13px;font-weight:600;margin-bottom:6px">Historial de solicitudes</div>
-                <div v-for="p in payouts" :key="p.id" style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px">
-                  <div style="display:flex;justify-content:space-between"><span>{{formatDay(p.created_at)}} &middot; {{Store.formatPrice(p.amount)}}</span><strong :style="{color: p.status==='paid' ? '#4caf50' : p.status==='rejected' ? '#9e9e9e' : '#ff9800'}">{{payoutStatus(p.status)}}</strong></div>
-                  <div v-if="p.status==='paid'" style="font-size:12px;color:var(--muted)">Depositado {{Store.formatPrice(p.paid_amount)}} el {{formatDay(p.paid_at)}} &middot; Ref. {{p.reference}}<span v-if="Number(p.difference) !== 0"> &middot; Diferencia {{Store.formatPrice(p.difference)}}</span></div>
-                  <div v-else-if="p.status==='rejected' && p.notes" style="font-size:12px;color:var(--muted)">{{p.notes}}</div>
+              <p class="so-help">Recibes el subtotal de tus productos menos la comisión de la plataforma ({{commissionRate}}%). El envío y la propina no pagan comisión.</p>
+              <button class="so-btn so-btn-primary" :disabled="requesting || !(balance.available > 0)" @click="requestPayout">{{requesting ? 'Enviando' : 'Solicitar pago de ' + Store.formatPrice(balance.available)}}</button>
+              <div v-if="payoutMsg" class="so-meta" :class="payoutOk ? 'so-ok' : 'so-bad'">{{payoutMsg}}</div>
+              <div v-if="payouts.length" class="so-sub">
+                <div class="so-strong">Historial de solicitudes</div>
+                <div v-for="p in payouts" :key="p.id" class="so-payout">
+                  <div class="so-row"><span>{{formatDay(p.created_at)}} &middot; {{Store.formatPrice(p.amount)}}</span><strong :class="p.status==='paid' ? 'so-ok' : p.status==='rejected' ? 'so-muted' : 'so-warn'">{{payoutStatus(p.status)}}</strong></div>
+                  <div v-if="p.status==='paid'" class="so-meta">Depositado {{Store.formatPrice(p.paid_amount)}} el {{formatDay(p.paid_at)}} &middot; Ref. {{p.reference}}<span v-if="Number(p.difference) !== 0"> &middot; Diferencia {{Store.formatPrice(p.difference)}}</span></div>
+                  <div v-else-if="p.status==='rejected' && p.notes" class="so-meta">{{p.notes}}</div>
                 </div>
               </div>
             </div>
           </div>
           <div class="so-card">
             <div class="so-card-header">
-              <span>Ganancias</span>
-              <div style="display:flex;gap:6px">
+              <span>Ganancias por día</span>
+              <div class="so-btn-group">
                 <button v-for="f in filters" :key="f.id" class="so-btn so-btn-sm" :class="activeFilter===f.id?'so-btn-primary':'so-btn-outline'" @click="setFilter(f.id)">{{f.label}}</button>
               </div>
             </div>
             <div class="so-card-body">
-              <div v-if="activeFilter==='custom'" style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
-                <input type="date" v-model="dateFrom" class="so-btn so-btn-outline" style="padding:6px 10px">
-                <span style="color:var(--muted)">a</span>
-                <input type="date" v-model="dateTo" class="so-btn so-btn-outline" style="padding:6px 10px">
-                <button class="so-btn so-btn-primary so-btn-sm" @click="loadData"><i class="fas fa-search"></i></button>
+              <div v-if="activeFilter==='custom'" class="so-filter-row">
+                <input type="date" v-model="dateFrom" class="so-input so-input-auto">
+                <span class="so-help">a</span>
+                <input type="date" v-model="dateTo" class="so-input so-input-auto">
+                <button class="so-btn so-btn-primary so-btn-sm" aria-label="Buscar" @click="loadData"><i class="fas fa-search"></i></button>
               </div>
-              <div style="position:relative;height:220px"><canvas id="earningsChart"></canvas></div>
+              <div class="so-chart"><canvas id="earningsChart"></canvas></div>
             </div>
           </div>
         </template>
@@ -879,7 +915,7 @@ const StoreOwnerEarningsPage = {
     formatDay(d) { return d ? new Date(d).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Lima' }) : ''; },
     async requestPayout() {
       if (this.requesting) return;
-      if (!confirm('Solicitar el pago de tu saldo disponible?')) return;
+      if (!confirm('¿Solicitar el pago de tu saldo disponible?')) return;
       this.requesting = true; this.payoutMsg = '';
       try {
         const token = localStorage.getItem('storeOwnerToken');
@@ -899,9 +935,12 @@ const StoreOwnerEarningsPage = {
       const canvas = document.getElementById('earningsChart');
       if (!canvas || !window.Chart) return;
       if (this.chart) { this.chart.destroy(); this.chart = null; }
+      const accent = soCssVar('--so-accent'), bar = soCssVar('--so-bar'), muted = soCssVar('--so-text-3'), line = soCssVar('--so-line');
+      const last = this.chartData.values.length - 1;
+      const highlight = this.activeFilter !== 'custom' || this.dateTo === new Date().toISOString().split('T')[0];
       this.chart = new Chart(canvas.getContext('2d'), {
-        type: 'bar', data: { labels: this.chartData.labels, datasets: [{ label: 'Ganancias', data: this.chartData.values, backgroundColor: 'rgba(76,175,80,.7)', borderColor: '#4caf50', borderWidth: 1, borderRadius: 4 }] },
-        options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { callback: v => Store.currency + v } }, x: { grid: { display: false } } } }
+        type: 'bar', data: { labels: this.chartData.labels, datasets: [{ label: 'Ganancias', data: this.chartData.values, backgroundColor: this.chartData.values.map((_, i) => highlight && i === last ? accent : bar), borderWidth: 0, borderRadius: 4 }] },
+        options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: line }, border: { display: false }, ticks: { color: muted, font: { size: 12 }, callback: v => Store.currency + v } }, x: { grid: { display: false }, ticks: { color: muted, font: { size: 12 } } } } }
       });
     }
   }
@@ -913,18 +952,18 @@ const StoreOwnerMenuPage = {
     <div class="so-layout">
       <nav class="so-sidebar">
         <div class="so-sidebar-brand"><i class="fas fa-store"></i> Mi Tienda</div>
-        <router-link to="/store-owner/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</router-link>
+        <router-link to="/store-owner/dashboard"><i class="fas fa-tachometer-alt"></i> Panel</router-link>
         <router-link to="/store-owner/orders"><i class="fas fa-receipt"></i> Pedidos</router-link>
         <router-link to="/store-owner/menu" class="active"><i class="fas fa-box"></i> Productos</router-link>
-        <router-link to="/store-owner/categories"><i class="fas fa-list"></i> Categorias</router-link>
-        <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Addons</router-link>
+        <router-link to="/store-owner/categories"><i class="fas fa-list"></i> Categorías</router-link>
+        <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Complementos</router-link>
         <router-link to="/store-owner/coupons"><i class="fas fa-ticket-alt"></i> Cupones</router-link>
         <router-link to="/store-owner/earnings"><i class="fas fa-chart-line"></i> Ganancias</router-link>
         <router-link to="/store-owner/reviews"><i class="fas fa-star"></i> Valoraciones</router-link>
         <router-link to="/store-owner/history"><i class="fas fa-history"></i> Historial</router-link>
-        <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Settings</router-link>
-        <a @click="logout" style="cursor:pointer"><i class="fas fa-sign-out-alt"></i> Salir</a>
-        <a @click="Store.toggleTheme()" style="cursor:pointer"><i :class="Store.theme==='dark'?'fas fa-sun':'fas fa-moon'"></i> {{Store.theme==='dark'?'Modo Claro':'Modo Oscuro'}}</a>
+        <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Configuración</router-link>
+        <a @click="logout"><i class="fas fa-sign-out-alt"></i> Salir</a>
+        <a @click="Store.toggleTheme()"><i :class="Store.theme==='dark'?'fas fa-sun':'fas fa-moon'"></i> {{Store.theme==='dark'?'Modo claro':'Modo oscuro'}}</a>
       </nav>
       <div class="so-main">
         <div class="so-topbar">
@@ -937,42 +976,42 @@ const StoreOwnerMenuPage = {
           <router-link to="/store-owner/menu" class="active"><i class="fas fa-box"></i><span>Productos</span></router-link>
           <router-link to="/store-owner/earnings"><i class="fas fa-chart-line"></i><span>Ganancias</span></router-link>
         </div>
-        <div style="margin-bottom:12px"><input v-model="search" placeholder="Buscar producto..." style="width:100%;padding:10px 14px;border:1px solid #e0e0e0;border-radius:8px;font-size:14px"></div>
+        <div class="so-search"><input class="so-input" v-model="search" placeholder="Buscar producto" aria-label="Buscar producto"></div>
         <div v-if="loading" class="loading"><div class="spinner"></div></div>
         <template v-else>
-          <div v-if="!filteredItems.length" style="text-align:center;padding:40px;color:var(--muted)"><i class="fas fa-box" style="font-size:36px;margin-bottom:12px;display:block"></i><p>Sin productos</p></div>
+          <div v-if="!filteredItems.length" class="so-empty"><p>Sin productos</p></div>
           <div class="so-card" v-for="item in filteredItems" :key="item.id">
-            <div class="so-card-body" style="display:flex;gap:12px;align-items:center">
-              <img v-if="item.image" :src="Store.imageUrl(item.image)" style="width:50px;height:50px;border-radius:8px;object-fit:cover">
-              <div style="flex:1;min-width:0">
-                <strong style="font-size:14px">{{item.name}}</strong>
-                <div style="font-size:12px;color:var(--muted);margin-top:2px">{{Store.formatPrice(item.price)}} <span v-if="item.old_price>0" style="text-decoration:line-through">{{Store.formatPrice(item.old_price)}}</span></div>
+            <div class="so-card-body so-row">
+              <img v-if="item.image" :src="Store.imageUrl(item.image)" alt="" class="so-thumb">
+              <div class="so-grow">
+                <strong>{{item.name}}</strong>
+                <div class="so-meta">{{Store.formatPrice(item.price)}} <span v-if="item.old_price>0" class="so-strike">{{Store.formatPrice(item.old_price)}}</span></div>
               </div>
-              <div style="display:flex;gap:4px;align-items:center">
-                <button class="so-btn so-btn-sm" :class="item.is_active?'so-btn-success':'so-btn-outline'" @click="toggleStatus(item)" style="font-size:11px">{{item.is_active?'ON':'OFF'}}</button>
+              <div class="so-btn-group">
+                <button class="so-btn so-btn-sm" :class="item.is_active?'so-btn-ok':'so-btn-outline'" @click="toggleStatus(item)">{{item.is_active?'Activo':'Inactivo'}}</button>
                 <button class="so-btn so-btn-outline so-btn-sm" @click="startEdit(item)"><i class="fas fa-edit"></i></button>
-                <button class="so-btn so-btn-sm" style="background:#ffebee;color:#c62828" @click="deleteItem(item)"><i class="fas fa-trash"></i></button>
+                <button class="so-btn so-btn-sm so-btn-danger" @click="deleteItem(item)"><i class="fas fa-trash"></i></button>
               </div>
             </div>
           </div>
         </template>
       </div>
       <div v-if="showForm" class="so-modal" @click.self="showForm=false">
-        <div class="so-modal-content" style="max-height:90vh;overflow-y:auto">
-          <div class="so-modal-title">{{editItem ? 'Editar' : 'Nuevo'}} Producto</div>
+        <div class="so-modal-content">
+          <div class="so-modal-title">{{editItem ? 'Editar' : 'Nuevo'}} producto</div>
           <div class="so-form-group"><label>Nombre *</label><input v-model="form.name" placeholder="Nombre del producto"></div>
           <div class="so-form-row">
             <div class="so-form-group"><label>Precio *</label><input v-model="form.price" type="number" step="0.01"></div>
             <div class="so-form-group"><label>Precio anterior</label><input v-model="form.old_price" type="number" step="0.01" placeholder="0"></div>
           </div>
-          <div class="so-form-group"><label>Descripcion</label><textarea v-model="form.description" rows="2" style="width:100%;padding:8px;border:1px solid #e0e0e0;border-radius:6px;resize:vertical"></textarea></div>
-          <div class="so-form-group"><label>Categoria</label><select v-model="form.item_category_id" style="width:100%;padding:8px;border:1px solid #e0e0e0;border-radius:6px"><option :value="null">-- Sin categoria --</option><option v-for="c in categories" :key="c.id" :value="c.id">{{c.name}}</option></select></div>
-          <div class="so-form-group"><label>Addon Categories</label><div v-for="ac in addonCats" :key="ac.id" style="margin-bottom:4px"><label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" :value="ac.id" v-model="form.addon_category_ids"> {{ac.name}}</label></div></div>
-          <div class="so-form-group"><label>Imagen</label><input type="file" accept="image/*" @change="onFile" style="font-size:13px"></div>
-          <div class="so-form-group"><label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" v-model="form.is_recommended"> Recomendado</label></div>
-          <div style="display:flex;gap:10px;margin-top:16px">
-            <button class="so-btn so-btn-primary" style="flex:1" @click="save" :disabled="saving">{{saving?'Guardando...':'Guardar'}}</button>
-            <button class="so-btn so-btn-outline" style="flex:1" @click="showForm=false">Cancelar</button>
+          <div class="so-form-group"><label>Descripción</label><textarea v-model="form.description" rows="2"></textarea></div>
+          <div class="so-form-group"><label>Categoría</label><select v-model="form.item_category_id"><option :value="null">Sin categoría</option><option v-for="c in categories" :key="c.id" :value="c.id">{{c.name}}</option></select></div>
+          <div class="so-form-group"><label>Categorías de complementos</label><div v-for="ac in addonCats" :key="ac.id"><label class="so-check"><input type="checkbox" :value="ac.id" v-model="form.addon_category_ids"> {{ac.name}}</label></div></div>
+          <div class="so-form-group"><label>Imagen</label><input type="file" accept="image/*" @change="onFile"></div>
+          <div class="so-form-group"><label class="so-check"><input type="checkbox" v-model="form.is_recommended"> Recomendado</label></div>
+          <div class="so-actions">
+            <button class="so-btn so-btn-primary" @click="save" :disabled="saving">{{saving?'Guardando':'Guardar'}}</button>
+            <button class="so-btn so-btn-outline" @click="showForm=false">Cancelar</button>
           </div>
         </div>
       </div>
@@ -1029,7 +1068,7 @@ const StoreOwnerMenuPage = {
       this.saving = false;
     },
     async toggleStatus(item) { try { const token = localStorage.getItem('storeOwnerToken'); const res = await API.post('/store-owner/toggle-item-status', { token, item_id: item.id }); if (res.success) item.is_active = res.is_active; } catch(e) {} },
-    async deleteItem(item) { if (!confirm('Eliminar ' + item.name + '?')) return; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/delete-item', { token, item_id: item.id }); this.items = this.items.filter(i => i.id !== item.id); } catch(e) {} }
+    async deleteItem(item) { if (!confirm('¿Eliminar ' + item.name + '?')) return; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/delete-item', { token, item_id: item.id }); this.items = this.items.filter(i => i.id !== item.id); } catch(e) {} }
   }
 };
 
@@ -1040,22 +1079,22 @@ const StoreOwnerCategoriesPage = {
     <div class="so-layout">
       <nav class="so-sidebar">
         <div class="so-sidebar-brand"><i class="fas fa-store"></i> Mi Tienda</div>
-        <router-link to="/store-owner/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</router-link>
+        <router-link to="/store-owner/dashboard"><i class="fas fa-tachometer-alt"></i> Panel</router-link>
         <router-link to="/store-owner/orders"><i class="fas fa-receipt"></i> Pedidos</router-link>
         <router-link to="/store-owner/menu"><i class="fas fa-box"></i> Productos</router-link>
-        <router-link to="/store-owner/categories" class="active"><i class="fas fa-list"></i> Categorias</router-link>
-        <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Addons</router-link>
+        <router-link to="/store-owner/categories" class="active"><i class="fas fa-list"></i> Categorías</router-link>
+        <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Complementos</router-link>
         <router-link to="/store-owner/coupons"><i class="fas fa-ticket-alt"></i> Cupones</router-link>
         <router-link to="/store-owner/earnings"><i class="fas fa-chart-line"></i> Ganancias</router-link>
         <router-link to="/store-owner/reviews"><i class="fas fa-star"></i> Valoraciones</router-link>
         <router-link to="/store-owner/history"><i class="fas fa-history"></i> Historial</router-link>
-        <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Settings</router-link>
-        <a @click="logout" style="cursor:pointer"><i class="fas fa-sign-out-alt"></i> Salir</a>
-        <a @click="Store.toggleTheme()" style="cursor:pointer"><i :class="Store.theme==='dark'?'fas fa-sun':'fas fa-moon'"></i> {{Store.theme==='dark'?'Modo Claro':'Modo Oscuro'}}</a>
+        <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Configuración</router-link>
+        <a @click="logout"><i class="fas fa-sign-out-alt"></i> Salir</a>
+        <a @click="Store.toggleTheme()"><i :class="Store.theme==='dark'?'fas fa-sun':'fas fa-moon'"></i> {{Store.theme==='dark'?'Modo claro':'Modo oscuro'}}</a>
       </nav>
       <div class="so-main">
         <div class="so-topbar">
-          <span class="so-topbar-title">Categorias</span>
+          <span class="so-topbar-title">Categorías</span>
           <button class="so-btn so-btn-primary so-btn-sm" @click="showForm=true;editCat=null;form={name:''}"><i class="fas fa-plus"></i> Nueva</button>
         </div>
         <div class="so-bottom-nav">
@@ -1066,15 +1105,15 @@ const StoreOwnerCategoriesPage = {
         </div>
         <div v-if="loading" class="loading"><div class="spinner"></div></div>
         <template v-else>
-          <div v-if="!categories.length" style="text-align:center;padding:40px;color:var(--muted)"><i class="fas fa-list" style="font-size:36px;margin-bottom:12px;display:block"></i><p>Sin categorias</p></div>
+          <div v-if="!categories.length" class="so-empty"><p>Sin categorías</p></div>
           <div class="so-card">
-            <div class="so-card-body" style="padding:0">
+            <div class="so-card-body so-flush">
               <table class="so-table">
-                <thead><tr><th>Nombre</th><th>Acciones</th></tr></thead>
+                <thead><tr><th>Nombre</th><th class="so-num">Acciones</th></tr></thead>
                 <tbody>
                   <tr v-for="cat in categories" :key="cat.id">
                     <td><strong>{{cat.name}}</strong></td>
-                    <td><button class="so-btn so-btn-outline so-btn-sm" @click="startEdit(cat)"><i class="fas fa-edit"></i></button> <button class="so-btn so-btn-sm" style="background:#ffebee;color:#c62828" @click="deleteCat(cat)"><i class="fas fa-trash"></i></button></td>
+                    <td><button class="so-btn so-btn-outline so-btn-sm" @click="startEdit(cat)"><i class="fas fa-edit"></i></button> <button class="so-btn so-btn-sm so-btn-danger" @click="deleteCat(cat)"><i class="fas fa-trash"></i></button></td>
                   </tr>
                 </tbody>
               </table>
@@ -1084,11 +1123,11 @@ const StoreOwnerCategoriesPage = {
       </div>
       <div v-if="showForm" class="so-modal" @click.self="showForm=false">
         <div class="so-modal-content">
-          <div class="so-modal-title">{{editCat ? 'Editar Categoria' : 'Nueva Categoria'}}</div>
-          <div class="so-form-group"><label>Nombre *</label><input v-model="form.name" placeholder="Nombre de la categoria"></div>
-          <div style="display:flex;gap:10px;margin-top:16px">
-            <button class="so-btn so-btn-primary" style="flex:1" @click="saveCat" :disabled="saving">{{saving?'Guardando...':'Guardar'}}</button>
-            <button class="so-btn so-btn-outline" style="flex:1" @click="showForm=false">Cancelar</button>
+          <div class="so-modal-title">{{editCat ? 'Editar categoría' : 'Nueva categoría'}}</div>
+          <div class="so-form-group"><label>Nombre *</label><input v-model="form.name" placeholder="Nombre de la categoría"></div>
+          <div class="so-actions">
+            <button class="so-btn so-btn-primary" @click="saveCat" :disabled="saving">{{saving?'Guardando':'Guardar'}}</button>
+            <button class="so-btn so-btn-outline" @click="showForm=false">Cancelar</button>
           </div>
         </div>
       </div>
@@ -1111,7 +1150,7 @@ const StoreOwnerCategoriesPage = {
       this.saving = false;
     },
     async deleteCat(cat) {
-      if (!confirm('Eliminar ' + cat.name + '?')) return;
+      if (!confirm('¿Eliminar ' + cat.name + '?')) return;
       try { const token = localStorage.getItem('storeOwnerToken'); const res = await API.post('/store-owner/delete-category', { token, category_id: cat.id }); if (res.success !== false) this.categories = this.categories.filter(c => c.id !== cat.id); } catch(e) { console.error(e); }
     }
   }
@@ -1123,22 +1162,22 @@ const StoreOwnerAddonsPage = {
     <div class="so-layout">
       <nav class="so-sidebar">
         <div class="so-sidebar-brand"><i class="fas fa-store"></i> Mi Tienda</div>
-        <router-link to="/store-owner/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</router-link>
+        <router-link to="/store-owner/dashboard"><i class="fas fa-tachometer-alt"></i> Panel</router-link>
         <router-link to="/store-owner/orders"><i class="fas fa-receipt"></i> Pedidos</router-link>
         <router-link to="/store-owner/menu"><i class="fas fa-box"></i> Productos</router-link>
-        <router-link to="/store-owner/categories"><i class="fas fa-list"></i> Categorias</router-link>
-        <router-link to="/store-owner/addons" class="active"><i class="fas fa-puzzle-piece"></i> Addons</router-link>
+        <router-link to="/store-owner/categories"><i class="fas fa-list"></i> Categorías</router-link>
+        <router-link to="/store-owner/addons" class="active"><i class="fas fa-puzzle-piece"></i> Complementos</router-link>
         <router-link to="/store-owner/coupons"><i class="fas fa-ticket-alt"></i> Cupones</router-link>
         <router-link to="/store-owner/earnings"><i class="fas fa-chart-line"></i> Ganancias</router-link>
         <router-link to="/store-owner/reviews"><i class="fas fa-star"></i> Valoraciones</router-link>
         <router-link to="/store-owner/history"><i class="fas fa-history"></i> Historial</router-link>
-        <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Settings</router-link>
-        <a @click="logout" style="cursor:pointer"><i class="fas fa-sign-out-alt"></i> Salir</a>
-        <a @click="Store.toggleTheme()" style="cursor:pointer"><i :class="Store.theme==='dark'?'fas fa-sun':'fas fa-moon'"></i> {{Store.theme==='dark'?'Modo Claro':'Modo Oscuro'}}</a>
+        <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Configuración</router-link>
+        <a @click="logout"><i class="fas fa-sign-out-alt"></i> Salir</a>
+        <a @click="Store.toggleTheme()"><i :class="Store.theme==='dark'?'fas fa-sun':'fas fa-moon'"></i> {{Store.theme==='dark'?'Modo claro':'Modo oscuro'}}</a>
       </nav>
       <div class="so-main">
         <div class="so-topbar">
-          <span class="so-topbar-title">Addons</span>
+          <span class="so-topbar-title">Complementos</span>
           <button class="so-btn so-btn-primary so-btn-sm" @click="showCatForm=true;editCat=null;catForm={name:'',type:'SINGLE'}"><i class="fas fa-plus"></i> Nueva</button>
         </div>
         <div class="so-bottom-nav">
@@ -1149,50 +1188,50 @@ const StoreOwnerAddonsPage = {
         </div>
         <div v-if="loading" class="loading"><div class="spinner"></div></div>
         <template v-else>
-          <div v-if="!addonCats.length" style="text-align:center;padding:40px;color:var(--muted)"><i class="fas fa-puzzle-piece" style="font-size:36px;margin-bottom:12px;display:block"></i><p>Sin addon categories</p></div>
+          <div v-if="!addonCats.length" class="so-empty"><p>Sin categorías de complementos</p></div>
           <div class="so-card" v-for="cat in addonCats" :key="cat.id">
             <div class="so-card-header">
-              <div><strong>{{cat.name}}</strong> <span class="so-badge so-badge-info">{{cat.type==='SINGLE'?'Single':'Multiple'}}</span></div>
-              <div style="display:flex;gap:4px">
+              <div><strong>{{cat.name}}</strong> <span class="so-badge so-badge-info">{{cat.type==='SINGLE'?'Única':'Múltiple'}}</span></div>
+              <div class="so-btn-group">
                 <button class="so-btn so-btn-outline so-btn-sm" @click="startEditCat(cat)"><i class="fas fa-edit"></i></button>
-                <button class="so-btn so-btn-sm" style="background:#ffebee;color:#c62828" @click="deleteCat(cat)"><i class="fas fa-trash"></i></button>
+                <button class="so-btn so-btn-sm so-btn-danger" @click="deleteCat(cat)"><i class="fas fa-trash"></i></button>
               </div>
             </div>
-            <div class="so-card-body" style="padding:0">
+            <div class="so-card-body so-flush">
               <table class="so-table">
                 <tbody>
                   <tr v-for="addon in cat.items" :key="addon.id">
                     <td>{{addon.name}}</td>
-                    <td style="font-weight:600">{{Store.formatPrice(addon.price)}}</td>
-                    <td style="width:80px"><button class="so-btn so-btn-outline so-btn-sm" @click="startEditAddon(cat,addon)"><i class="fas fa-edit"></i></button> <button class="so-btn so-btn-sm" style="background:#ffebee;color:#c62828" @click="deleteAddon(cat,addon)"><i class="fas fa-trash"></i></button></td>
+                    <td class="so-num so-strong">{{Store.formatPrice(addon.price)}}</td>
+                    <td class="so-actions-cell"><button class="so-btn so-btn-outline so-btn-sm" @click="startEditAddon(cat,addon)"><i class="fas fa-edit"></i></button> <button class="so-btn so-btn-sm so-btn-danger" @click="deleteAddon(cat,addon)"><i class="fas fa-trash"></i></button></td>
                   </tr>
-                  <tr v-if="!cat.items||!cat.items.length"><td colspan="3" style="color:var(--muted);font-size:12px">Sin opciones</td></tr>
+                  <tr v-if="!cat.items||!cat.items.length"><td colspan="3" class="so-meta">Sin opciones</td></tr>
                 </tbody>
               </table>
-              <div style="padding:8px 12px"><button class="so-btn so-btn-outline so-btn-sm" @click="showAddonForm=true;addonCatId=cat.id;editAddon=null;addonForm={name:'',price:''}"><i class="fas fa-plus"></i> Agregar opcion</button></div>
+              <div class="so-card-foot"><button class="so-btn so-btn-outline so-btn-sm" @click="showAddonForm=true;addonCatId=cat.id;editAddon=null;addonForm={name:'',price:''}"><i class="fas fa-plus"></i> Agregar opción</button></div>
             </div>
           </div>
         </template>
       </div>
       <div v-if="showCatForm" class="so-modal" @click.self="showCatForm=false">
         <div class="so-modal-content">
-          <div class="so-modal-title">{{editCat?'Editar':'Nueva'}} Categoria de Addon</div>
-          <div class="so-form-group"><label>Nombre *</label><input v-model="catForm.name" placeholder="Ej: Tamano, Toppings"></div>
-          <div class="so-form-group"><label>Tipo</label><select v-model="catForm.type"><option value="SINGLE">Single (elige 1)</option><option value="MULTIPLE">Multiple (varias)</option></select></div>
-          <div style="display:flex;gap:10px;margin-top:16px">
-            <button class="so-btn so-btn-primary" style="flex:1" @click="saveCat">Guardar</button>
-            <button class="so-btn so-btn-outline" style="flex:1" @click="showCatForm=false">Cancelar</button>
+          <div class="so-modal-title">{{editCat?'Editar':'Nueva'}} categoría de complemento</div>
+          <div class="so-form-group"><label>Nombre *</label><input v-model="catForm.name" placeholder="Ej: Tamaño, Toppings"></div>
+          <div class="so-form-group"><label>Tipo</label><select v-model="catForm.type"><option value="SINGLE">Única (elige 1)</option><option value="MULTIPLE">Múltiple (varias)</option></select></div>
+          <div class="so-actions">
+            <button class="so-btn so-btn-primary" @click="saveCat">Guardar</button>
+            <button class="so-btn so-btn-outline" @click="showCatForm=false">Cancelar</button>
           </div>
         </div>
       </div>
       <div v-if="showAddonForm" class="so-modal" @click.self="showAddonForm=false">
         <div class="so-modal-content">
-          <div class="so-modal-title">{{editAddon?'Editar':'Nueva'}} Opcion</div>
+          <div class="so-modal-title">{{editAddon?'Editar':'Nueva'}} opción</div>
           <div class="so-form-group"><label>Nombre *</label><input v-model="addonForm.name" placeholder="Ej: Grande, Queso extra"></div>
           <div class="so-form-group"><label>Precio</label><input v-model="addonForm.price" type="number" step="0.01" placeholder="0.00"></div>
-          <div style="display:flex;gap:10px;margin-top:16px">
-            <button class="so-btn so-btn-primary" style="flex:1" @click="saveAddon">Guardar</button>
-            <button class="so-btn so-btn-outline" style="flex:1" @click="showAddonForm=false">Cancelar</button>
+          <div class="so-actions">
+            <button class="so-btn so-btn-primary" @click="saveAddon">Guardar</button>
+            <button class="so-btn so-btn-outline" @click="showAddonForm=false">Cancelar</button>
           </div>
         </div>
       </div>
@@ -1223,7 +1262,7 @@ const StoreOwnerAddonsPage = {
       } catch(e) { console.error(e); }
     },
     async deleteCat(cat) {
-      if (!confirm('Eliminar ' + cat.name + '?')) return;
+      if (!confirm('¿Eliminar ' + cat.name + '?')) return;
       try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/delete-addon', { token, addon_id: cat.id }); this.addonCats = this.addonCats.filter(c => c.id !== cat.id); } catch(e) { console.error(e); }
     },
     startEditAddon(cat, addon) { this.editAddon = addon; this.addonCatId = cat.id; this.addonForm = { name: addon.name, price: addon.price }; this.showAddonForm = true; },
@@ -1237,7 +1276,7 @@ const StoreOwnerAddonsPage = {
       } catch(e) { console.error(e); }
     },
     async deleteAddon(cat, addon) {
-      if (!confirm('Eliminar ' + addon.name + '?')) return;
+      if (!confirm('¿Eliminar ' + addon.name + '?')) return;
       try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/delete-addon-item', { token, addon_id: addon.id }); cat.items = cat.items.filter(a => a.id !== addon.id); } catch(e) { console.error(e); }
     }
   }
@@ -1250,37 +1289,37 @@ const StoreOwnerSettingsPage = {
     <div class="so-layout">
       <nav class="so-sidebar">
         <div class="so-sidebar-brand"><i class="fas fa-store"></i> Mi Tienda</div>
-        <router-link to="/store-owner/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</router-link>
+        <router-link to="/store-owner/dashboard"><i class="fas fa-tachometer-alt"></i> Panel</router-link>
         <router-link to="/store-owner/orders"><i class="fas fa-receipt"></i> Pedidos</router-link>
         <router-link to="/store-owner/menu"><i class="fas fa-box"></i> Productos</router-link>
-        <router-link to="/store-owner/categories"><i class="fas fa-list"></i> Categorias</router-link>
-        <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Addons</router-link>
+        <router-link to="/store-owner/categories"><i class="fas fa-list"></i> Categorías</router-link>
+        <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Complementos</router-link>
         <router-link to="/store-owner/coupons"><i class="fas fa-ticket-alt"></i> Cupones</router-link>
         <router-link to="/store-owner/earnings"><i class="fas fa-chart-line"></i> Ganancias</router-link>
         <router-link to="/store-owner/reviews"><i class="fas fa-star"></i> Valoraciones</router-link>
         <router-link to="/store-owner/history"><i class="fas fa-history"></i> Historial</router-link>
-        <router-link to="/store-owner/settings" class="active"><i class="fas fa-cog"></i> Settings</router-link>
-        <a @click="logout" style="cursor:pointer"><i class="fas fa-sign-out-alt"></i> Salir</a>
-        <a @click="Store.toggleTheme()" style="cursor:pointer"><i :class="Store.theme==='dark'?'fas fa-sun':'fas fa-moon'"></i> {{Store.theme==='dark'?'Modo Claro':'Modo Oscuro'}}</a>
+        <router-link to="/store-owner/settings" class="active"><i class="fas fa-cog"></i> Configuración</router-link>
+        <a @click="logout"><i class="fas fa-sign-out-alt"></i> Salir</a>
+        <a @click="Store.toggleTheme()"><i :class="Store.theme==='dark'?'fas fa-sun':'fas fa-moon'"></i> {{Store.theme==='dark'?'Modo claro':'Modo oscuro'}}</a>
       </nav>
       <div class="so-main">
-        <div class="so-topbar"><span class="so-topbar-title">Settings</span></div>
+        <div class="so-topbar"><span class="so-topbar-title">Configuración</span></div>
         <div class="so-bottom-nav">
           <router-link to="/store-owner/dashboard"><i class="fas fa-home"></i><span>Inicio</span></router-link>
           <router-link to="/store-owner/orders"><i class="fas fa-receipt"></i><span>Pedidos</span></router-link>
           <router-link to="/store-owner/menu"><i class="fas fa-box"></i><span>Productos</span></router-link>
-          <router-link to="/store-owner/settings" class="active"><i class="fas fa-cog"></i><span>Settings</span></router-link>
+          <router-link to="/store-owner/settings" class="active"><i class="fas fa-cog"></i><span>Configuración</span></router-link>
         </div>
         <div v-if="loading" class="loading"><div class="spinner"></div></div>
         <template v-else>
           <div class="so-card">
-            <div class="so-card-header">Informacion de la Tienda</div>
+            <div class="so-card-header">Información de la tienda</div>
             <div class="so-card-body">
               <div class="so-form-group"><label>Nombre *</label><input v-model="form.name" placeholder="Nombre de la tienda"></div>
-              <div class="so-form-group"><label>Descripcion</label><textarea v-model="form.description" rows="2" style="width:100%;padding:8px;border:1px solid #e0e0e0;border-radius:6px;resize:vertical"></textarea></div>
-              <div class="so-form-group"><label>Direccion</label><input v-model="form.address" placeholder="Direccion completa"></div>
+              <div class="so-form-group"><label>Descripción</label><textarea v-model="form.description" rows="2"></textarea></div>
+              <div class="so-form-group"><label>Dirección</label><input v-model="form.address" placeholder="Dirección completa"></div>
               <div class="so-form-group"><label>Rubro</label>
-                <select v-model="form.business_type_id" style="width:100%;padding:8px;border:1px solid #e0e0e0;border-radius:6px">
+                <select v-model="form.business_type_id">
                   <option value="">Restaurante (por defecto)</option>
                   <option v-for="t in businessTypes" :key="t.id" :value="t.id">{{t.name}}</option>
                 </select>
@@ -1291,22 +1330,22 @@ const StoreOwnerSettingsPage = {
               </div>
               <div class="so-form-row">
                 <div class="so-form-group"><label>Tiempo de entrega</label><input v-model="form.delivery_time" placeholder="Ej: 30-45 min"></div>
-                <div class="so-form-group"><label>Tiempo de preparacion (min, 0-180)</label><input v-model.number="form.prep_minutes" type="number" min="0" max="180" step="1"></div>
+                <div class="so-form-group"><label>Tiempo de preparación (min, 0-180)</label><input v-model.number="form.prep_minutes" type="number" min="0" max="180" step="1"></div>
                 <div class="so-form-group"><label>Rango de precios</label><input v-model="form.price_range" placeholder="Ej: $$"></div>
               </div>
-              <div class="so-form-group"><label>Imagen</label><input type="file" accept="image/*" @change="onFile" style="font-size:13px"></div>
-              <div v-if="store.image" style="margin-top:8px"><img :src="Store.imageUrl(store.image)" style="width:80px;height:80px;border-radius:8px;object-fit:cover"></div>
+              <div class="so-form-group"><label>Imagen</label><input type="file" accept="image/*" @change="onFile"></div>
+              <img v-if="store.image" :src="Store.imageUrl(store.image)" alt="" class="so-thumb so-thumb-lg">
             </div>
           </div>
           <div class="so-card">
-            <div class="so-card-header">Cargos y Delivery</div>
+            <div class="so-card-header">Cargos y delivery</div>
             <div class="so-card-body">
               <div class="so-form-row">
                 <div class="so-form-group"><label>Cargo del comercio</label><input v-model="form.restaurant_charges" type="number" step="0.01"></div>
                 <div class="so-form-group"><label>Cargo de delivery</label><input v-model="form.delivery_charges" type="number" step="0.01"></div>
               </div>
-              <div class="so-form-group"><label>Tipo de cargo delivery</label><select v-model="form.delivery_charge_type" style="width:100%;padding:8px;border:1px solid #e0e0e0;border-radius:6px"><option value="FIXED">Fijo</option><option value="DYNAMIC">Dinamico (por distancia)</option></select></div>
-              <div v-if="form.delivery_charge_type==='DYNAMIC'" style="margin-top:8px">
+              <div class="so-form-group"><label>Tipo de cargo delivery</label><select v-model="form.delivery_charge_type"><option value="FIXED">Fijo</option><option value="DYNAMIC">Dinámico (por distancia)</option></select></div>
+              <div v-if="form.delivery_charge_type==='DYNAMIC'" class="so-sub">
                 <div class="so-form-row">
                   <div class="so-form-group"><label>Cargo base</label><input v-model="form.base_delivery_charge" type="number" step="0.01"></div>
                   <div class="so-form-group"><label>Distancia base (km)</label><input v-model="form.base_delivery_distance" type="number" step="0.1"></div>
@@ -1318,36 +1357,36 @@ const StoreOwnerSettingsPage = {
               </div>
               <div class="so-form-row">
                 <div class="so-form-group"><label>Radio de delivery (km)</label><input v-model="form.delivery_radius" type="number" step="0.1"></div>
-                <div class="so-form-group"><label>Pedido minimo</label><input v-model="form.min_order_price" type="number" step="0.01"></div>
+                <div class="so-form-group"><label>Pedido mínimo</label><input v-model="form.min_order_price" type="number" step="0.01"></div>
               </div>
               <div class="so-form-group"><label>Subtotal para delivery gratis (0 = desactivado)</label><input v-model="form.free_delivery_subtotal" type="number" step="0.01"></div>
-              <div class="so-form-group"><label>Tipo de entrega</label><select v-model="form.delivery_type" style="width:100%;padding:8px;border:1px solid #e0e0e0;border-radius:6px"><option value="1">Delivery</option><option value="2">Self Pickup</option><option value="3">Ambos</option></select></div>
+              <div class="so-form-group"><label>Tipo de entrega</label><select v-model="form.delivery_type"><option value="1">Delivery</option><option value="2">Recojo en tienda</option><option value="3">Ambos</option></select></div>
             </div>
           </div>
           <div class="so-card">
             <div class="so-card-header">Opciones</div>
-            <div class="so-card-body" style="display:flex;flex-direction:column;gap:12px">
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px"><input type="checkbox" v-model="form.auto_acceptable"> Aceptar pedidos automaticamente</label>
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px"><input type="checkbox" v-model="form.is_schedulable"> Permitir pedidos programados</label>
+            <div class="so-card-body so-stack">
+              <label class="so-check"><input type="checkbox" v-model="form.auto_acceptable"> Aceptar pedidos automáticamente</label>
+              <label class="so-check"><input type="checkbox" v-model="form.is_schedulable"> Permitir pedidos programados</label>
             </div>
           </div>
           <div class="so-card">
             <div class="so-card-header">Horario de atención</div>
-            <div class="so-card-body" style="display:flex;flex-direction:column;gap:8px">
-              <div style="font-size:12px;color:#757575">Hora de Lima. Los pedidos programados se ofrecen en rangos de 1 hora dentro de este horario. Cierre 00:00 = medianoche.</div>
-              <div v-for="h in hours" :key="h.day" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px">
-                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;width:110px"><input type="checkbox" v-model="h.enabled"> {{h.label}}</label>
-                <input type="time" v-model="h.open" :disabled="!h.enabled" style="padding:6px;border:1px solid #e0e0e0;border-radius:6px">
+            <div class="so-card-body so-stack">
+              <div class="so-help">Hora de Lima. Los pedidos programados se ofrecen en rangos de 1 hora dentro de este horario. Cierre 00:00 = medianoche.</div>
+              <div v-for="h in hours" :key="h.day" class="so-hours-row">
+                <label class="so-check so-day"><input type="checkbox" v-model="h.enabled"> {{h.label}}</label>
+                <input type="time" v-model="h.open" :disabled="!h.enabled" class="so-input so-input-auto">
                 <span>a</span>
-                <input type="time" v-model="h.close" :disabled="!h.enabled" style="padding:6px;border:1px solid #e0e0e0;border-radius:6px">
+                <input type="time" v-model="h.close" :disabled="!h.enabled" class="so-input so-input-auto">
               </div>
             </div>
           </div>
-          <div style="padding:16px 0 20px">
-            <button class="so-btn so-btn-primary" style="width:100%;justify-content:center;padding:14px" @click="save" :disabled="saving"><i class="fas fa-save"></i> {{saving?'Guardando...':'Guardar Cambios'}}</button>
+          <div class="so-save">
+            <button class="so-btn so-btn-primary so-btn-block" @click="save" :disabled="saving">{{saving?'Guardando':'Guardar cambios'}}</button>
           </div>
-          <div v-if="successMsg" style="background:#e8f5e9;color:#2e7d32;padding:10px;border-radius:8px;font-size:13px;text-align:center;margin-bottom:16px">{{successMsg}}</div>
-          <div v-if="errorMsg" style="background:#ffebee;color:#c62828;padding:10px;border-radius:8px;font-size:13px;text-align:center;margin-bottom:16px">{{errorMsg}}</div>
+          <div v-if="successMsg" class="so-msg so-msg-ok">{{successMsg}}</div>
+          <div v-if="errorMsg" class="so-msg so-msg-err">{{errorMsg}}</div>
         </template>
       </div>
     </div>`,
@@ -1396,7 +1435,7 @@ const StoreOwnerSettingsPage = {
         if (this.hours.length) fd.append('schedule_data', JSON.stringify(Object.fromEntries(this.hours.filter(h => h.enabled).map(h => [h.day, [{ open: h.open, close: h.close }]]))));
         if (this.imageFile) fd.append('image', this.imageFile);
         const res = await fetch(`${API.publicApiBase()}/store-owner/update-store`, { method: 'POST', headers: { 'Authorization': 'Bearer ' + token }, body: fd }).then(r => r.json());
-        if (res.success) this.successMsg = 'Cambios guardados!';
+        if (res.success) this.successMsg = 'Cambios guardados';
         else if (res.message) this.errorMsg = res.message;
       } catch(e) { console.error(e); }
       this.saving = false;
@@ -1410,18 +1449,18 @@ const StoreOwnerCouponsPage = {
     <div class="so-layout">
       <nav class="so-sidebar">
         <div class="so-sidebar-brand"><i class="fas fa-store"></i> Mi Tienda</div>
-        <router-link to="/store-owner/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</router-link>
+        <router-link to="/store-owner/dashboard"><i class="fas fa-tachometer-alt"></i> Panel</router-link>
         <router-link to="/store-owner/orders"><i class="fas fa-receipt"></i> Pedidos</router-link>
         <router-link to="/store-owner/menu"><i class="fas fa-box"></i> Productos</router-link>
-        <router-link to="/store-owner/categories"><i class="fas fa-list"></i> Categorias</router-link>
-        <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Addons</router-link>
+        <router-link to="/store-owner/categories"><i class="fas fa-list"></i> Categorías</router-link>
+        <router-link to="/store-owner/addons"><i class="fas fa-puzzle-piece"></i> Complementos</router-link>
         <router-link to="/store-owner/coupons" class="active"><i class="fas fa-ticket-alt"></i> Cupones</router-link>
         <router-link to="/store-owner/earnings"><i class="fas fa-chart-line"></i> Ganancias</router-link>
         <router-link to="/store-owner/reviews"><i class="fas fa-star"></i> Valoraciones</router-link>
         <router-link to="/store-owner/history"><i class="fas fa-history"></i> Historial</router-link>
-        <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Settings</router-link>
-        <a @click="logout" style="cursor:pointer"><i class="fas fa-sign-out-alt"></i> Salir</a>
-        <a @click="Store.toggleTheme()" style="cursor:pointer"><i :class="Store.theme==='dark'?'fas fa-sun':'fas fa-moon'"></i> {{Store.theme==='dark'?'Modo Claro':'Modo Oscuro'}}</a>
+        <router-link to="/store-owner/settings"><i class="fas fa-cog"></i> Configuración</router-link>
+        <a @click="logout"><i class="fas fa-sign-out-alt"></i> Salir</a>
+        <a @click="Store.toggleTheme()"><i :class="Store.theme==='dark'?'fas fa-sun':'fas fa-moon'"></i> {{Store.theme==='dark'?'Modo claro':'Modo oscuro'}}</a>
       </nav>
       <div class="so-main">
         <div class="so-topbar">
@@ -1436,40 +1475,40 @@ const StoreOwnerCouponsPage = {
         </div>
         <div v-if="loading" class="loading"><div class="spinner"></div></div>
         <template v-else>
-          <div v-if="!coupons.length" style="text-align:center;padding:40px;color:var(--muted)"><i class="fas fa-ticket-alt" style="font-size:36px;margin-bottom:12px;display:block"></i><p>Sin cupones</p></div>
+          <div v-if="!coupons.length" class="so-empty"><p>Sin cupones</p></div>
           <div class="so-card" v-for="c in coupons" :key="c.id">
-            <div class="so-card-body" style="display:flex;justify-content:space-between;align-items:center">
+            <div class="so-card-body so-row">
               <div>
-                <strong style="font-size:14px">{{c.code}}</strong>
-                <div style="font-size:12px;color:var(--muted);margin-top:2px">{{c.discount_type==='PERCENTAGE' ? parseFloat(c.discount)+'%' : Store.formatPrice(c.discount)}} off</div>
-                <div style="font-size:11px;color:var(--muted)">Usado: {{c.used_count || 0}} veces</div>
+                <strong>{{c.code}}</strong>
+                <div class="so-meta">{{c.discount_type==='PERCENTAGE' ? parseFloat(c.discount)+'%' : Store.formatPrice(c.discount)}} de descuento</div>
+                <div class="so-meta">Usado: {{c.used_count || 0}} veces</div>
               </div>
-              <div style="display:flex;gap:4px">
+              <div class="so-btn-group">
                 <button class="so-btn so-btn-outline so-btn-sm" @click="startEdit(c)"><i class="fas fa-edit"></i></button>
-                <button class="so-btn so-btn-sm" style="background:#ffebee;color:#c62828" @click="deleteCoupon(c)"><i class="fas fa-trash"></i></button>
+                <button class="so-btn so-btn-sm so-btn-danger" @click="deleteCoupon(c)"><i class="fas fa-trash"></i></button>
               </div>
             </div>
           </div>
         </template>
       </div>
       <div v-if="showForm" class="so-modal" @click.self="showForm=false">
-        <div class="so-modal-content" style="max-height:90vh;overflow-y:auto">
-          <div class="so-modal-title">{{editCoupon ? 'Editar' : 'Nuevo'}} Cupon</div>
+        <div class="so-modal-content">
+          <div class="so-modal-title">{{editCoupon ? 'Editar' : 'Nuevo'}} cupón</div>
           <div class="so-form-group"><label>Nombre</label><input v-model="form.name" placeholder="Ej: Descuento verano"></div>
-          <div class="so-form-group"><label>Codigo *</label><input v-model="form.code" placeholder="Ej: VERANO20" style="text-transform:uppercase"></div>
-          <div class="so-form-group"><label>Tipo de descuento</label><select v-model="form.discount_type" style="width:100%;padding:8px;border:1px solid #e0e0e0;border-radius:6px"><option value="FIXED">Monto fijo</option><option value="PERCENTAGE">Porcentaje</option></select></div>
+          <div class="so-form-group"><label>Código *</label><input v-model="form.code" placeholder="Ej: VERANO20" class="so-upper"></div>
+          <div class="so-form-group"><label>Tipo de descuento</label><select v-model="form.discount_type"><option value="FIXED">Monto fijo</option><option value="PERCENTAGE">Porcentaje</option></select></div>
           <div class="so-form-group"><label>Descuento *</label><input v-model="form.discount" type="number" step="0.01" placeholder="0"></div>
           <div class="so-form-row">
-            <div class="so-form-group"><label>Descuento maximo</label><input v-model="form.max_discount" type="number" step="0.01" placeholder="0"></div>
-            <div class="so-form-group"><label>Pedido minimo</label><input v-model="form.min_sub_total" type="number" step="0.01" placeholder="0"></div>
+            <div class="so-form-group"><label>Descuento máximo</label><input v-model="form.max_discount" type="number" step="0.01" placeholder="0"></div>
+            <div class="so-form-group"><label>Pedido mínimo</label><input v-model="form.min_sub_total" type="number" step="0.01" placeholder="0"></div>
           </div>
           <div class="so-form-row">
-            <div class="so-form-group"><label>Usos maximos</label><input v-model="form.max_count" type="number" placeholder="0 = ilimitado"></div>
-            <div class="so-form-group"><label>Max por usuario</label><input v-model="form.max_count_per_user" type="number" placeholder="0 = ilimitado"></div>
+            <div class="so-form-group"><label>Usos máximos</label><input v-model="form.max_count" type="number" placeholder="0 = ilimitado"></div>
+            <div class="so-form-group"><label>Máx. por usuario</label><input v-model="form.max_count_per_user" type="number" placeholder="0 = ilimitado"></div>
           </div>
-          <div style="display:flex;gap:10px;margin-top:16px">
-            <button class="so-btn so-btn-primary" style="flex:1" @click="save" :disabled="saving">{{saving?'Guardando...':'Guardar'}}</button>
-            <button class="so-btn so-btn-outline" style="flex:1" @click="showForm=false">Cancelar</button>
+          <div class="so-actions">
+            <button class="so-btn so-btn-primary" @click="save" :disabled="saving">{{saving?'Guardando':'Guardar'}}</button>
+            <button class="so-btn so-btn-outline" @click="showForm=false">Cancelar</button>
           </div>
         </div>
       </div>
@@ -1492,6 +1531,6 @@ const StoreOwnerCouponsPage = {
       } catch(e) { console.error(e); }
       this.saving = false;
     },
-    async deleteCoupon(c) { if (!confirm('Eliminar cupon ' + c.code + '?')) return; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/delete-coupon', { token, coupon_id: c.id }); this.coupons = this.coupons.filter(x => x.id !== c.id); } catch(e) {} }
+    async deleteCoupon(c) { if (!confirm('¿Eliminar cupón ' + c.code + '?')) return; try { const token = localStorage.getItem('storeOwnerToken'); await API.post('/store-owner/delete-coupon', { token, coupon_id: c.id }); this.coupons = this.coupons.filter(x => x.id !== c.id); } catch(e) {} }
   }
 };
