@@ -13,7 +13,7 @@ const sequelize = {
   QueryTypes: { SELECT: 'SELECT' },
   async query(sql, opts = {}) {
     state.queries.push({ sql, replacements: opts.replacements });
-    if (/AVG\(rating_delivery\)/.test(sql)) return [state.stats];
+    if (/\(SELECT AVG\(rating_delivery\)/.test(sql)) return [state.stats];
     return state.reviews;
   },
 };
@@ -109,4 +109,28 @@ test('dashboard admin muestra solo el agregado de valoraciones de repartidores',
   assert.ok(withData.includes('Valoración repartidores (12)') && withData.includes('>4.3<'));
   const empty = await ejs.renderFile(path.join(dir, 'dashboard.ejs'), { ...base, deliveryRating: { average: '0.0', reviews_count: 0 } });
   assert.ok(empty.includes('Sin valoraciones'));
+});
+
+test('mapa de valoraciones por repartidor: una consulta agrupada, NULL excluido, 1 decimal', async () => {
+  const { getDeliveryRatingsMap } = require('../src/helpers/deliveryReviews');
+  state.reviews = [{ delivery_id: 5, average: '4.5000', reviews_count: '2' }, { delivery_id: 8, average: '3', reviews_count: '1' }];
+  const before = state.queries.length;
+  const map = await getDeliveryRatingsMap();
+  assert.strictEqual(state.queries.length, before + 1);
+  assert.match(state.queries.at(-1).sql, /rating_delivery IS NOT NULL GROUP BY delivery_id/);
+  assert.deepStrictEqual(map, { 5: { average: '4.5', reviews_count: 2 }, 8: { average: '3.0', reviews_count: 1 } });
+  state.reviews = [];
+  assert.deepStrictEqual(await getDeliveryRatingsMap(), {});
+});
+
+test('lista admin de repartidores muestra valoracion o "Sin valoraciones"', async () => {
+  const ejs = require('ejs');
+  const esc = require('../src/helpers/escapeHtml');
+  const file = path.join(__dirname, '..', 'views', 'admin', 'deliveryGuys.ejs');
+  const guys = [{ id: 5, name: 'Ana <b>', is_active: 1 }, { id: 6, name: 'Luis', is_active: 1 }];
+  const html = await ejs.renderFile(file, { esc, settings: {}, currency: 'S/', csrfToken: 'x', appBase: '', user: { name: 'A' }, deliveryGuys: guys, deliveryRatings: { 5: { average: '4.5', reviews_count: 2 } }, mapCenter: { lat: 1, lng: 2 } });
+  assert.ok(html.includes('<th>Valoración</th>'));
+  assert.ok(html.includes('4.5 (2)') && html.includes('/admin/delivery-guy/account/5'));
+  assert.ok(html.includes('Sin valoraciones'));
+  assert.ok(!html.includes('Ana <b>'));
 });

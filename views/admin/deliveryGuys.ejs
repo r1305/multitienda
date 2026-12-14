@@ -144,7 +144,7 @@ var body = `
     <div class="card-body">
         <div class="table-responsive">
         <table class="table table-hover" id="deliveryTable">
-            <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Vehicle</th><th>Commission</th><th>Ganancias</th><th>Status</th><th>Actions</th></tr></thead>
+            <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Vehicle</th><th>Commission</th><th>Valoración</th><th>Ganancias</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>`;
 
 if (typeof deliveryGuys !== 'undefined' && deliveryGuys.length) {
@@ -155,12 +155,15 @@ if (typeof deliveryGuys !== 'undefined' && deliveryGuys.length) {
     var commType = dg.commission_type === 'percentage' ? dg.commission_rate + '%' : dg.commission_type === 'dynamic' ? 'Base ' + currSymbol + (dg.dynamic_base_price || '0') + ' + ' + currSymbol + (dg.dynamic_price_per_km || '0') + '/km' : currSymbol + (dg.fixed_commission || '0.00');
     var commLabel = dg.commission_type === 'percentage' ? 'Porcentual' : dg.commission_type === 'dynamic' ? 'Dinamico' : 'Fijo';
     var dgEarnings = parseFloat(dg.total_earnings || 0).toFixed(2);
+    var dgRating = (typeof deliveryRatings !== 'undefined' && deliveryRatings && deliveryRatings[dg.id]) || null;
+    var ratingCell = dgRating && dgRating.reviews_count > 0 ? `<a href="/admin/delivery-guy/account/${esc(dg.id)}" class="btn btn-sm btn-outline-warning" title="Ver valoraciones" aria-label="Ver valoraciones de ${escHtml(dg.name)}: promedio ${esc(dgRating.average)} de 5, ${esc(dgRating.reviews_count)} valoraciones"><i class="fas fa-star" aria-hidden="true"></i> ${esc(dgRating.average)} (${esc(dgRating.reviews_count)})</a>` : '<span class="text-muted">Sin valoraciones</span>';
     body += `<tr>
       <td>${esc(dg.id)}</td>
       <td><strong>${escHtml(dg.name)}</strong></td>
       <td>${escHtml(dg.phone) || '-'}</td>
       <td>${escHtml(dg.vehicle_number) || '-'}</td>
       <td><span class="badge badge-info">${esc(commLabel)}</span><br><small class="text-muted">${esc(commType)}</small></td>
+      <td>${ratingCell}</td>
       <td><strong class="text-success">${esc(typeof currency !== 'undefined' ? currency : '$')}${esc(dgEarnings)}</strong></td>
       <td>${statusBadge}</td>
       <td>
@@ -192,7 +195,7 @@ if (typeof deliveryGuys !== 'undefined' && deliveryGuys.length) {
     </div></div></div>`;
   });
 } else {
-  body += '<tr><td colspan="8" class="text-center text-muted py-4">No delivery guys found</td></tr>';
+  body += '<tr><td colspan="9"class="text-center text-muted py-4">No delivery guys found</td></tr>';
 }
 
 body += `</tbody></table></div></div></div>

@@ -16,7 +16,7 @@ const firebaseConfig = require('../../helpers/firebaseConfig');
 const cache = require('../../helpers/cache');
 const { formatAvgRating } = require('../../helpers/restaurantQueries');
 const { listStoreReviews } = require('../../helpers/storeReviews');
-const { getDeliveryStats } = require('../../helpers/deliveryReviews');
+const { getDeliveryStats, getDeliveryRatingsMap } = require('../../helpers/deliveryReviews');
 
 const nullIfEmpty = (v) => (v === '' || v == null ? null : v);
 
@@ -913,10 +913,16 @@ exports.deliveryGuys = async (req, res) => {
     }
   }
 
+  const deliveryRatings = await getDeliveryRatingsMap().catch((e) => {
+    console.warn('deliveryGuys ratings:', e.message);
+    return {};
+  });
+
   try {
     res.render('admin/deliveryGuys', {
       user: req.session.user,
       deliveryGuys,
+      deliveryRatings,
       mapCenter,
       settings,
       success: req.flash('success')[0],

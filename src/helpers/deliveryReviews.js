@@ -25,6 +25,18 @@ async function getDeliveryStats(deliveryId = null) {
   };
 }
 
+// Promedio y conteo por repartidor en una sola consulta: { [deliveryId]: { average, reviews_count } }
+async function getDeliveryRatingsMap() {
+  const rows = await sequelize.query(
+    `SELECT delivery_id, ROUND(AVG(rating_delivery), 1) AS average, COUNT(*) AS reviews_count
+     FROM ratings WHERE delivery_id IS NOT NULL AND rating_delivery IS NOT NULL GROUP BY delivery_id`,
+    SELECT
+  );
+  const map = {};
+  rows.forEach((r) => { map[r.delivery_id] = { average: Number(r.average).toFixed(1), reviews_count: Number(r.reviews_count) || 0 }; });
+  return map;
+}
+
 // Detalle para el admin: cliente, fecha, estrellas, comentario y pedido (sin correo ni teléfono del cliente)
 async function listDeliveryReviews(deliveryId, limit = 100) {
   const rows = await sequelize.query(
@@ -48,4 +60,4 @@ async function listDeliveryReviews(deliveryId, limit = 100) {
   }));
 }
 
-module.exports = { getDeliveryStats, listDeliveryReviews };
+module.exports = { getDeliveryStats, getDeliveryRatingsMap, listDeliveryReviews };
