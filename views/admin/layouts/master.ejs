@@ -29,12 +29,12 @@
 
     <!-- Sidebar -->
     <nav class="sidebar" id="sidebar" aria-label="Menú de administración">
-        <div class="sidebar-brand"><% if (settings && settings.logoUrl) { %><img src="<%= settings.logoUrl %>" height="28" alt=""><% } else { %><span class="brand-mark" aria-hidden="true"><i class="fas fa-store"></i></span><% } %><span>Multitienda<span class="brand-sub">Control center</span></span></div>
+        <div class="sidebar-brand"><% if (settings && settings.logoUrl) { %><img src="<%= settings.logoUrl %>" height="28" alt=""><% } else { %><span class="brand-mark" aria-hidden="true"><i class="fas fa-store"></i></span><% } %><span>Multitienda<span class="brand-sub">Panel de control</span></span></div>
         <div class="sidebar-section">Principal</div>
         <a href="<%= bp %>/admin/dashboard" class="<%= typeof active !== 'undefined' && active === 'dashboard' ? 'active' : '' %>"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
         <a href="<%= bp %>/admin/orders" class="<%= typeof active !== 'undefined' && active === 'orders' ? 'active' : '' %>"><i class="fas fa-shopping-cart"></i> Pedidos</a>
         <a href="<%= bp %>/admin/stores" class="<%= typeof active !== 'undefined' && active === 'stores' ? 'active' : '' %>"><i class="fas fa-store"></i> Tiendas</a>
-        <a href="<%= bp %>/admin/business-types" class="<%= typeof active !== 'undefined' && active === 'businesstypes' ? 'active' : '' %>"><i class="fas fa-tags"></i> Categoría de Tiendas</a>
+        <a href="<%= bp %>/admin/business-types" class="<%= typeof active !== 'undefined' && active === 'businesstypes' ? 'active' : '' %>"><i class="fas fa-tags"></i> Categoría de tiendas</a>
 
         <div class="sidebar-section">Catálogo</div>
         <a href="<%= bp %>/admin/items" class="<%= typeof active !== 'undefined' && active === 'items' ? 'active' : '' %>"><i class="fas fa-box"></i> Items</a>
@@ -50,17 +50,17 @@
         <div class="sidebar-section">Marketing</div>
         <a href="<%= bp %>/admin/promo-sliders" class="<%= typeof active !== 'undefined' && active === 'sliders' ? 'active' : '' %>"><i class="fas fa-images"></i> Sliders</a>
         <a href="<%= bp %>/admin/coupons" class="<%= typeof active !== 'undefined' && active === 'coupons' ? 'active' : '' %>"><i class="fas fa-ticket-alt"></i> Cupones</a>
-        <a href="<%= bp %>/admin/store-category-slider" class="<%= typeof active !== 'undefined' && active === 'categoryslider' ? 'active' : '' %>"><i class="fas fa-th-large"></i> Cat. Slider</a>
+        <a href="<%= bp %>/admin/store-category-slider" class="<%= typeof active !== 'undefined' && active === 'categoryslider' ? 'active' : '' %>"><i class="fas fa-th-large"></i> Carrusel de categorías</a>
 
         <div class="sidebar-section">Configuración</div>
         <a href="<%= bp %>/admin/translations" class="<%= typeof active !== 'undefined' && active === 'translations' ? 'active' : '' %>"><i class="fas fa-language"></i> Idiomas</a>
         <a href="<%= bp %>/admin/notifications" class="<%= typeof active !== 'undefined' && active === 'notifications' ? 'active' : '' %>"><i class="fas fa-bell"></i> Notificaciones</a>
         <a href="<%= bp %>/admin/store-payouts" class="<%= typeof active !== 'undefined' && active === 'payouts' ? 'active' : '' %>"><i class="fas fa-money-bill"></i> Pagos</a>
-        <a href="<%= bp %>/admin/payment-methods" class="<%= typeof active !== 'undefined' && active === 'paymentmethods' ? 'active' : '' %>"><i class="fas fa-credit-card"></i> Metodos de Pago</a>
-        <a href="<%= bp %>/admin/settings" class="<%= typeof active !== 'undefined' && active === 'settings' ? 'active' : '' %>"><i class="fas fa-cog"></i> Settings</a>
+        <a href="<%= bp %>/admin/payment-methods" class="<%= typeof active !== 'undefined' && active === 'paymentmethods' ? 'active' : '' %>"><i class="fas fa-credit-card"></i> Métodos de pago</a>
+        <a href="<%= bp %>/admin/settings" class="<%= typeof active !== 'undefined' && active === 'settings' ? 'active' : '' %>"><i class="fas fa-cog"></i> Configuración</a>
         <a href="<%= bp %>/admin/license" class="<%= typeof active !== 'undefined' && active === 'license' ? 'active' : '' %>"><i class="fas fa-key"></i> Licencia</a>
         <hr>
-        <form method="POST" action="<%= bp %>/auth/logout" class="logout-form"><button type="submit"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</button></form>
+        <form method="POST" action="<%= bp %>/auth/logout" class="logout-form"><button type="submit"><i class="fas fa-sign-out-alt"></i> Cerrar sesión</button></form>
     </nav>
 
     <!-- Main -->
@@ -113,7 +113,7 @@
         });
       });
       // DataTables responsive defaults
-      $.extend($.fn.dataTable.defaults, { responsive: true, language: { search: '', searchPlaceholder: 'Buscar...', lengthMenu: '_MENU_ por página', info: '_START_-_END_ de _TOTAL_', emptyTable: 'Sin resultados', zeroRecords: 'Ningún resultado coincide', paginate: { previous: '‹', next: '›' } } });
+      $.extend($.fn.dataTable.defaults, { responsive: true, language: { search: '', searchPlaceholder: 'Buscar', lengthMenu: '_MENU_ por página', info: '_START_-_END_ de _TOTAL_', emptyTable: 'Sin resultados', zeroRecords: 'Ningún resultado coincide', paginate: { previous: '‹', next: '›' } } });
       window.initAdminListTable = function(selector, options) {
         var $table = $(selector);
         if (!$table.length) return null;
@@ -183,7 +183,7 @@
       window.adminChartTheme = function() {
         var cs = getComputedStyle(document.documentElement);
         var v = function(n) { return cs.getPropertyValue(n).trim(); };
-        return { line: v('--chart-line'), fill: v('--chart-fill'), bar: v('--chart-bar'), barAlt: v('--chart-bar-alt'), barAltBorder: v('--chart-bar-alt-border'), grid: v('--chart-grid'), text: v('--chart-text') };
+        return { line: v('--chart-line'), fill: v('--chart-fill'), bar: v('--chart-bar'), barAlt: v('--chart-bar-alt'), barAltBorder: v('--chart-bar-alt-border'), grid: v('--chart-grid'), text: v('--chart-text'), mono: v('--font-mono') };
       };
       updateThemeIcon();
       (function() {

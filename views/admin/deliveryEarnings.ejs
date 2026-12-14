@@ -77,26 +77,26 @@ if (typeof deliveryGuy !== 'undefined' && deliveryGuy) {
     <a href="/admin/delivery-guys" class="btn btn-sm btn-outline-secondary"><i class="fas fa-arrow-left"></i> Volver a repartidores</a>
   </div>
   <div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center flex-wrap" style="gap:8px">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-8">
       <div>
-        <span style="font-size:15px;font-weight:600"><i class="fas fa-motorcycle mr-1"></i> ${esc(deliveryGuy.name)}</span>
-        <span id="totalEarnings" class="ml-2 badge badge-primary" style="font-size:13px">${esc(typeof currency !== 'undefined' ? currency : '$')}0.00</span>
-        <span id="deliveryCount" class="ml-1 badge badge-secondary" style="font-size:11px">0 entregas</span>
+        <span class="panel-title">${esc(deliveryGuy.name)}</span>
+        <span id="totalEarnings" class="ml-2 badge badge-light">${esc(typeof currency !== 'undefined' ? currency : '$')}0.00</span>
+        <span id="deliveryCount" class="ml-1 badge badge-light">0 entregas</span>
       </div>
-      <div class="d-flex flex-wrap" style="gap:6px">
+      <div class="d-flex flex-wrap gap-8">
         <button class="btn btn-sm btn-outline-primary filter-btn active" data-filter="week" data-chart="week">7 dias</button>
         <button class="btn btn-sm btn-outline-primary filter-btn" data-filter="month" data-chart="month">30 dias</button>
         <button class="btn btn-sm btn-outline-primary filter-btn" data-filter="custom" data-chart="custom">Rango</button>
       </div>
     </div>
     <div class="card-body">
-      <div id="customRange" style="display:none;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
-        <input type="date" id="dateFrom" class="form-control form-control-sm" style="width:auto" value="${esc(today)}">
+      <div id="customRange" class="range-row">
+        <input type="date" id="dateFrom" class="form-control form-control-sm input-auto" value="${esc(today)}">
         <span class="text-muted">a</span>
-        <input type="date" id="dateTo" class="form-control form-control-sm" style="width:auto" value="${esc(today)}">
+        <input type="date" id="dateTo" class="form-control form-control-sm input-auto" value="${esc(today)}">
         <button class="btn btn-sm btn-primary" data-chart="custom"><i class="fas fa-search"></i> Buscar</button>
       </div>
-      <div style="position:relative;height:300px">
+      <div class="chart-box-sm">
         <canvas id="earningsChart"></canvas>
       </div>
     </div>

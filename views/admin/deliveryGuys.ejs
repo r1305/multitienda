@@ -122,22 +122,22 @@ var escHtml = function(s) {
 var modalsHtml = '';
 var body = `
 <div class="card mb-3">
-    <div class="card-header d-flex justify-content-between align-items-center flex-wrap" style="gap:8px">
-        <span><i class="fas fa-map-marked-alt text-primary"></i> Ubicaci\u00f3n en tiempo real</span>
-        <div class="d-flex align-items-center flex-wrap" style="gap:12px;font-size:12px">
-            <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#28a745"></span> Activo (vivo)</span>
-            <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#17a2b8"></span> Activo</span>
-            <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#fd7e14"></span> Desactualizado</span>
-            <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#6c757d"></span> Pendiente</span>
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-8">
+        <span>Ubicaci\u00f3n en tiempo real</span>
+        <div class="d-flex align-items-center flex-wrap gap-12 legend-row">
+            <span><span class="legend-dot live"></span> Activo (vivo)</span>
+            <span><span class="legend-dot active"></span> Activo</span>
+            <span><span class="legend-dot stale"></span> Desactualizado</span>
+            <span><span class="legend-dot pending"></span> Pendiente</span>
             <small class="text-muted" id="deliveryMapStatus">Cargando mapa...</small>
         </div>
     </div>
     <div class="card-body p-0">
-        <div id="deliveryGuysMap" style="height:280px;min-height:200px;background:#e9ecef"></div>
+        <div id="deliveryGuysMap" class="map-box"></div>
     </div>
 </div>
 <div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center flex-wrap" style="gap:10px">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-8">
         <span>Repartidores</span>
         <div class="admin-list-search ml-auto"><i class="fas fa-search"></i><input type="search" id="deliveryTableSearch" class="form-control form-control-sm" placeholder="Buscar nombre, teléfono, vehículo..." autocomplete="off"></div>
     </div>
