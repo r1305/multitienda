@@ -10,6 +10,7 @@ const { emitOrderEvent } = require('../helpers/orderEvents');
 const { releaseDueScheduledOrders } = require('../helpers/scheduledOrders');
 const chatRealtime = require('../helpers/chatRealtime');
 const firebaseConfig = require('../helpers/firebaseConfig');
+const places = require('../helpers/places');
 
 // ─── Settings ────────────────────────────────────────────────────────────────
 const PUBLIC_SETTINGS_KEYS = [
@@ -118,8 +119,19 @@ exports.getAddresses = async (req, res) => {
 
 exports.saveAddress = async (req, res) => {
   try {
-    const { address, house, tag, latitude, longitude } = req.body;
-    const addr = await Address.create({ user_id: req.user.id, address, house, tag, latitude, longitude });
+    const { address, house, tag } = req.body;
+    if (typeof address !== 'string' || !address.trim()) return res.status(400).json({ error: 'Dirección requerida' });
+    const coords = places.parseCoords(req.body.latitude, req.body.longitude);
+    if (coords === false) return res.status(400).json({ error: 'Coordenadas inválidas' });
+    const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : null);
+    const addr = await Address.create({
+      user_id: req.user.id,
+      address: address.trim().slice(0, 500),
+      house: text(house, 100),
+      tag: text(tag, 50),
+      latitude: coords ? coords.lat : null,
+      longitude: coords ? coords.lng : null,
+    });
     res.json(addr);
   } catch (err) {
     console.error('[misc]', err.message);
@@ -1012,6 +1024,27 @@ exports.coordinatesToAddress = async (req, res) => {
     res.json(data.results?.[0]?.formatted_address || '');
   } catch (err) {
     res.json('');
+  }
+};
+
+exports.addressSuggestions = async (req, res) => {
+  try {
+    const near = places.parseCoords(req.body.latitude, req.body.longitude);
+    res.json(await places.autocomplete(req.body.query, near || null));
+  } catch (err) {
+    console.error('[addressSuggestions]', err.message);
+    res.json([]);
+  }
+};
+
+exports.placeCoordinates = async (req, res) => {
+  try {
+    const found = await places.placeCoordinates(req.body.place_id);
+    if (!found) return res.status(404).json({ error: 'Lugar no encontrado' });
+    res.json(found);
+  } catch (err) {
+    console.error('[placeCoordinates]', err.message);
+    res.status(502).json({ error: 'No se pudo obtener la ubicación' });
   }
 };
 

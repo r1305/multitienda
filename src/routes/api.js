@@ -93,6 +93,8 @@ router.post('/update-app-token-for-user', auth, misc.updateAppTokenForUser);
 router.post('/get-payment-gateways', auth, misc.getPaymentGateways);
 router.post('/get-addresses', auth, misc.getAddresses);
 router.post('/save-address', auth, misc.saveAddress);
+router.post('/address-suggestions', auth, misc.addressSuggestions);
+router.post('/place-coordinates', auth, misc.placeCoordinates);
 router.post('/delete-address', auth, misc.deleteAddress);
 router.post('/update-user-info', auth, user.updateUserInfo);
 router.post('/check-running-order', auth, user.checkRunningOrder);
