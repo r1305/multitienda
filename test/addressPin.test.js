@@ -48,6 +48,14 @@ test('pinAddressOutcome avisa si no hay dirección ni texto previo', () => {
   assert.match(out.error, /No se pudo obtener la dirección/);
 });
 
+test('placesErrorText usa el motivo del servidor solo con 424', () => {
+  const e424 = Object.assign(new Error('falta configurar GOOGLE_MAPS_API_KEY en el servidor'), { status: 424 });
+  assert.strictEqual(AP.placesErrorText('No pude buscar direcciones', e424), 'No pude buscar direcciones: falta configurar GOOGLE_MAPS_API_KEY en el servidor.');
+  assert.match(AP.placesErrorText('X', Object.assign(new Error('Invalid token'), { status: 401 })), /sesión expiró/);
+  assert.match(AP.placesErrorText('X', new Error('Failed to fetch')), /revisa tu conexión/);
+  assert.match(AP.placesErrorText('X', undefined), /revisa tu conexión/);
+});
+
 test('gpsErrorText distingue permiso denegado', () => {
   assert.match(AP.gpsErrorText({ code: 1, message: 'User denied Geolocation' }), /Permiso de ubicación denegado/);
   assert.match(AP.gpsErrorText(new Error('PERMISO_DENEGADO')), /Permiso de ubicación denegado/);

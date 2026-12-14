@@ -35,7 +35,16 @@
     return 'No se pudo obtener tu ubicación. Escribe la dirección o marca el punto en el mapa.';
   }
 
-  const api = { isSameAddressInput, isUsableCoordinate, pinCoordinates, sameCoords, isCurrentResult, pinAddressOutcome, gpsErrorText };
+  // 424 = el servidor explica por qué falló Google (sin exponer la clave).
+  function placesErrorText(prefix, e) {
+    const s = e && e.status;
+    const why = s === 424 && e.message ? e.message
+      : s === 401 ? 'tu sesión expiró, vuelve a iniciar sesión'
+        : 'revisa tu conexión e inténtalo de nuevo';
+    return prefix + ': ' + why + '.';
+  }
+
+  const api = { isSameAddressInput, isUsableCoordinate, pinCoordinates, sameCoords, isCurrentResult, pinAddressOutcome, gpsErrorText, placesErrorText };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.AddressPin = api;
 })(typeof window !== 'undefined' ? window : globalThis);

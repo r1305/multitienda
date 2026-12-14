@@ -1235,9 +1235,11 @@ const AddressesPage = {
     async loadSuggestions(q) {
       const near = Store.location;
       let list = [];
-      try { const r = await API.addressSuggestions(q, near && near.lat, near && near.lng); list = Array.isArray(r) ? r : []; } catch(e) {}
+      let failure = '';
+      try { const r = await API.addressSuggestions(q, near && near.lat, near && near.lng); list = Array.isArray(r) ? r : []; } catch(e) { failure = AddressPin.placesErrorText('No pude buscar direcciones', e); }
       if (this._gone || this.coords || this.newAddr.address.trim() !== q) return;
       this.suggestions = list;
+      if (failure) this.error = failure;
     },
     async reverseGeocode(c) {
       try { const r = await API.coordinateToAddress(c.lat, c.lng); return typeof r === 'string' ? r : ''; } catch(e) { return ''; }
@@ -1249,7 +1251,8 @@ const AddressesPage = {
       this.pending++;
       try {
         let p = null;
-        try { p = await API.placeCoordinates(s.place_id); } catch(e) {}
+        let failure = null;
+        try { p = await API.placeCoordinates(s.place_id); } catch(e) { failure = e; }
         if (!AddressPin.isCurrentResult(origin, this.newAddr.address, before, this.coords)) return;
         const c = p && AddressPin.pinCoordinates(Number(p.latitude), Number(p.longitude));
         if (c) {
@@ -1258,7 +1261,7 @@ const AddressesPage = {
           this.newAddr.address = s.description;
           this.suggestions = [];
           this.syncPin(true);
-        } else this.error = 'No se pudo obtener la ubicación de esa sugerencia. Prueba con otra.';
+        } else this.error = failure && failure.status ? AddressPin.placesErrorText('No pude ubicar esa sugerencia', failure) : 'No se pudo obtener la ubicación de esa sugerencia. Prueba con otra.';
       } finally { this.pending--; }
     },
     async pickPin(lat, lng) {

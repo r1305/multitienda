@@ -112,11 +112,51 @@ test('addressSuggestions devuelve sugerencias sin exponer la clave y no llama co
   });
 });
 
-test('addressSuggestions responde [] si Google falla', async () => {
+test('addressSuggestions responde 424 genérico si Google no responde', async () => {
   await withGoogle(async () => { throw new Error('boom'); }, async () => {
     const res = fakeRes();
     await controller.addressSuggestions(req({ query: 'Av. Lima' }), res);
-    assert.deepStrictEqual(res.body, []);
+    assert.strictEqual(res.statusCode, 424);
+    assert.deepStrictEqual(res.body, { code: 'UNAVAILABLE', message: 'Google Maps no respondió, inténtalo de nuevo' });
+  });
+});
+
+test('addressSuggestions explica REQUEST_DENIED sin exponer la clave ni el mensaje de Google', async () => {
+  await withGoogle(async () => ({ data: { status: 'REQUEST_DENIED', error_message: 'secreto test-key', predictions: [] } }), async () => {
+    const res = fakeRes();
+    await controller.addressSuggestions(req({ query: 'Av. Lima' }), res);
+    assert.strictEqual(res.statusCode, 424);
+    assert.strictEqual(res.body.code, 'REQUEST_DENIED');
+    assert.match(res.body.message, /Places API/);
+    assert.ok(!JSON.stringify(res.body).includes('test-key'));
+  });
+});
+
+test('addressSuggestions sin GOOGLE_MAPS_API_KEY avisa la falta de clave', async () => {
+  const prevKey = process.env.GOOGLE_MAPS_API_KEY;
+  delete process.env.GOOGLE_MAPS_API_KEY;
+  try {
+    const res = fakeRes();
+    await controller.addressSuggestions(req({ query: 'Av. Lima' }), res);
+    assert.strictEqual(res.statusCode, 424);
+    assert.strictEqual(res.body.code, 'NO_KEY');
+    assert.match(res.body.message, /GOOGLE_MAPS_API_KEY/);
+  } finally {
+    if (prevKey !== undefined) process.env.GOOGLE_MAPS_API_KEY = prevKey;
+  }
+});
+
+test('placeCoordinates responde 424 si Google rechaza la clave y 404 si no existe el lugar', async () => {
+  await withGoogle(async () => ({ data: { status: 'REQUEST_DENIED', results: [] } }), async () => {
+    const res = fakeRes();
+    await controller.placeCoordinates(req({ place_id: 'ChIJabcdefghij' }), res);
+    assert.strictEqual(res.statusCode, 424);
+    assert.strictEqual(res.body.code, 'REQUEST_DENIED');
+  });
+  await withGoogle(async () => ({ data: { status: 'NOT_FOUND', results: [] } }), async () => {
+    const res = fakeRes();
+    await controller.placeCoordinates(req({ place_id: 'ChIJabcdefghij' }), res);
+    assert.strictEqual(res.statusCode, 404);
   });
 });
 
@@ -124,7 +164,7 @@ test('placeCoordinates valida place_id y devuelve coordenadas', async () => {
   let calls = 0;
   await withGoogle(async () => {
     calls++;
-    return { data: { results: [{ formatted_address: 'Av. Lima 123, Lima', geometry: { location: { lat: -12.05, lng: -77.04 } } }] } };
+    return { data: { status: 'OK', results: [{ formatted_address: 'Av. Lima 123, Lima', geometry: { location: { lat: -12.05, lng: -77.04 } } }] } };
   }, async () => {
     const bad = fakeRes();
     await controller.placeCoordinates(req({ place_id: 'x&key=1' }), bad);

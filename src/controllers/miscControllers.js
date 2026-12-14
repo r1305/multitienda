@@ -1027,13 +1027,21 @@ exports.coordinatesToAddress = async (req, res) => {
   }
 };
 
+// 424 y no 5xx: la SPA solo lee el mensaje de respuestas 4xx (con 5xx prueba otras bases de API).
+function placesFailure(res, tag, err) {
+  console.error(tag, err.message);
+  res.status(424).json({
+    code: err.places || 'UNAVAILABLE',
+    message: err.places ? err.message : 'Google Maps no respondió, inténtalo de nuevo',
+  });
+}
+
 exports.addressSuggestions = async (req, res) => {
   try {
     const near = places.parseCoords(req.body.latitude, req.body.longitude);
     res.json(await places.autocomplete(req.body.query, near || null));
   } catch (err) {
-    console.error('[addressSuggestions]', err.message);
-    res.json([]);
+    placesFailure(res, '[addressSuggestions]', err);
   }
 };
 
@@ -1043,8 +1051,7 @@ exports.placeCoordinates = async (req, res) => {
     if (!found) return res.status(404).json({ error: 'Lugar no encontrado' });
     res.json(found);
   } catch (err) {
-    console.error('[placeCoordinates]', err.message);
-    res.status(502).json({ error: 'No se pudo obtener la ubicación' });
+    placesFailure(res, '[placeCoordinates]', err);
   }
 };
 
