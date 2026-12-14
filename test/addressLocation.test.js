@@ -8,8 +8,15 @@ function stub(relPath, exports) {
 }
 
 const created = [];
+const db = { key: '', fail: false, reads: 0 };
 stub('src/models', {
-  sequelize: { async query() { return [[], 0]; } },
+  sequelize: {
+    async query() {
+      db.reads++;
+      if (db.fail) throw new Error('db down');
+      return db.key ? [{ value: db.key }] : [];
+    },
+  },
   Address: { async create(d) { created.push(d); return { id: 1, ...d }; } },
 });
 stub('src/helpers/notifications', { async notifyDeliveryNewOrder() {}, async notifyCustomerOrderEvent() {} });
@@ -17,6 +24,7 @@ stub('src/helpers/gps', { async updateDeliveryGps() { return { success: true }; 
 
 const axios = require('axios');
 const places = require('../src/helpers/places');
+const googleKey = require('../src/helpers/googleKey');
 const controller = require('../src/controllers/miscControllers');
 
 function fakeRes() {
@@ -81,16 +89,23 @@ test('cleanQuery recorta, quita control y limita longitud', () => {
   assert.strictEqual(places.cleanQuery({ a: 1 }), '');
 });
 
-function withGoogle(handler, fn) {
+async function withKeys({ dbKey = '', envKey, dbFail = false }, handler, fn) {
   const prevKey = process.env.GOOGLE_MAPS_API_KEY;
   const prevGet = axios.get;
-  process.env.GOOGLE_MAPS_API_KEY = 'test-key';
+  if (envKey === undefined) delete process.env.GOOGLE_MAPS_API_KEY; else process.env.GOOGLE_MAPS_API_KEY = envKey;
+  Object.assign(db, { key: dbKey, fail: dbFail, reads: 0 });
+  await googleKey.invalidate();
   axios.get = handler;
-  return Promise.resolve(fn()).finally(() => {
+  try {
+    return await fn();
+  } finally {
     axios.get = prevGet;
+    await googleKey.invalidate();
     if (prevKey === undefined) delete process.env.GOOGLE_MAPS_API_KEY; else process.env.GOOGLE_MAPS_API_KEY = prevKey;
-  });
+  }
 }
+
+const withGoogle = (handler, fn) => withKeys({ dbKey: 'test-key' }, handler, fn);
 
 test('addressSuggestions devuelve sugerencias sin exponer la clave y no llama con consulta corta', async () => {
   const seen = [];
@@ -132,18 +147,78 @@ test('addressSuggestions explica REQUEST_DENIED sin exponer la clave ni el mensa
   });
 });
 
-test('addressSuggestions sin GOOGLE_MAPS_API_KEY avisa la falta de clave', async () => {
-  const prevKey = process.env.GOOGLE_MAPS_API_KEY;
-  delete process.env.GOOGLE_MAPS_API_KEY;
-  try {
+test('addressSuggestions sin clave en BD ni en entorno responde 424 genérico sin nombres de variables', async () => {
+  let calls = 0;
+  await withKeys({}, async () => { calls++; return { data: { status: 'OK', predictions: [] } }; }, async () => {
     const res = fakeRes();
     await controller.addressSuggestions(req({ query: 'Av. Lima' }), res);
     assert.strictEqual(res.statusCode, 424);
-    assert.strictEqual(res.body.code, 'NO_KEY');
-    assert.match(res.body.message, /GOOGLE_MAPS_API_KEY/);
-  } finally {
-    if (prevKey !== undefined) process.env.GOOGLE_MAPS_API_KEY = prevKey;
-  }
+    assert.deepStrictEqual(res.body, { code: 'NO_KEY', message: 'servicio de direcciones no disponible temporalmente' });
+    assert.strictEqual(calls, 0);
+  });
+});
+
+test('la clave de la BD tiene prioridad sobre GOOGLE_MAPS_API_KEY', async () => {
+  const seen = [];
+  await withKeys({ dbKey: ' clave-bd ', envKey: 'clave-env' }, async (url, opts) => { seen.push(opts.params.key); return { data: { status: 'OK', predictions: [] } }; }, async () => {
+    await controller.addressSuggestions(req({ query: 'Av. Lima' }), fakeRes());
+    assert.deepStrictEqual(seen, ['clave-bd']);
+  });
+});
+
+test('sin clave en BD usa GOOGLE_MAPS_API_KEY como respaldo', async () => {
+  const seen = [];
+  await withKeys({ dbKey: '', envKey: 'clave-env' }, async (url, opts) => { seen.push(opts.params.key); return { data: { status: 'OK', predictions: [] } }; }, async () => {
+    await controller.addressSuggestions(req({ query: 'Av. Lima' }), fakeRes());
+    assert.deepStrictEqual(seen, ['clave-env']);
+  });
+});
+
+test('si falla la BD usa el entorno y no cachea el fallo', async () => {
+  const seen = [];
+  await withKeys({ dbFail: true, envKey: 'clave-env' }, async (url, opts) => { seen.push(opts.params.key); return { data: { status: 'OK', predictions: [] } }; }, async () => {
+    await controller.addressSuggestions(req({ query: 'Av. Lima' }), fakeRes());
+    db.fail = false; db.key = 'clave-bd';
+    await controller.addressSuggestions(req({ query: 'Av. Lima' }), fakeRes());
+    assert.deepStrictEqual(seen, ['clave-env', 'clave-bd']);
+  });
+});
+
+test('la clave de la BD se cachea entre peticiones y se relee tras invalidar', async () => {
+  await withKeys({ dbKey: 'clave-1' }, async () => ({ data: { status: 'OK', predictions: [] } }), async () => {
+    for (let i = 0; i < 3; i++) await controller.addressSuggestions(req({ query: 'Av. Lima' }), fakeRes());
+    assert.strictEqual(db.reads, 1);
+    db.key = 'clave-2';
+    assert.strictEqual(await googleKey.getGoogleKey(), 'clave-1');
+    await googleKey.invalidate();
+    assert.strictEqual(await googleKey.getGoogleKey(), 'clave-2');
+    assert.strictEqual(db.reads, 2);
+  });
+});
+
+test('coordinatesToAddress y addressToCoordinates usan la clave de la BD', async () => {
+  const urls = [];
+  await withKeys({ dbKey: 'clave-bd' }, async (url) => {
+    urls.push(url);
+    return { data: { results: [{ formatted_address: 'Av. Lima 123', geometry: { location: { lat: -12.05, lng: -77.04 } } }] } };
+  }, async () => {
+    const a = fakeRes();
+    await controller.coordinatesToAddress(req({ lat: -12.05, lng: -77.04 }), a);
+    assert.strictEqual(a.body, 'Av. Lima 123');
+    const b = fakeRes();
+    await controller.addressToCoordinates(req({ address: 'Av. Lima 123' }), b);
+    assert.deepStrictEqual(b.body, { latitude: -12.05, longitude: -77.04 });
+    assert.strictEqual(urls.length, 2);
+    assert.ok(urls.every((u) => u.includes('key=clave-bd')));
+  });
+  await withKeys({}, async () => { throw new Error('no debe llamarse'); }, async () => {
+    const a = fakeRes();
+    await controller.coordinatesToAddress(req({ lat: -12, lng: -77 }), a);
+    assert.strictEqual(a.body, '');
+    const b = fakeRes();
+    await controller.addressToCoordinates(req({ address: 'x' }), b);
+    assert.deepStrictEqual(b.body, { latitude: 0, longitude: 0 });
+  });
 });
 
 test('placeCoordinates responde 424 si Google rechaza la clave y 404 si no existe el lugar', async () => {

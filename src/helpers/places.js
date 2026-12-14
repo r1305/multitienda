@@ -1,4 +1,5 @@
 const axios = require('axios');
+const { getGoogleKey } = require('./googleKey');
 
 const MAX_QUERY = 120;
 const MAX_SUGGESTIONS = 6;
@@ -32,7 +33,7 @@ function cleanQuery(raw) {
 }
 
 const STATUS_TEXT = {
-  NO_KEY: 'falta configurar GOOGLE_MAPS_API_KEY en el servidor',
+  NO_KEY: 'servicio de direcciones no disponible temporalmente',
   REQUEST_DENIED: 'Google rechazó la clave del servidor (revisa que tenga habilitadas Places API y Geocoding API y que no esté restringida por referrer)',
   OVER_QUERY_LIMIT: 'se superó la cuota de Google Maps',
   OVER_DAILY_LIMIT: 'se superó la cuota diaria de Google Maps o falta facturación',
@@ -50,11 +51,19 @@ function checkStatus(tag, data) {
   throw placesError(data.status);
 }
 
+async function requireKey() {
+  const apiKey = await getGoogleKey();
+  if (!apiKey) {
+    console.error('[places] sin clave de Google Maps (ajuste googleApiKey en BD ni variable de entorno)');
+    throw placesError('NO_KEY');
+  }
+  return apiKey;
+}
+
 async function autocomplete(query, near) {
-  const apiKey = process.env.GOOGLE_MAPS_API_KEY;
   const q = cleanQuery(query);
   if (q.length < 3) return [];
-  if (!apiKey) throw placesError('NO_KEY');
+  const apiKey = await requireKey();
   const params = { input: q, key: apiKey, language: 'es', types: 'geocode' };
   if (near) { params.location = `${near.lat},${near.lng}`; params.radius = 50000; }
   const { data } = await axios.get('https://maps.googleapis.com/maps/api/place/autocomplete/json', { params, timeout: TIMEOUT_MS });
@@ -68,9 +77,8 @@ async function autocomplete(query, near) {
 }
 
 async function placeCoordinates(placeId) {
-  const apiKey = process.env.GOOGLE_MAPS_API_KEY;
   if (typeof placeId !== 'string' || !PLACE_ID_RE.test(placeId)) return null;
-  if (!apiKey) throw placesError('NO_KEY');
+  const apiKey = await requireKey();
   const { data } = await axios.get('https://maps.googleapis.com/maps/api/geocode/json', {
     params: { place_id: placeId, key: apiKey, language: 'es' },
     timeout: TIMEOUT_MS,

@@ -11,6 +11,7 @@ const { releaseDueScheduledOrders } = require('../helpers/scheduledOrders');
 const chatRealtime = require('../helpers/chatRealtime');
 const firebaseConfig = require('../helpers/firebaseConfig');
 const places = require('../helpers/places');
+const { getGoogleKey } = require('../helpers/googleKey');
 
 // ─── Settings ────────────────────────────────────────────────────────────────
 const PUBLIC_SETTINGS_KEYS = [
@@ -1018,7 +1019,7 @@ exports.coordinatesToAddress = async (req, res) => {
     const { lat, lng, latitude, longitude } = req.body;
     const la = lat || latitude;
     const lo = lng || longitude;
-    const apiKey = process.env.GOOGLE_MAPS_API_KEY;
+    const apiKey = await getGoogleKey();
     if (!apiKey) return res.json('');
     const { data } = await axios.get(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${la},${lo}&key=${apiKey}`);
     res.json(data.results?.[0]?.formatted_address || '');
@@ -1058,7 +1059,7 @@ exports.placeCoordinates = async (req, res) => {
 exports.addressToCoordinates = async (req, res) => {
   try {
     const axios = require('axios');
-    const apiKey = process.env.GOOGLE_MAPS_API_KEY;
+    const apiKey = await getGoogleKey();
     if (!apiKey) return res.json({ latitude: 0, longitude: 0 });
     const { data } = await axios.get(`https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(req.body.address)}&key=${apiKey}`);
     const loc = data.results?.[0]?.geometry?.location;

@@ -1718,6 +1718,7 @@ exports.saveSettings = async (req, res) => {
     const cache = require('../../helpers/cache');
     await cache.del('settings:all');
     await cache.del('settings:map');
+    await require('../../helpers/googleKey').invalidate();
     await cache.del('admin:settings:inject');
     await cache.del('settings:appBaseUrl');
     await cache.del('settings:deliveryRadius');
