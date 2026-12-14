@@ -21,6 +21,7 @@ function parseCoords(rawLat, rawLng) {
   if (empty(rawLat) && empty(rawLng)) return null;
   const lat = toNumber(rawLat);
   const lng = toNumber(rawLng);
+  if (lat === 0 && lng === 0) return null;
   return isInRange(lat, lng) ? { lat, lng } : false;
 }
 

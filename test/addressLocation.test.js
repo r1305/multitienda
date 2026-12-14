@@ -69,6 +69,12 @@ test('parseCoords acepta los límites exactos', () => {
   assert.strictEqual(places.parseCoords(undefined, undefined), null);
 });
 
+test('parseCoords trata (0,0) como sin ubicación', () => {
+  assert.strictEqual(places.parseCoords(0, 0), null);
+  assert.strictEqual(places.parseCoords('0', '0'), null);
+  assert.deepStrictEqual(places.parseCoords(0, -77), { lat: 0, lng: -77 });
+});
+
 test('cleanQuery recorta, quita control y limita longitud', () => {
   assert.strictEqual(places.cleanQuery('  Av.\n\tLima   123 '), 'Av. Lima 123');
   assert.strictEqual(places.cleanQuery('x'.repeat(500)).length, places.MAX_QUERY);
