@@ -1,5 +1,6 @@
 const Store = Vue.reactive({
   settings: {},
+  closedNotice: '',
   location: JSON.parse(localStorage.getItem('appLocation') || 'null'),
   cart: JSON.parse(localStorage.getItem('appCart') || '[]'),
   appliedCoupon: JSON.parse(localStorage.getItem('appCoupon') || 'null'),
@@ -41,7 +42,7 @@ const Store = Vue.reactive({
     try {
       const st = await API.post('/get-store-status/' + restaurantId, {});
       if (st && st.open === false && !(allowSchedulable && st.is_schedulable)) {
-        alert(st.message || 'La tienda está cerrada en este momento.');
+        Store.closedNotice = st.message || 'La tienda está cerrada en este momento.';
         return false;
       }
     } catch (e) {}

@@ -69,6 +69,28 @@ const app = createApp({
 });
 
 app.component('tab-bar', TabBar);
+app.component('store-closed-modal', {
+  data() { return { Store }; },
+  template: `
+    <div v-if="Store.closedNotice" class="modal-overlay" style="align-items:center;justify-content:center;padding:20px" @click.self="close">
+      <div class="modal-content" role="alertdialog" aria-modal="true" aria-labelledby="scm-title" aria-describedby="scm-msg" style="border-radius:16px;max-width:360px;box-sizing:border-box">
+        <div class="modal-title" id="scm-title">Tienda cerrada</div>
+        <p id="scm-msg" style="margin:0 0 16px">{{Store.closedNotice}}</p>
+        <button type="button" class="btn-primary" ref="ok" @click="close">Entendido</button>
+      </div>
+    </div>`,
+  watch: {
+    'Store.closedNotice'(v) {
+      if (v) { this.$nextTick(() => this.$refs.ok && this.$refs.ok.focus()); document.addEventListener('keydown', this.onKey); }
+      else document.removeEventListener('keydown', this.onKey);
+    }
+  },
+  beforeUnmount() { document.removeEventListener('keydown', this.onKey); },
+  methods: {
+    close() { Store.closedNotice = ''; },
+    onKey(e) { if (e.key === 'Escape') this.close(); }
+  }
+});
 app.use(router);
 Store.applyTheme();
 
