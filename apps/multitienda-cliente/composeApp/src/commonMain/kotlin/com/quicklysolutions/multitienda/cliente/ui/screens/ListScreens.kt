@@ -44,6 +44,9 @@ import com.quicklysolutions.multitienda.cliente.Screen
 import com.quicklysolutions.multitienda.cliente.data.AddressDto
 import com.quicklysolutions.multitienda.cliente.data.ApiJson
 import com.quicklysolutions.multitienda.cliente.data.AppNotification
+import com.quicklysolutions.multitienda.cliente.data.PlaceSuggestion
+import com.quicklysolutions.multitienda.cliente.domain.isSameAddressInput
+import com.quicklysolutions.multitienda.cliente.domain.isUsableCoordinate
 import com.quicklysolutions.multitienda.cliente.domain.formatDate
 import com.quicklysolutions.multitienda.cliente.ui.AppBar
 import com.quicklysolutions.multitienda.cliente.ui.EmptyBox
@@ -58,6 +61,7 @@ import com.quicklysolutions.multitienda.cliente.ui.LoginPrompt
 import com.quicklysolutions.multitienda.cliente.ui.SectionTitle
 import com.quicklysolutions.multitienda.cliente.ui.rememberLoad
 import com.quicklysolutions.multitienda.cliente.ui.userMessage
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -74,9 +78,50 @@ fun AddressesScreen() {
     var house by remember { mutableStateOf("") }
     var tag by remember { mutableStateOf("") }
     var coords by remember { mutableStateOf<Pair<Double, Double>?>(null) }
+    var coordsLabel by remember { mutableStateOf("") }
+    var typed by remember { mutableStateOf("") }
+    var suggestions by remember { mutableStateOf(emptyList<PlaceSuggestion>()) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var toDelete by remember { mutableStateOf<AddressDto?>(null) }
+
+    LaunchedEffect(typed) {
+        val q = typed.trim()
+        if (q.length < 3) { suggestions = emptyList(); return@LaunchedEffect }
+        delay(400)
+        suggestions = try {
+            app.api.addressSuggestions(q, app.location?.lat, app.location?.lng)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    fun pickSuggestion(s: PlaceSuggestion) {
+        scope.launch {
+            busy = true; error = null
+            val origin = address
+            try {
+                val p = try {
+                    app.api.placeCoordinates(s.placeId)
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    null
+                }
+                if (!isSameAddressInput(origin, address)) return@launch
+                if (p != null && isUsableCoordinate(p.latitude, p.longitude)) {
+                    coords = p.latitude to p.longitude
+                    coordsLabel = "Ubicación tomada de la sugerencia"
+                    address = s.description
+                    suggestions = emptyList()
+                } else error = "No se pudo obtener la ubicación de esa sugerencia. Prueba con otra."
+            } finally {
+                busy = false
+            }
+        }
+    }
 
     Column(Modifier.fillMaxSize()) {
         AppBar(app.t("accountManageAddress", "Mis direcciones"), onBack = { app.nav.pop() })
@@ -89,12 +134,17 @@ fun AddressesScreen() {
                     Row(
                         Modifier.fillMaxWidth().clickable {
                             scope.launch {
-                                runCatching { app.api.setDefaultAddress(a.id) }.onSuccess {
+                                try {
+                                    app.api.setDefaultAddress(a.id)
                                     app.updateUser { it.copy(defaultAddressId = a.id) }
                                     app.chooseLocation(a)
                                     app.message = "Dirección predeterminada"
                                     load.reload()
-                                }.onFailure { app.message = it.userMessage() }
+                                } catch (e: kotlinx.coroutines.CancellationException) {
+                                    throw e
+                                } catch (e: Exception) {
+                                    app.message = e.userMessage()
+                                }
                             }
                         }.padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -114,20 +164,55 @@ fun AddressesScreen() {
                         onClick = {
                             scope.launch {
                                 busy = true; error = null
-                                when (val r = app.platform.currentLocation()) {
-                                    is LocationResult.Found -> {
-                                        coords = r.lat to r.lng
-                                        if (address.isBlank()) address = runCatching { app.api.coordinateToAddress(r.lat, r.lng) }.getOrDefault("")
+                                val origin = address
+                                try {
+                                    when (val r = app.platform.currentLocation()) {
+                                        is LocationResult.Found -> {
+                                            val found = try {
+                                                app.api.coordinateToAddress(r.lat, r.lng)
+                                            } catch (e: kotlinx.coroutines.CancellationException) {
+                                                throw e
+                                            } catch (e: Exception) {
+                                                ""
+                                            }
+                                            if (!isSameAddressInput(origin, address)) return@launch
+                                            suggestions = emptyList()
+                                            if (found.isNotBlank()) {
+                                                coords = r.lat to r.lng
+                                                coordsLabel = "Ubicación GPS capturada"
+                                                address = found
+                                            } else {
+                                                coords = null
+                                                coordsLabel = ""
+                                                address = ""
+                                                error = "No se pudo obtener la dirección de tu ubicación. Escríbela o elige una sugerencia."
+                                            }
+                                        }
+                                        else -> error = locationErrorText(r)
                                     }
-                                    else -> error = locationErrorText(r)
+                                } finally {
+                                    busy = false
                                 }
-                                busy = false
                             }
                         },
                         enabled = !busy,
                     ) { Icon(Icons.Default.MyLocation, null); Text("  Usar mi ubicación actual") }
-                    if (coords != null) Text("Ubicación GPS capturada", fontSize = 12.sp, color = Color(0xFF2E7D32))
-                    Field(address, { address = it; if (coords != null && it.isBlank()) coords = null }, "Dirección")
+                    if (coords != null) Text("$coordsLabel. Si editas el texto, se buscará la ubicación de la nueva dirección.", fontSize = 12.sp, color = Color(0xFF2E7D32))
+                    Field(address, {
+                        address = it
+                        coords = null
+                        coordsLabel = ""
+                        typed = it
+                    }, "Escribe tu dirección", enabled = !busy)
+                    if (coords == null) suggestions.forEach { s ->
+                        Row(Modifier.fillMaxWidth().clickable(enabled = !busy) { pickSuggestion(s) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.LocationOn, null, tint = Color.Gray)
+                            Column(Modifier.padding(start = 12.dp)) {
+                                Text(s.mainText.ifBlank { s.description }, fontSize = 14.sp)
+                                if (s.secondaryText.isNotBlank()) Text(s.secondaryText, fontSize = 12.sp, color = Color.Gray)
+                            }
+                        }
+                    }
                     Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
                         Field(house, { house = it }, "Casa / Depto", Modifier.weight(1f))
                         Field(tag, { tag = it }, app.t("addressTagPlaceholder", "Etiqueta"), Modifier.weight(1f))
@@ -140,19 +225,26 @@ fun AddressesScreen() {
                             scope.launch {
                                 busy = true; error = null
                                 try {
-                                    val c = coords ?: runCatching { app.api.addressToCoordinate(address.trim()) }.getOrNull()
-                                    if (c == null) error = "No se pudo ubicar la dirección. Usa tu ubicación actual."
+                                    val c = coords ?: try {
+                                        app.api.addressToCoordinate(address.trim())
+                                    } catch (e: kotlinx.coroutines.CancellationException) {
+                                        throw e
+                                    } catch (e: Exception) {
+                                        null
+                                    }
+                                    if (c == null || !isUsableCoordinate(c.first, c.second)) error = "No se pudo ubicar la dirección. Elige una sugerencia o usa tu ubicación actual."
                                     else {
                                         app.api.saveAddress(address.trim(), house.trim(), tag.trim(), c.first, c.second)
-                                        address = ""; house = ""; tag = ""; coords = null
+                                        address = ""; house = ""; tag = ""; coords = null; coordsLabel = ""; typed = ""; suggestions = emptyList()
                                         load.reload()
                                     }
                                 } catch (e: kotlinx.coroutines.CancellationException) {
                                     throw e
                                 } catch (e: Exception) {
                                     error = e.userMessage()
+                                } finally {
+                                    busy = false
                                 }
-                                busy = false
                             }
                         },
                     ) { Text(if (busy) "Guardando..." else "Guardar") }
@@ -169,7 +261,16 @@ fun AddressesScreen() {
             confirmButton = {
                 TextButton(onClick = {
                     toDelete = null
-                    scope.launch { runCatching { app.api.deleteAddress(a.id) }.onSuccess { load.reload() }.onFailure { app.message = it.userMessage() } }
+                    scope.launch {
+                        try {
+                            app.api.deleteAddress(a.id)
+                            load.reload()
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            app.message = e.userMessage()
+                        }
+                    }
                 }) { Text("Eliminar") }
             },
             dismissButton = { TextButton(onClick = { toDelete = null }) { Text("Cancelar") } },

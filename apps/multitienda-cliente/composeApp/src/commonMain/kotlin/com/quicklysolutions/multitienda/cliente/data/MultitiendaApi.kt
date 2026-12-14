@@ -76,6 +76,20 @@ class MultitiendaApi(val client: ApiClient) {
         return if (lat == 0.0 && lng == 0.0) null else lat to lng
     }
 
+    /** Sugerencias de direccion (Google Places en el servidor; la app nunca ve la clave). Requiere sesion. */
+    suspend fun addressSuggestions(query: String, lat: Double?, lng: Double?): List<PlaceSuggestion> =
+        client.postOk("/address-suggestions", buildJsonObject {
+            put("query", query.take(120)); lat?.let { put("latitude", it) }; lng?.let { put("longitude", it) }
+        }).decode()
+
+    /** null si el servidor no encontro el lugar (404). */
+    suspend fun placeCoordinates(placeId: String): PlaceCoordinates? =
+        try {
+            client.postOk("/place-coordinates", buildJsonObject { put("place_id", placeId) }).decodeOrNull()
+        } catch (e: ApiException) {
+            if (e.status == 404) null else throw e
+        }
+
     suspend fun searchLocation(query: String): List<PlaceDto> =
         client.postOk("/search-location/" + query.take(100).encodeURLPathPart()).decode()
 

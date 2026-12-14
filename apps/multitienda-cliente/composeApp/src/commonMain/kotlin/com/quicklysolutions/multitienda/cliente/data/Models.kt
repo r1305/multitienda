@@ -174,6 +174,21 @@ data class PlaceDto(
 )
 
 @Serializable
+data class PlaceSuggestion(
+    @SerialName("place_id") val placeId: String = "",
+    val description: String = "",
+    @SerialName("main_text") val mainText: String = "",
+    @SerialName("secondary_text") val secondaryText: String = "",
+)
+
+@Serializable
+data class PlaceCoordinates(
+    @Serializable(FlexDouble::class) val latitude: Double = 0.0,
+    @Serializable(FlexDouble::class) val longitude: Double = 0.0,
+    val address: String = "",
+)
+
+@Serializable
 data class LanguageDto(
     @Serializable(FlexInt::class) val id: Int = 0,
     @SerialName("language_name") val languageName: String = "",
