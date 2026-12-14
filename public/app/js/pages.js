@@ -5,46 +5,48 @@ const HomePage = {
       <app-header :showLocation="true"></app-header>
       <div v-if="loading" class="loading"><div class="spinner"></div></div>
       <template v-else>
-        <div v-if="!Store.location" style="padding:20px;text-align:center">
-          <p style="margin-bottom:12px;color:var(--muted)">Selecciona tu ubicación para ver comercios</p>
-          <button class="btn-primary" @click="$router.push('/location')"><i class="fas fa-map-marker-alt"></i> Seleccionar ubicación</button>
+        <div v-if="!Store.location" class="empty-state">
+          <div class="empty-title">Elige dónde recibir tu pedido</div>
+          <p>Con tu ubicación te mostramos los comercios que reparten cerca.</p>
+          <button class="btn-primary btn-inline" @click="$router.push('/location')"><i class="fas fa-map-marker-alt"></i> Seleccionar ubicación</button>
         </div>
         <template v-else>
           <div v-if="sliders.length" class="slider">
-            <div v-for="(s, i) in sliders" :key="'sl' + i" class="slider-item" :style="{cursor: s.url ? 'pointer' : 'default'}" @click="openSlider(s)"><img :src="Store.imageUrl(s.image)" :alt="s.name || ''"></div>
+            <div v-for="(s, i) in sliders" :key="'sl' + i" class="slider-item" :class="{'is-link': s.url}" @click="openSlider(s)"><img :src="Store.imageUrl(s.image)" :alt="s.name || ''"></div>
           </div>
           <div class="delivery-toggle">
             <button :class="{active: mode==='delivery'}" @click="setMode('delivery')">Delivery</button>
             <button :class="{active: mode==='pickup'}" @click="setMode('pickup')">Recoger</button>
           </div>
           <div v-if="businessTypes.length" class="chip-row">
-            <button :style="chipStyle(!businessTypeId)" @click="selectBusinessType(null)">Todos</button>
-            <button v-for="t in businessTypes" :key="t.id" :style="chipStyle(businessTypeId === t.id)" @click="selectBusinessType(t.id)">{{t.name}}</button>
+            <button class="chip" :class="{active: !businessTypeId}" @click="selectBusinessType(null)">Todos</button>
+            <button v-for="t in businessTypes" :key="t.id" class="chip" :class="{active: businessTypeId === t.id}" @click="selectBusinessType(t.id)">{{t.name}}</button>
           </div>
           <div class="section-title" v-if="stores.length">{{stores.length}} {{stores.length === 1 ? 'comercio' : 'comercios'}}</div>
-          <div style="padding:0 16px">
+          <div class="pad-x">
             <div v-for="s in sortedStores" :key="s.id" class="store-card" :class="{'store-closed':!s.is_active}">
-              <div style="flex:1;display:flex;gap:12px" @click="$router.push('/store/'+s.slug)">
+              <div class="store-card-link" @click="$router.push('/store/'+s.slug)">
                 <img :src="Store.imageUrl(s.image)" class="store-card-img" alt="">
                 <div class="store-card-info">
                   <div class="store-card-name">{{s.name}}</div>
                   <div class="store-card-desc">{{s.description}}</div>
-                  <span v-if="s.is_featured" class="store-card-badge">Destacado</span> <span v-if="s.is_pureveg" class="store-card-badge store-card-badge-veg"><i class="fas fa-leaf"></i> Pure Veg</span>
+                  <span v-if="s.is_featured" class="tag">Destacado</span> <span v-if="s.is_pureveg" class="tag tag-ok"><i class="fas fa-leaf"></i> Vegetariano</span>
                   <div class="store-card-meta">
-                    <span><i class="fas fa-star" style="color:var(--primary)"></i> {{s.avgRating || s.rating || '-'}}</span>
+                    <span><i class="fas fa-star"></i> {{s.avgRating || s.rating || '-'}}</span>
                     <span><i class="fas fa-clock"></i> {{s.delivery_time || '?'}} min</span>
                     <span v-if="s.price_range"><i class="fas fa-wallet"></i> {{s.price_range}}</span>
                   </div>
                 </div>
               </div>
-              <button style="background:none;padding:8px;align-self:flex-start" @click.stop="toggleFav(s)">
-                <i :class="isFav(s.id) ? 'fas' : 'far'" class="fa-star" :style="{color: isFav(s.id) ? '#ffc107' : '#ccc', fontSize:'20px'}"></i>
+              <button class="icon-btn" :class="{'is-fav': isFav(s.id)}" :aria-label="isFav(s.id) ? 'Quitar de favoritos' : 'Guardar en favoritos'" :aria-pressed="isFav(s.id)" @click.stop="toggleFav(s)">
+                <i :class="isFav(s.id) ? 'fas' : 'far'" class="fa-heart"></i>
               </button>
             </div>
           </div>
           <div v-if="!stores.length && !loading" class="empty-state">
-            <i class="fas fa-store-slash"></i>
-            <p>No hay comercios en tu zona</p>
+            <div class="empty-title">Aún no hay comercios en tu zona</div>
+            <p>Prueba con otra dirección o cambia entre delivery y recoger.</p>
+            <button class="btn-primary btn-inline" @click="$router.push('/location')">Cambiar ubicación</button>
           </div>
         </template>
       </template>
@@ -78,7 +80,6 @@ const HomePage = {
     async loadBusinessTypes() {
       try { const res = await API.getBusinessTypes(); this.businessTypes = Array.isArray(res) ? res : []; } catch(e) { this.businessTypes = []; }
     },
-    chipStyle(on) { return { flex: '0 0 auto', padding: '6px 14px', borderRadius: '16px', border: '1px solid var(--border)', background: on ? 'var(--primary)' : 'var(--white)', color: on ? '#fff' : 'var(--text)', fontSize: '13px' }; },
     selectBusinessType(id) { this.businessTypeId = id; this.loadStores(); },
     setMode(m) { this.mode = m; try { localStorage.setItem('appDeliveryMode', m); } catch (e) {} this.loadStores(); },
     async loadStores() {
@@ -106,31 +107,32 @@ const HomePage = {
 // ==================== 2. LOCATION ====================
 const LocationPage = {
   template: `
-    <div class="page" style="background:var(--white);min-height:100vh">
-      <app-header title="Seleccionar ubicacion" :back="true"></app-header>
-      <div class="gps-btn" @click="useGPS">
+    <div class="page">
+      <app-header title="Seleccionar ubicación" :back="true"></app-header>
+      <div v-if="gpsError" role="alert" class="notice notice-danger tight">{{gpsError}}</div>
+      <button type="button" class="gps-btn" @click="useGPS">
         <i class="fas fa-crosshairs"></i>
-        <span>Usar mi ubicacion actual</span>
-      </div>
+        <span>Usar mi ubicación actual</span>
+      </button>
       <template v-if="Store.isLoggedIn">
         <div v-if="addresses.length" class="section-title">Mis direcciones</div>
-        <div v-for="a in addresses" :key="a.id" class="location-item" @click="selectAddress(a)">
-          <i class="fas fa-home" style="color:var(--primary)"></i>
-          <div style="flex:1">
-            <div style="font-size:14px;font-weight:500">{{a.tag || a.house || 'Direccion'}}</div>
-            <div style="font-size:12px;color:var(--muted)">{{a.address}}</div>
+        <div v-for="a in addresses" :key="a.id" class="location-item" role="button" tabindex="0" @click="selectAddress(a)" @keyup.enter="selectAddress(a)">
+          <i class="fas fa-home"></i>
+          <div class="grow">
+            <div class="li-title">{{a.tag || a.house || 'Dirección'}}</div>
+            <div class="li-sub">{{a.address}}</div>
           </div>
         </div>
-        <div v-if="!addresses.length && !gpsLoading" style="text-align:center;padding:30px;color:var(--muted)"><p style="font-size:13px">No tienes direcciones guardadas. Usa tu GPS o agrega una desde tu perfil.</p></div>
+        <div v-if="!addresses.length && !gpsLoading" class="empty-state compact"><p>Aún no tienes direcciones guardadas. Usa tu GPS o agrega una desde tu cuenta.</p></div>
       </template>
       <template v-else>
-        <div style="text-align:center;padding:30px;color:var(--muted)"><p style="font-size:13px">Permite el acceso a tu ubicacion para mostrarte tiendas cercanas</p><p style="font-size:12px;margin-top:8px"><router-link to="/login" style="color:var(--primary);font-weight:600">Inicia sesion</router-link> para ver tus direcciones guardadas</p></div>
+        <div class="empty-state compact"><p>Permite el acceso a tu ubicación para mostrarte comercios cercanos.</p><router-link to="/login" class="btn-link">Inicia sesión para ver tus direcciones guardadas</router-link></div>
       </template>
       <div v-if="gpsLoading" class="loading"><div class="spinner"></div></div>
     </div>`,
   components: { AppHeader },
   setup() { return { Store }; },
-  data() { return { addresses: [], gpsLoading: false }; },
+  data() { return { addresses: [], gpsLoading: false, gpsError: '' }; },
   async mounted() {
     if (Store.isLoggedIn) {
       try { this.addresses = await API.getAddresses(Store.user.id, Store.user.auth_token) || []; } catch(e) {}
@@ -143,6 +145,7 @@ const LocationPage = {
     },
     async useGPS() {
       this.gpsLoading = true;
+      this.gpsError = '';
       try {
         const { latitude, longitude } = await window.obtenerPosicion();
         let address = latitude.toFixed(4) + ', ' + longitude.toFixed(4);
@@ -154,10 +157,10 @@ const LocationPage = {
         this.gpsLoading = false;
         console.error('GPS', e);
         const msg = String((e && e.message) || e || '');
-        if (msg === 'PLUGIN_GEOLOCATION_NO_DISPONIBLE') alert('La función de ubicación no está disponible en esta versión de la app');
-        else if (msg === 'PERMISO_DENEGADO') alert('Activa el permiso de ubicación para Multitienda en los Ajustes del teléfono.');
-        else if (/location services|servicios de ubicaci/i.test(msg)) alert('Los servicios de ubicación están desactivados. Enciende el GPS e inténtalo de nuevo.');
-        else alert(`No se pudo obtener la ubicación (${e?.message || e})`);
+        if (msg === 'PLUGIN_GEOLOCATION_NO_DISPONIBLE') this.gpsError = 'La función de ubicación no está disponible en esta versión de la app.';
+        else if (msg === 'PERMISO_DENEGADO') this.gpsError = 'Activa el permiso de ubicación para Multitienda en los ajustes del teléfono.';
+        else if (/location services|servicios de ubicaci/i.test(msg)) this.gpsError = 'Los servicios de ubicación están desactivados. Enciende el GPS e inténtalo de nuevo.';
+        else this.gpsError = `No se pudo obtener la ubicación (${e?.message || e})`;
       }
     }
   }
@@ -170,7 +173,7 @@ const LocationPage = {
 const StoreDetailPage = {
   template: `
     <div class="page">
-      <div v-if="loading" class="loading" style="padding-top:60px"><div class="spinner"></div></div>
+      <div v-if="loading" class="loading"><div class="spinner"></div></div>
       <template v-else-if="restaurant">
         <div class="store-hero">
           <app-header :title="restaurant.name" :back="true"></app-header>
@@ -178,20 +181,20 @@ const StoreDetailPage = {
           <div class="store-hero-info">
             <div class="store-hero-name">{{restaurant.name}}</div>
             <div class="store-hero-desc">{{restaurant.description}}</div>
-            <div v-if="restaurant.is_featured || restaurant.is_pureveg"><span v-if="restaurant.is_featured" class="store-card-badge">Destacado</span> <span v-if="restaurant.is_pureveg" class="store-card-badge store-card-badge-veg"><i class="fas fa-leaf"></i> Pure Veg</span></div>
+            <div v-if="restaurant.is_featured || restaurant.is_pureveg"><span v-if="restaurant.is_featured" class="tag">Destacado</span> <span v-if="restaurant.is_pureveg" class="tag tag-ok"><i class="fas fa-leaf"></i> Vegetariano</span></div>
             <div class="store-hero-meta">
-              <span><i class="fas fa-star" style="color:var(--primary)"></i> {{restaurant.avgRating || restaurant.rating || '-'}}</span>
+              <span><i class="fas fa-star"></i> {{restaurant.avgRating || restaurant.rating || '-'}}</span>
               <span><i class="fas fa-clock"></i> {{restaurant.delivery_time}} min</span>
               <span><i class="fas fa-motorcycle"></i> {{Store.formatPrice(restaurant.delivery_charges || 0)}}</span>
             </div>
           </div>
         </div>
         <div class="cat-tabs" v-if="categories.length > 1">
-          <div v-for="cat in categories" :key="cat" class="cat-tab" :class="{active: activeCat===cat}" @click="activeCat=cat">{{cat}}</div>
+          <div v-for="cat in categories" :key="cat" class="cat-tab" :class="{active: activeCat===cat}" role="button" tabindex="0" @click="activeCat=cat" @keyup.enter="activeCat=cat">{{cat}}</div>
         </div>
-        <div style="padding:0 16px">
+        <div class="pad-x">
           <div v-for="cat in filteredCategories" :key="cat">
-            <div class="section-title" style="padding-left:0">{{cat}}</div>
+            <div class="section-title flush">{{cat}}</div>
             <div v-for="item in items[cat]" :key="item.id" class="item-card">
               <div class="item-card-info">
                 <div class="item-card-name">{{item.name}}</div>
@@ -200,38 +203,38 @@ const StoreDetailPage = {
                   {{Store.formatPrice(item.price)}}
                   <span v-if="item.old_price > 0" class="item-card-old-price">{{Store.formatPrice(item.old_price)}}</span>
                 </div>
-                <div v-if="!item.image" style="margin-top:8px">
+                <div v-if="!item.image" class="mt-8">
                   <div v-if="getQty(item.id)" class="qty-control">
-                    <button type="button" class="qty-btn" aria-label="Quitar" @click="removeFromCart(item)"><i class="fas fa-minus"></i></button>
+                    <button type="button" class="qty-btn" aria-label="Quitar uno" @click="removeFromCart(item)"><i class="fas fa-minus"></i></button>
                     <span class="qty-val">{{getQty(item.id)}}</span>
-                    <button type="button" class="qty-btn" aria-label="+" @click="addToCart(item)"><i class="fas fa-plus"></i></button>
+                    <button type="button" class="qty-btn" aria-label="Agregar uno" @click="addToCart(item)"><i class="fas fa-plus"></i></button>
                   </div>
-                  <button v-else type="button" class="btn-add-no-img" aria-label="+" @click="addToCart(item)"><i class="fas fa-plus"></i></button>
+                  <button v-else type="button" class="btn-add-no-img" :aria-label="'Agregar ' + item.name" @click="addToCart(item)"><i class="fas fa-plus"></i></button>
                 </div>
               </div>
               <div v-if="item.image" class="item-card-img">
-                <img :src="Store.imageUrl(item.image)" style="width:100%;height:100%;object-fit:cover;border-radius:10px" alt="">
-                <div v-if="getQty(item.id)" class="qty-control" style="position:absolute;bottom:-10px;left:50%;transform:translateX(-50%)">
-                  <button type="button" class="qty-btn" aria-label="Quitar" @click="removeFromCart(item)"><i class="fas fa-minus"></i></button>
+                <img :src="Store.imageUrl(item.image)" alt="">
+                <div v-if="getQty(item.id)" class="qty-control item-qty">
+                  <button type="button" class="qty-btn" aria-label="Quitar uno" @click="removeFromCart(item)"><i class="fas fa-minus"></i></button>
                   <span class="qty-val">{{getQty(item.id)}}</span>
-                  <button type="button" class="qty-btn" aria-label="+" @click="addToCart(item)"><i class="fas fa-plus"></i></button>
+                  <button type="button" class="qty-btn" aria-label="Agregar uno" @click="addToCart(item)"><i class="fas fa-plus"></i></button>
                 </div>
-                <button v-else type="button" class="btn-add" aria-label="+" @click="addToCart(item)"><i class="fas fa-plus"></i></button>
+                <button v-else type="button" class="btn-add" :aria-label="'Agregar ' + item.name" @click="addToCart(item)"><i class="fas fa-plus"></i></button>
               </div>
             </div>
           </div>
         </div>
       </template>
-      
+
       <div v-if="showAddonModal" class="modal-overlay" @click.self="showAddonModal=false">
-        <div class="modal-content">
+        <div class="modal-content" role="dialog" aria-modal="true">
           <div class="modal-title">{{selectedItem ? selectedItem.name : ''}}</div>
-          <div v-if="selectedItem" v-for="cat in selectedItem.addon_categories" :key="cat.id" style="margin-bottom:14px">
-            <div style="font-size:13px;font-weight:600;margin-bottom:6px">{{cat.name}} <small style="color:var(--muted)">({{cat.type==='SINGLE'?'elige 1':'elige varios'}})</small></div>
-            <div v-for="addon in cat.addons" :key="addon.id" style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:6px;margin-bottom:4px;cursor:pointer" :style="{background:isAddonSelected(addon)?'#fff3e0':'var(--bg)'}" @click="toggleAddon(cat,addon)">
-              <i :class="isAddonSelected(addon)?'fas fa-check-circle':'far fa-circle'" :style="{color:isAddonSelected(addon)?'var(--primary)':'#ccc'}"></i>
-              <span style="flex:1;font-size:13px">{{addon.name}}</span>
-              <span style="font-size:13px;font-weight:600">+{{Store.formatPrice(addon.price)}}</span>
+          <div v-if="selectedItem" v-for="cat in selectedItem.addon_categories" :key="cat.id" class="addon-group">
+            <div class="addon-group-title">{{cat.name}} <small>({{cat.type==='SINGLE'?'elige 1':'elige varios'}})</small></div>
+            <div v-for="addon in cat.addons" :key="addon.id" class="addon-row" :class="{'is-selected': isAddonSelected(addon)}" role="button" tabindex="0" @click="toggleAddon(cat,addon)" @keyup.enter="toggleAddon(cat,addon)">
+              <i :class="isAddonSelected(addon)?'fas fa-check-circle':'far fa-circle'"></i>
+              <span class="grow">{{addon.name}}</span>
+              <span class="num">+{{Store.formatPrice(addon.price)}}</span>
             </div>
           </div>
           <button class="btn-primary" @click="confirmAddons">Agregar al carrito</button>
@@ -293,20 +296,20 @@ const StoreDetailPage = {
 // ==================== 5. CART ====================
 const CartPage = {
   template: `
-    <div class="page" style="background:var(--white);min-height:100vh">
+    <div class="page">
       <app-header title="Carrito" :back="true"></app-header>
       <div v-if="!cart.length" class="empty-state">
-        <i class="fas fa-shopping-bag"></i>
-        <p>Tu carrito está vacío</p>
-        <button class="btn-primary" style="margin-top:20px;width:auto;padding:12px 30px;display:inline-block" @click="$router.push('/')">Ver comercios</button>
+        <div class="empty-title">Tu carrito está vacío</div>
+        <p>Agrega productos de un comercio cercano para empezar tu pedido.</p>
+        <button class="btn-primary btn-inline" @click="$router.push('/')">Ver comercios</button>
       </div>
       <template v-else>
-        <div style="padding:0 16px">
+        <div class="pad-x">
           <div v-for="(item, idx) in cart" :key="idx" class="cart-item">
             <img :src="Store.imageUrl(item.image)" class="cart-item-img" alt="">
             <div class="cart-item-info">
               <div class="cart-item-name">{{item.name}}</div>
-              <div v-if="item.selectedaddons && item.selectedaddons.length" style="font-size:11px;color:var(--muted);margin-top:2px">{{item.selectedaddons.map(a => a.name).join(', ')}}</div>
+              <div v-if="item.selectedaddons && item.selectedaddons.length" class="li-sub">{{item.selectedaddons.map(a => a.name).join(', ')}}</div>
               <div class="cart-item-price">{{Store.formatPrice(item.addonTotal || item.price)}}</div>
             </div>
             <div class="qty-control">
@@ -314,22 +317,22 @@ const CartPage = {
                 <i :class="item.quantity === 1 ? 'fas fa-trash' : 'fas fa-minus'"></i>
               </button>
               <span class="qty-val">{{item.quantity}}</span>
-              <button type="button" class="qty-btn" aria-label="+" @click="add(item)"><i class="fas fa-plus"></i></button>
+              <button type="button" class="qty-btn" aria-label="Agregar uno" @click="add(item)"><i class="fas fa-plus"></i></button>
             </div>
           </div>
         </div>
         <div class="coupon-input">
-          <input v-model="couponCode" placeholder="Código de cupón">
+          <input v-model="couponCode" placeholder="Código de cupón" aria-label="Código de cupón">
           <button @click="applyCoupon()">Aplicar</button>
         </div>
-        <div v-if="couponMsg" style="padding:0 16px;font-size:12px" :style="{color: couponOk?'green':'red'}">{{couponMsg}}</div>
+        <div v-if="couponMsg" class="coupon-msg" :class="couponOk ? 'ok' : 'err'">{{couponMsg}}</div>
         <div class="bill">
           <div class="bill-row"><span>Subtotal</span><span>{{Store.formatPrice(subtotal)}}</span></div>
-          <div v-if="discount > 0" class="bill-row"><span>Descuento</span><span style="color:green">-{{Store.formatPrice(discount)}}</span></div>
+          <div v-if="discount > 0" class="bill-row"><span>Descuento</span><span class="neg">-{{Store.formatPrice(discount)}}</span></div>
           <div class="bill-row total"><span>Total</span><span>{{Store.formatPrice(total)}}</span></div>
         </div>
-        <div style="padding:16px">
-          <button class="btn-primary" @click="checkout"><i class="fas fa-lock"></i> Proceder al pago</button>
+        <div class="pad">
+          <button class="btn-primary" @click="checkout">Proceder al pago</button>
         </div>
       </template>
     </div>`,
@@ -355,7 +358,7 @@ const CartPage = {
       try {
         const r = await fetchCouponDiscount(code, this.subtotal);
         this.couponOk = r.ok; this.discount = r.amount;
-        this.couponMsg = r.ok ? 'Cupón aplicado!' : r.message;
+        this.couponMsg = r.ok ? 'Cupón aplicado' : r.message;
         Store.appliedCoupon = r.ok ? { code: r.code } : null; Store.saveCart();
       } catch(e) { this.couponMsg = 'Error aplicando cupón'; }
     },
@@ -366,37 +369,37 @@ const CartPage = {
 // Placeholder pages
 const ExplorePage = {
   template: `
-    <div class="page" style="background:var(--white);min-height:100vh">
+    <div class="page">
       <app-header title="Buscar"></app-header>
-      <div class="search-box" style="margin-top:0;border-radius:0;box-shadow:none;border-bottom:1px solid var(--border)">
+      <div class="search-box">
         <i class="fas fa-search"></i>
-        <input v-model="query" @input="onSearch" placeholder="Buscar comercios o items...">
-        <i v-if="query" class="fas fa-times" style="cursor:pointer" @click="query='';results=null"></i>
+        <input v-model="query" @input="onSearch" placeholder="Buscar comercios o productos" aria-label="Buscar comercios o productos">
+        <button v-if="query" class="icon-btn" aria-label="Borrar búsqueda" @click="query='';results=null"><i class="fas fa-times"></i></button>
       </div>
       <div v-if="loading" class="loading"><div class="spinner"></div></div>
       <template v-else-if="results">
         <div v-if="results.restaurants && results.restaurants.length">
           <div class="section-title">Comercios</div>
-          <div style="padding:0 16px">
+          <div class="pad-x">
             <div v-for="r in results.restaurants" :key="r.id" class="store-card" @click="$router.push('/store/'+r.slug)">
               <img :src="Store.imageUrl(r.image)" class="store-card-img" alt="">
               <div class="store-card-info"><div class="store-card-name">{{r.name}}</div><div class="store-card-desc">{{r.description}}</div>
-                <span v-if="r.is_featured" class="store-card-badge">Destacado</span> <span v-if="r.is_pureveg" class="store-card-badge store-card-badge-veg"><i class="fas fa-leaf"></i> Pure Veg</span></div>
+                <span v-if="r.is_featured" class="tag">Destacado</span> <span v-if="r.is_pureveg" class="tag tag-ok"><i class="fas fa-leaf"></i> Vegetariano</span></div>
             </div>
           </div>
         </div>
         <div v-if="results.items && results.items.length">
-          <div class="section-title">Items</div>
-          <div style="padding:0 16px">
+          <div class="section-title">Productos</div>
+          <div class="pad-x">
             <div v-for="item in results.items" :key="item.id" class="item-card" @click="$router.push('/store/'+item.restaurant.slug)">
               <div class="item-card-info"><div class="item-card-name">{{item.name}}</div><div class="item-card-desc">{{item.restaurant.name}}</div><div v-if="Store.hasPrice(item.price)" class="item-card-price">{{Store.formatPrice(item.price)}}</div></div>
-              <div v-if="item.image" class="item-card-img"><img :src="Store.imageUrl(item.image)" style="width:100%;height:100%;object-fit:cover;border-radius:10px" alt=""></div>
+              <div v-if="item.image" class="item-card-img"><img :src="Store.imageUrl(item.image)" alt=""></div>
             </div>
           </div>
         </div>
-        <div v-if="(!results.restaurants || !results.restaurants.length) && (!results.items || !results.items.length)" class="empty-state"><i class="fas fa-search"></i><p>Sin resultados</p></div>
+        <div v-if="(!results.restaurants || !results.restaurants.length) && (!results.items || !results.items.length)" class="empty-state"><div class="empty-title">Sin resultados para «{{query}}»</div><p>Prueba con otro nombre o revisa la ortografía.</p></div>
       </template>
-      <div v-else class="empty-state" style="padding-top:80px"><i class="fas fa-search" style="font-size:36px"></i><p>Escribe al menos 3 caracteres</p></div>
+      <div v-else class="empty-state"><div class="empty-title">Busca comercios y productos</div><p>Escribe al menos 3 caracteres.</p></div>
     </div>`,
   components: { AppHeader },
   setup() { return { Store }; },
@@ -418,20 +421,20 @@ const ExplorePage = {
 // ==================== 6. LOGIN ====================
 const LoginPage = {
   template: `
-    <div class="page" style="background:var(--white);min-height:100vh">
-      <app-header title="Iniciar Sesión" :back="true"></app-header>
-      <div style="padding:24px 16px">
-        <div style="text-align:center;margin-bottom:30px"><i class="fas fa-user-circle" style="font-size:60px;color:var(--border)"></i><h2 style="margin-top:12px;font-size:20px">Bienvenido</h2><p style="color:var(--muted);font-size:13px">Inicia sesión para continuar</p></div>
-        <div v-if="error" style="background:#ffebee;color:#c62828;padding:10px;border-radius:8px;font-size:13px;margin-bottom:16px">{{error}}</div>
+    <div class="page">
+      <app-header title="Iniciar sesión" :back="true"></app-header>
+      <div class="form-pad">
+        <p class="form-lead">Entra con tu email y contraseña para ver tus pedidos y direcciones.</p>
+        <div v-if="error" role="alert" class="notice notice-danger">{{error}}</div>
         <form @submit.prevent="doLogin">
-          <div style="margin-bottom:14px"><input v-model="email" type="email" placeholder="Email" required style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:15px"></div>
-          <div style="margin-bottom:14px"><input v-model="password" type="password" placeholder="Contraseña" required style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:15px"></div>
-          <button type="submit" class="btn-primary" :disabled="loading">{{loading ? 'Cargando...' : 'Iniciar Sesión'}}</button>
+          <div class="field"><input v-model="email" type="email" placeholder="Email" aria-label="Email" autocomplete="email" required class="input"></div>
+          <div class="field"><input v-model="password" type="password" placeholder="Contraseña" aria-label="Contraseña" autocomplete="current-password" required class="input"></div>
+          <button type="submit" class="btn-primary" :disabled="loading">{{loading ? 'Cargando…' : 'Iniciar sesión'}}</button>
         </form>
-        <div style="text-align:center;margin-top:20px;font-size:13px">
-          <router-link to="/forgot-password" style="color:var(--primary)">Olvidé mi contraseña</router-link>
+        <div class="form-foot">
+          <router-link to="/forgot-password" class="btn-link">Olvidé mi contraseña</router-link>
         </div>
-        <div style="text-align:center;margin-top:16px;font-size:13px">No tienes cuenta? <router-link to="/register" style="color:var(--primary);font-weight:600">Regístrate</router-link></div>
+        <div class="form-foot">¿No tienes cuenta? <router-link to="/register">Regístrate</router-link></div>
       </div>
     </div>`,
   components: { AppHeader },
@@ -456,18 +459,18 @@ const LoginPage = {
 // ==================== 7. REGISTER ====================
 const RegisterPage = {
   template: `
-    <div class="page" style="background:var(--white);min-height:100vh">
-      <app-header title="Crear Cuenta" :back="true"></app-header>
-      <div style="padding:24px 16px">
-        <div v-if="error" style="background:#ffebee;color:#c62828;padding:10px;border-radius:8px;font-size:13px;margin-bottom:16px">{{error}}</div>
+    <div class="page">
+      <app-header title="Crear cuenta" :back="true"></app-header>
+      <div class="form-pad">
+        <div v-if="error" role="alert" class="notice notice-danger">{{error}}</div>
         <form @submit.prevent="doRegister">
-          <div style="margin-bottom:14px"><input v-model="name" type="text" placeholder="Nombre" required style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:15px"></div>
-          <div style="margin-bottom:14px"><input v-model="email" type="email" placeholder="Email" required style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:15px"></div>
-          <div style="margin-bottom:14px"><input v-model="phone" type="tel" placeholder="Teléfono" required style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:15px"></div>
-          <div style="margin-bottom:14px"><input v-model="password" type="password" placeholder="Contraseña" required style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:15px"></div>
-          <button type="submit" class="btn-primary" :disabled="loading">{{loading ? 'Creando...' : 'Crear Cuenta'}}</button>
+          <div class="field"><input v-model="name" type="text" placeholder="Nombre" aria-label="Nombre" autocomplete="name" required class="input"></div>
+          <div class="field"><input v-model="email" type="email" placeholder="Email" aria-label="Email" autocomplete="email" required class="input"></div>
+          <div class="field"><input v-model="phone" type="tel" placeholder="Teléfono" aria-label="Teléfono" autocomplete="tel" required class="input"></div>
+          <div class="field"><input v-model="password" type="password" placeholder="Contraseña" aria-label="Contraseña" autocomplete="new-password" required class="input"></div>
+          <button type="submit" class="btn-primary" :disabled="loading">{{loading ? 'Creando' : 'Crear cuenta'}}</button>
         </form>
-        <div style="text-align:center;margin-top:16px;font-size:13px">Ya tienes cuenta? <router-link to="/login" style="color:var(--primary);font-weight:600">Inicia Sesión</router-link></div>
+        <div class="form-foot">¿Ya tienes cuenta? <router-link to="/login">Inicia sesión</router-link></div>
       </div>
     </div>`,
   components: { AppHeader },
@@ -493,17 +496,17 @@ const RegisterPage = {
 const FavoritesPage = {
   template: `
     <div class="page">
-      <app-header title="Mis Favoritos" :back="true"></app-header>
-      <div v-if="!Store.isLoggedIn" class="empty-state"><i class="fas fa-heart"></i><p>Inicia sesión para ver tus favoritos</p><button class="btn-primary" style="margin-top:16px;width:auto;padding:10px 24px;display:inline-block" @click="$router.push('/login')">Iniciar Sesión</button></div>
+      <app-header title="Mis favoritos" :back="true"></app-header>
+      <div v-if="!Store.isLoggedIn" class="empty-state"><div class="empty-title">Inicia sesión para ver tus favoritos</div><p>Guarda los comercios que más pides.</p><button class="btn-primary btn-inline" @click="$router.push('/login')">Iniciar sesión</button></div>
       <div v-else-if="loading" class="loading"><div class="spinner"></div></div>
       <template v-else>
-        <div v-if="!stores.length" class="empty-state"><i class="fas fa-heart-broken"></i><p>No tienes favoritos aún</p></div>
-        <div style="padding:0 16px">
+        <div v-if="!stores.length" class="empty-state"><div class="empty-title">Aún no tienes favoritos</div><p>Toca el corazón en un comercio para guardarlo aquí.</p><button class="btn-primary btn-inline" @click="$router.push('/')">Ver comercios</button></div>
+        <div class="pad-x">
           <div v-for="s in stores" :key="s.id" class="store-card" @click="$router.push('/store/'+s.slug)">
             <img :src="Store.imageUrl(s.image)" class="store-card-img" alt="">
             <div class="store-card-info"><div class="store-card-name">{{s.name}}</div><div class="store-card-desc">{{s.description}}</div>
-              <span v-if="s.is_featured" class="store-card-badge">Destacado</span> <span v-if="s.is_pureveg" class="store-card-badge store-card-badge-veg"><i class="fas fa-leaf"></i> Pure Veg</span>
-              <div class="store-card-meta"><span><i class="fas fa-star" style="color:var(--primary)"></i> {{s.avgRating || s.rating || '-'}}</span><span><i class="fas fa-clock"></i> {{s.delivery_time}} min</span></div>
+              <span v-if="s.is_featured" class="tag">Destacado</span> <span v-if="s.is_pureveg" class="tag tag-ok"><i class="fas fa-leaf"></i> Vegetariano</span>
+              <div class="store-card-meta"><span><i class="fas fa-star"></i> {{s.avgRating || s.rating || '-'}}</span><span><i class="fas fa-clock"></i> {{s.delivery_time}} min</span></div>
             </div>
           </div>
         </div>
@@ -524,22 +527,22 @@ const FavoritesPage = {
 // ==================== 9. NOTIFICATIONS ====================
 const NotificationsPage = {
   template: `
-    <div class="page" style="background:var(--white);min-height:100vh">
+    <div class="page">
       <app-header title="Notificaciones" :back="true"></app-header>
-      <div v-if="!Store.isLoggedIn" class="empty-state"><i class="fas fa-bell"></i><p>Inicia sesion para ver notificaciones</p><button class="btn-primary" style="margin-top:16px;width:auto;padding:10px 24px;display:inline-block" @click="\$router.push('/login')">Iniciar Sesion</button></div>
+      <div v-if="!Store.isLoggedIn" class="empty-state"><div class="empty-title">Inicia sesión para ver tus notificaciones</div><p>Aquí verás el estado de tus pedidos.</p><button class="btn-primary btn-inline" @click="$router.push('/login')">Iniciar sesión</button></div>
       <div v-else-if="loading" class="loading"><div class="spinner"></div></div>
       <template v-else>
-        <div v-if="!notifications.length" class="empty-state"><i class="fas fa-bell-slash"></i><p>No tienes notificaciones</p></div>
+        <div v-if="!notifications.length" class="empty-state"><div class="empty-title">No tienes notificaciones</div><p>Aquí verás el estado de tus pedidos.</p></div>
         <div v-else>
-          <div style="padding:8px 16px;text-align:right" v-if="notifications.length"><button style="background:none;color:var(--primary);font-size:12px;font-weight:600" @click="markAll">Marcar todas como leidas</button></div>
-          <div v-for="n in notifications" :key="n.id" class="location-item" :style="{background: n.read_at ? 'var(--white)' : '#fff8e1', cursor:'pointer'}" @click="goToOrder(n)">
-            <i class="fas fa-bell" :style="{color: n.read_at ? 'var(--muted)' : 'var(--primary)'}"></i>
-            <div style="flex:1">
-              <div style="font-size:14px;font-weight:500">{{n.data && n.data.title ? n.data.title : 'Notificacion'}}</div>
-              <div style="font-size:12px;color:var(--muted)">{{n.data && n.data.message ? n.data.message : ''}}</div>
-              <div style="font-size:11px;color:var(--muted);margin-top:4px">{{formatDate(n.created_at)}}</div>
+          <div class="pad-x right"><button class="btn-link small" @click="markAll">Marcar todas como leídas</button></div>
+          <div v-for="n in notifications" :key="n.id" class="location-item" :class="{unread: !n.read_at}" role="button" tabindex="0" @click="goToOrder(n)" @keyup.enter="goToOrder(n)">
+            <i class="fas fa-bell"></i>
+            <div class="grow">
+              <div class="li-title">{{n.data && n.data.title ? n.data.title : 'Notificación'}}</div>
+              <div class="li-sub">{{n.data && n.data.message ? n.data.message : ''}}</div>
+              <div class="li-sub mt">{{formatDate(n.created_at)}}</div>
             </div>
-            <i class="fas fa-chevron-right" style="color:var(--muted);font-size:12px"></i>
+            <i class="fas fa-chevron-right"></i>
           </div>
         </div>
       </template>
@@ -572,32 +575,32 @@ const NotificationsPage = {
 // ==================== 11. FORGOT PASSWORD ====================
 const ForgotPasswordPage = {
   template: `
-    <div class="page" style="background:var(--white);min-height:100vh">
-      <app-header title="Recuperar Contraseña" :back="true"></app-header>
-      <div style="padding:24px 16px">
+    <div class="page">
+      <app-header title="Recuperar contraseña" :back="true"></app-header>
+      <div class="form-pad">
         <template v-if="step===1">
-          <p style="color:var(--muted);font-size:13px;margin-bottom:20px">Ingresa tu email y te enviaremos un código para restablecer tu contraseña.</p>
-          <div v-if="error" style="background:#ffebee;color:#c62828;padding:10px;border-radius:8px;font-size:13px;margin-bottom:16px">{{error}}</div>
+          <p class="form-lead">Ingresa tu email y te enviaremos un código para restablecer tu contraseña.</p>
+          <div v-if="error" role="alert" class="notice notice-danger">{{error}}</div>
           <form @submit.prevent="sendCode">
-            <div style="margin-bottom:14px"><input v-model="email" type="email" placeholder="Email" required style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:15px"></div>
-            <button type="submit" class="btn-primary" :disabled="loading">{{loading ? 'Enviando...' : 'Enviar Código'}}</button>
+            <div class="field"><input v-model="email" type="email" placeholder="Email" aria-label="Email" autocomplete="email" required class="input"></div>
+            <button type="submit" class="btn-primary" :disabled="loading">{{loading ? 'Enviando' : 'Enviar código'}}</button>
           </form>
         </template>
         <template v-else-if="step===2">
-          <p style="color:var(--muted);font-size:13px;margin-bottom:20px">Ingresa el código enviado a {{email}}</p>
-          <div v-if="error" style="background:#ffebee;color:#c62828;padding:10px;border-radius:8px;font-size:13px;margin-bottom:16px">{{error}}</div>
+          <p class="form-lead">Ingresa el código enviado a {{email}}</p>
+          <div v-if="error" role="alert" class="notice notice-danger">{{error}}</div>
           <form @submit.prevent="verifyCode">
-            <div style="margin-bottom:14px"><input v-model="code" type="text" placeholder="Código" required style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:15px;text-align:center;letter-spacing:4px"></div>
-            <button type="submit" class="btn-primary" :disabled="loading">{{loading ? 'Verificando...' : 'Verificar'}}</button>
+            <div class="field"><input v-model="code" type="text" placeholder="Código" aria-label="Código" required class="input input-code"></div>
+            <button type="submit" class="btn-primary" :disabled="loading">{{loading ? 'Verificando' : 'Verificar'}}</button>
           </form>
         </template>
         <template v-else>
-          <p style="color:var(--muted);font-size:13px;margin-bottom:20px">Ingresa tu nueva contraseña</p>
-          <div v-if="error" style="background:#ffebee;color:#c62828;padding:10px;border-radius:8px;font-size:13px;margin-bottom:16px">{{error}}</div>
-          <div v-if="success" style="background:#e8f5e9;color:#2e7d32;padding:10px;border-radius:8px;font-size:13px;margin-bottom:16px">{{success}}</div>
+          <p class="form-lead">Ingresa tu nueva contraseña</p>
+          <div v-if="error" role="alert" class="notice notice-danger">{{error}}</div>
+          <div v-if="success" role="status" class="notice notice-ok">{{success}}</div>
           <form @submit.prevent="resetPassword">
-            <div style="margin-bottom:14px"><input v-model="password" type="password" placeholder="Nueva contraseña" required style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:15px"></div>
-            <button type="submit" class="btn-primary" :disabled="loading">{{loading ? 'Guardando...' : 'Cambiar Contraseña'}}</button>
+            <div class="field"><input v-model="password" type="password" placeholder="Nueva contraseña" aria-label="Nueva contraseña" autocomplete="new-password" required class="input"></div>
+            <button type="submit" class="btn-primary" :disabled="loading">{{loading ? 'Guardando' : 'Cambiar contraseña'}}</button>
           </form>
         </template>
       </div>
@@ -617,7 +620,7 @@ const ForgotPasswordPage = {
     },
     async resetPassword() {
       this.error = ''; this.loading = true;
-      try { const res = await API.changePassword(this.email, this.code, this.password); if (res.success) { this.success = 'Contraseña cambiada!'; setTimeout(() => this.$router.push('/login'), 1500); } else this.error = 'Error al cambiar'; } catch(e) { this.error = 'Error'; }
+      try { const res = await API.changePassword(this.email, this.code, this.password); if (res.success) { this.success = 'Contraseña cambiada'; setTimeout(() => this.$router.push('/login'), 1500); } else this.error = 'Error al cambiar'; } catch(e) { this.error = 'Error'; }
       this.loading = false;
     }
   }
@@ -626,26 +629,26 @@ const ForgotPasswordPage = {
 // ==================== ACCOUNT ====================
 const AccountPage = {
   template: `
-    <div class="page" style="background:var(--white);min-height:100vh">
-      <app-header title="Mi Cuenta"></app-header>
-      <div v-if="!Store.isLoggedIn" style="padding:40px 16px;text-align:center">
-        <i class="fas fa-user-circle" style="font-size:60px;color:var(--border)"></i>
-        <p style="margin:16px 0;color:var(--muted)">Inicia sesión para acceder a tu cuenta</p>
-        <button class="btn-primary" style="width:auto;padding:12px 30px;display:inline-block" @click="$router.push('/login')">Iniciar Sesión</button>
+    <div class="page">
+      <app-header title="Mi cuenta"></app-header>
+      <div v-if="!Store.isLoggedIn" class="empty-state">
+        <div class="empty-title">Inicia sesión para acceder a tu cuenta</div>
+        <p>Consulta tus pedidos, direcciones y saldo de billetera.</p>
+        <button class="btn-primary btn-inline" @click="$router.push('/login')">Iniciar sesión</button>
       </div>
       <template v-else>
-        <div style="padding:20px 16px;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--border)">
-          <div style="width:50px;height:50px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:700">{{Store.user.name ? Store.user.name[0].toUpperCase() : 'U'}}</div>
-          <div><div style="font-weight:600;font-size:16px">{{Store.user.name}}</div><div style="font-size:13px;color:var(--muted)">{{Store.user.email}}</div></div>
+        <div class="account-head">
+          <div class="avatar" aria-hidden="true">{{Store.user.name ? Store.user.name[0].toUpperCase() : 'U'}}</div>
+          <div class="grow"><div class="account-name">{{Store.user.name}}</div><div class="li-sub">{{Store.user.email}}</div></div>
         </div>
         <div class="account-menu">
-          <div class="location-item" @click="$router.push('/orders')"><i class="fas fa-receipt"></i><span class="location-item-text">Mis Pedidos</span></div>
-          <div class="location-item" @click="$router.push('/addresses')"><i class="fas fa-map-marker-alt"></i><span class="location-item-text">Mis Direcciones</span></div>
-          <div class="location-item" @click="$router.push('/wallet')"><i class="fas fa-wallet"></i><span class="location-item-text">Mi Billetera</span></div>
-          <div class="location-item" @click="$router.push('/favorites')"><i class="fas fa-heart"></i><span class="location-item-text">Mis Favoritos</span></div>
-          <div class="location-item" @click="$router.push('/notifications')"><i class="fas fa-bell"></i><span class="location-item-text">Notificaciones</span></div>
-          <div class="location-item" @click="Store.toggleTheme()"><i :class="Store.theme==='dark'?'fas fa-sun':'fas fa-moon'"></i><span class="location-item-text">{{Store.theme==='dark'?'Modo Claro':'Modo Oscuro'}}</span></div>
-          <div class="location-item" @click="doLogout" style="color:#e53935"><i class="fas fa-sign-out-alt" style="color:#e53935"></i><span class="location-item-text">Cerrar Sesión</span></div>
+          <div class="location-item" role="button" tabindex="0" @click="$router.push('/orders')" @keyup.enter="$router.push('/orders')"><i class="fas fa-receipt"></i><span class="location-item-text">Mis pedidos</span></div>
+          <div class="location-item" role="button" tabindex="0" @click="$router.push('/addresses')" @keyup.enter="$router.push('/addresses')"><i class="fas fa-map-marker-alt"></i><span class="location-item-text">Mis direcciones</span></div>
+          <div class="location-item" role="button" tabindex="0" @click="$router.push('/wallet')" @keyup.enter="$router.push('/wallet')"><i class="fas fa-wallet"></i><span class="location-item-text">Mi billetera</span></div>
+          <div class="location-item" role="button" tabindex="0" @click="$router.push('/favorites')" @keyup.enter="$router.push('/favorites')"><i class="fas fa-heart"></i><span class="location-item-text">Mis favoritos</span></div>
+          <div class="location-item" role="button" tabindex="0" @click="$router.push('/notifications')" @keyup.enter="$router.push('/notifications')"><i class="fas fa-bell"></i><span class="location-item-text">Notificaciones</span></div>
+          <div class="location-item" role="button" tabindex="0" @click="Store.toggleTheme()" @keyup.enter="Store.toggleTheme()"><i :class="Store.theme==='dark'?'fas fa-sun':'fas fa-moon'"></i><span class="location-item-text">{{Store.theme==='dark'?'Modo claro':'Modo oscuro'}}</span></div>
+          <div class="location-item danger" role="button" tabindex="0" @click="doLogout" @keyup.enter="doLogout"><i class="fas fa-sign-out-alt"></i><span class="location-item-text">Cerrar sesión</span></div>
         </div>
       </template>
     </div>`,
@@ -690,88 +693,85 @@ function orderPickupAddress(o) {
 
 const CheckoutPage = {
   template: `
-    <div class="page" style="background:var(--white);min-height:100vh">
+    <div class="page">
       <app-header title="Pago" :back="true"></app-header>
-      <div v-if="!Store.isLoggedIn" class="empty-state"><i class="fas fa-lock"></i><p>Inicia sesión para pagar</p><button class="btn-primary" style="margin-top:16px;width:auto;padding:10px 24px;display:inline-block" @click="$router.push('/login')">Iniciar Sesión</button></div>
-      <div v-else-if="processing" class="loading" style="padding-top:80px"><div class="spinner"></div><p style="text-align:center;margin-top:16px;color:var(--muted)">Procesando tu orden...</p></div>
+      <div v-if="!Store.isLoggedIn" class="empty-state"><div class="empty-title">Inicia sesión para pagar</div><p>Necesitamos tu cuenta para confirmar el pedido.</p><button class="btn-primary btn-inline" @click="$router.push('/login')">Iniciar sesión</button></div>
+      <div v-else-if="processing" class="loading"><div class="spinner"></div><p role="status">Procesando tu pedido</p></div>
       <template v-else>
-        <div v-if="deliveryType === 2" style="padding:12px 16px;border-bottom:1px solid var(--border)">
-          <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Recoger en tienda</div>
-          <div v-if="storeAddress" style="font-size:14px;font-weight:500"><i class="fas fa-store" style="color:var(--primary);margin-right:6px"></i>{{storeAddress}}</div>
-          <div v-else style="font-size:13px;color:var(--muted)">La tienda aún no tiene dirección registrada</div>
+        <div v-if="deliveryType === 2" class="section-block">
+          <div class="info-label mb-4">Recoger en tienda</div>
+          <div v-if="storeAddress" class="row"><i class="fas fa-store ic"></i><span class="grow">{{storeAddress}}</span></div>
+          <div v-else class="muted">La tienda aún no tiene dirección registrada</div>
         </div>
-        <div v-else-if="addresses.length" style="padding:12px 16px;border-bottom:1px solid var(--border)">
-          <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Entregar en:</div>
-          <div v-for="a in addresses" :key="a.id" style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;margin-bottom:6px;cursor:pointer" :style="{border: selectedAddress && selectedAddress.id===a.id ? '2px solid var(--primary)' : '1px solid var(--border)'}" @click="selectedAddress=a">
-            <i class="fas fa-map-marker-alt" :style="{color: selectedAddress && selectedAddress.id===a.id ? 'var(--primary)' : 'var(--muted)'}"></i>
-            <div style="flex:1">
-              <div style="font-size:13px;font-weight:500">{{a.tag || a.house || 'Dirección'}}</div>
-              <div style="font-size:11px;color:var(--muted)">{{a.address}}</div>
+        <div v-else-if="addresses.length" class="section-block">
+          <div class="info-label mb-8">Entregar en</div>
+          <div v-for="a in addresses" :key="a.id" class="option" :class="{'is-selected': selectedAddress && selectedAddress.id===a.id}" role="radio" :aria-checked="!!(selectedAddress && selectedAddress.id===a.id)" tabindex="0" @click="selectedAddress=a" @keyup.enter="selectedAddress=a">
+            <i class="fas fa-map-marker-alt"></i>
+            <div class="grow">
+              <div class="li-title">{{a.tag || a.house || 'Dirección'}}</div>
+              <div class="li-sub">{{a.address}}</div>
             </div>
-            <i v-if="selectedAddress && selectedAddress.id===a.id" class="fas fa-check-circle" style="color:var(--primary)"></i>
+            <i v-if="selectedAddress && selectedAddress.id===a.id" class="fas fa-check-circle is-on"></i>
           </div>
-          <router-link to="/addresses" style="font-size:12px;color:var(--primary)">+ Agregar nueva</router-link>
+          <router-link to="/addresses" class="btn-link">Agregar otra dirección</router-link>
         </div>
-        <div v-else style="padding:12px 16px;border-bottom:1px solid var(--border)">
-          <p style="font-size:13px;color:var(--muted)">No tienes direcciones guardadas</p>
-          <router-link to="/addresses" style="font-size:13px;color:var(--primary);font-weight:600">+ Agregar dirección</router-link>
+        <div v-else class="section-block">
+          <p class="muted">Aún no tienes direcciones guardadas</p>
+          <router-link to="/addresses" class="btn-link">Agregar dirección</router-link>
         </div>
         <div class="bill">
           <div class="bill-row"><span>Subtotal</span><span>{{Store.formatPrice(Store.cartTotal)}}</span></div>
-          <div v-if="discount > 0" class="bill-row"><span>Cupón {{Store.appliedCoupon ? Store.appliedCoupon.code : ''}}</span><span style="color:green">-{{Store.formatPrice(discount)}}</span></div>
-          <div v-if="couponMsg" class="bill-row" style="color:#c62828;font-size:12px"><span>{{couponMsg}}</span></div>
+          <div v-if="discount > 0" class="bill-row"><span>Cupón {{Store.appliedCoupon ? Store.appliedCoupon.code : ''}}</span><span class="neg">-{{Store.formatPrice(discount)}}</span></div>
+          <div v-if="couponMsg" class="bill-row err"><span>{{couponMsg}}</span></div>
           <div v-if="deliveryType !== 2" class="bill-row"><span>Envío</span><span>{{Store.formatPrice(deliveryCharge)}}</span></div>
           <div v-if="restaurantCharge > 0" class="bill-row"><span>Cargo servicio</span><span>{{Store.formatPrice(restaurantCharge)}}</span></div>
           <div class="bill-row total"><span>Total</span><span>{{Store.formatPrice(total)}}</span></div>
         </div>
-        <div v-if="storeIsSchedulable" style="padding:12px 16px;border-bottom:1px solid var(--border)">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
-            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:14px"><input type="checkbox" v-model="isScheduled"> Programar pedido</label>
-          </div>
-          <div v-if="isScheduled">
-            <div v-if="!scheduleDays.length" style="font-size:13px;color:var(--muted)">La tienda no tiene horarios disponibles para programar.</div>
+        <div v-if="storeIsSchedulable" class="section-block">
+          <label class="row sched-toggle"><input type="checkbox" v-model="isScheduled"> Programar pedido</label>
+          <div v-if="isScheduled" class="mt-12">
+            <div v-if="!scheduleDays.length" class="muted">La tienda no tiene horarios disponibles para programar.</div>
             <template v-else>
-              <select v-model="scheduleDate" @change="scheduleTime = ''" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:14px">
+              <select v-model="scheduleDate" @change="scheduleTime = ''" class="input" aria-label="Día">
                 <option v-for="d in scheduleDays" :key="d.date" :value="d.date">{{dayLabel(d.date)}}</option>
               </select>
-              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
-                <button v-for="s in daySlots" :key="s" type="button" @click="scheduleTime = s" :style="{padding:'8px 10px',borderRadius:'8px',fontSize:'13px',cursor:'pointer',border:'1px solid ' + (scheduleTime === s ? 'var(--primary)' : 'var(--border)'),background:scheduleTime === s ? 'var(--primary)' : 'transparent',color:scheduleTime === s ? '#fff' : 'var(--text)'}">{{slotLabel(s)}}</button>
+              <div class="chip-wrap">
+                <button v-for="s in daySlots" :key="s" type="button" class="chip" :class="{active: scheduleTime === s}" @click="scheduleTime = s">{{slotLabel(s)}}</button>
               </div>
             </template>
           </div>
         </div>
-        <div v-if="minOrder > 0" role="alert" :style="{padding:'10px 16px',fontSize:'13px',color: belowMin ? '#c62828' : 'var(--muted)'}"><i class="fas fa-info-circle"></i> Pedido mínimo: {{Store.formatPrice(minOrder)}}<span v-if="belowMin"> (te faltan {{Store.formatPrice(minOrder - Store.cartTotal)}})</span></div>
+        <div v-if="minOrder > 0" role="alert" class="min-order" :class="{'is-below': belowMin}">Pedido mínimo: {{Store.formatPrice(minOrder)}}<span v-if="belowMin"> (te faltan {{Store.formatPrice(minOrder - Store.cartTotal)}})</span></div>
         <div class="section-title">Método de pago</div>
-        <div style="padding:0 16px">
-          <div v-for="gw in gateways" :key="gw.id" role="radio" :aria-checked="method === gw.name" style="border-radius:8px;margin-bottom:8px;padding:12px;cursor:pointer" :style="methodStyle(gw.name)" @click="method = gw.name">
-            <div style="display:flex;align-items:center;gap:10px">
-              <i :class="gwIcon(gw.name)" style="font-size:20px"></i>
-              <span style="flex:1;font-size:14px;font-weight:500">{{gw.title || gw.name}}</span>
-              <i v-if="method === gw.name" class="fas fa-check-circle" style="color:var(--primary)"></i>
+        <div class="pad-x">
+          <div v-for="gw in gateways" :key="gw.id" class="option-wrap">
+            <div class="option" :class="{'is-selected': method === gw.name}" role="radio" :aria-checked="method === gw.name" tabindex="0" @click="method = gw.name" @keyup.enter="method = gw.name">
+              <i :class="gwIcon(gw.name)"></i>
+              <span class="grow li-title">{{gw.title || gw.name}}</span>
+              <i v-if="method === gw.name" class="fas fa-check-circle is-on"></i>
             </div>
             <template v-if="method === gw.name">
-              <div v-if="gw.account_number" style="display:flex;align-items:center;gap:6px;margin-top:6px;padding-left:30px"><span style="font-size:12px;color:var(--muted)">Cuenta: {{gw.account_number}}</span><i class="fas fa-copy" style="color:var(--primary);font-size:11px;cursor:pointer" @click.stop="copyText(gw.account_number)"></i></div>
-              <div v-if="gw.phone_number" style="display:flex;align-items:center;gap:6px;margin-top:4px;padding-left:30px"><span style="font-size:12px;color:var(--muted)">Cel: {{gw.phone_number}}</span><i class="fas fa-copy" style="color:var(--primary);font-size:11px;cursor:pointer" @click.stop="copyText(gw.phone_number)"></i></div>
+              <div v-if="gw.account_number" class="option-extra"><span>Cuenta: <span class="mono">{{gw.account_number}}</span></span><button type="button" class="btn-link small" @click.stop="copyText(gw.account_number)"><i class="fas fa-copy"></i> Copiar</button></div>
+              <div v-if="gw.phone_number" class="option-extra"><span>Cel: <span class="mono">{{gw.phone_number}}</span></span><button type="button" class="btn-link small" @click.stop="copyText(gw.phone_number)"><i class="fas fa-copy"></i> Copiar</button></div>
             </template>
           </div>
-          <div v-if="walletBalance > 0" role="radio" :aria-checked="method === 'WALLET'" style="border-radius:8px;margin-bottom:8px;padding:12px;cursor:pointer" :style="methodStyle('WALLET')" @click="method = 'WALLET'">
-            <div style="display:flex;align-items:center;gap:10px">
-              <i class="fas fa-wallet" style="font-size:20px"></i>
-              <span style="flex:1;font-size:14px;font-weight:500">Billetera (saldo {{Store.formatPrice(walletBalance)}})</span>
-              <i v-if="method === 'WALLET'" class="fas fa-check-circle" style="color:var(--primary)"></i>
-            </div>
+          <div v-if="walletBalance > 0" class="option" :class="{'is-selected': method === 'WALLET'}" role="radio" :aria-checked="method === 'WALLET'" tabindex="0" @click="method = 'WALLET'" @keyup.enter="method = 'WALLET'">
+            <i class="fas fa-wallet"></i>
+            <span class="grow li-title">Billetera (saldo {{Store.formatPrice(walletBalance)}})</span>
+            <i v-if="method === 'WALLET'" class="fas fa-check-circle is-on"></i>
           </div>
-          <div v-if="!gateways.length" role="radio" :aria-checked="method === 'COD'" class="location-item" style="border-radius:8px" :style="methodStyle('COD')" @click="method = 'COD'">
-            <i class="fas fa-money-bill" style="font-size:20px;color:green"></i>
-            <span class="location-item-text">Pago en efectivo</span>
+          <div v-if="!gateways.length" class="option" :class="{'is-selected': method === 'COD'}" role="radio" :aria-checked="method === 'COD'" tabindex="0" @click="method = 'COD'" @keyup.enter="method = 'COD'">
+            <i class="fas fa-money-bill"></i>
+            <span class="grow li-title">Pago en efectivo</span>
+            <i v-if="method === 'COD'" class="fas fa-check-circle is-on"></i>
           </div>
         </div>
-        <div v-if="copied" style="padding:4px 16px;font-size:12px;color:#4caf50;text-align:center"><i class="fas fa-check"></i> Copiado!</div>
+        <div v-if="copied" role="status" class="coupon-msg ok center">Copiado</div>
         <div class="bill">
-          <div v-if="discount > 0" class="bill-row"><span>Cupón {{Store.appliedCoupon ? Store.appliedCoupon.code : ''}}</span><span style="color:green">-{{Store.formatPrice(discount)}}</span></div>
+          <div v-if="discount > 0" class="bill-row"><span>Cupón {{Store.appliedCoupon ? Store.appliedCoupon.code : ''}}</span><span class="neg">-{{Store.formatPrice(discount)}}</span></div>
           <div class="bill-row total"><span>Total a pagar</span><span>{{Store.formatPrice(total)}}</span></div>
-          <div v-if="error" role="alert" style="padding:8px 0;color:#c62828;font-size:13px">{{error}}</div>
-          <button class="btn-primary" :disabled="belowMin" :style="belowMin ? {opacity:'.5'} : {}" @click="pay(method)">Confirmar pedido</button>
+          <div v-if="error" role="alert" class="notice notice-danger mt-16 mb-0">{{error}}</div>
+          <button class="btn-primary mt-16" :disabled="belowMin" @click="pay(method)">Confirmar pedido</button>
         </div>
       </template>
     </div>`,
@@ -820,7 +820,6 @@ const CheckoutPage = {
   methods: {
     dayLabel(date) { return new Date(date + 'T12:00:00').toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'short' }); },
     slotLabel(slot) { return slot.split('-').map(t => { const [h, m] = t.split(':').map(Number); return (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? ' am' : ' pm'); }).join(' - '); },
-    methodStyle(name) { return { border: this.method === name ? '2px solid var(--primary)' : '1px solid var(--border)' }; },
     gwIcon(name) { return name === 'COD' ? 'fas fa-money-bill' : (name === 'MERCADOPAGO' ? 'fas fa-credit-card' : 'fas fa-wallet'); },
     copyText(text) { navigator.clipboard.writeText(text); this.copied = true; setTimeout(() => { this.copied = false; }, 2000); },
     async pay(method) {
@@ -845,7 +844,7 @@ const CheckoutPage = {
         });
         if (res && res.success && res.init_point) { Store.clearCart(); window.location.href = res.init_point; }
         else if (res && res.success) { Store.clearCart(); this.$router.push('/order/' + res.data.unique_order_id); }
-        else { this.error = res.message || 'Error al procesar la orden'; this.processing = false; }
+        else { this.error = res.message || 'No se pudo procesar el pedido'; this.processing = false; }
       } catch(e) { this.error = (e && e.status && e.message) || 'Error de conexión'; this.processing = false; }
     }
   }
@@ -855,24 +854,24 @@ const CheckoutPage = {
 const OrdersPage = {
   template: `
     <div class="page">
-      <app-header title="Mis Pedidos" :back="'/account'"></app-header>
-      <div v-if="!Store.isLoggedIn" class="empty-state"><i class="fas fa-receipt"></i><p>Inicia sesión para ver tus pedidos</p><button class="btn-primary" style="margin-top:16px;width:auto;padding:10px 24px;display:inline-block" @click="$router.push('/login')">Iniciar Sesión</button></div>
+      <app-header title="Mis pedidos" :back="'/account'"></app-header>
+      <div v-if="!Store.isLoggedIn" class="empty-state"><div class="empty-title">Inicia sesión para ver tus pedidos</div><p>Aquí podrás seguir cada pedido hasta tu puerta.</p><button class="btn-primary btn-inline" @click="$router.push('/login')">Iniciar sesión</button></div>
       <div v-else-if="loading" class="loading"><div class="spinner"></div></div>
       <template v-else>
-        <div v-if="!orders.length" class="empty-state"><i class="fas fa-receipt"></i><p>No tienes pedidos aún</p></div>
-        <div style="padding:0 16px">
-          <div v-for="o in orders" :key="o.id" class="card" style="cursor:pointer" @click="$router.push('/order/'+o.unique_order_id)">
+        <div v-if="!orders.length" class="empty-state"><div class="empty-title">Aún no tienes pedidos</div><p>Cuando hagas uno, podrás seguirlo aquí hasta tu puerta.</p><button class="btn-primary btn-inline" @click="$router.push('/')">Ver comercios</button></div>
+        <div class="pad-x">
+          <div v-for="o in orders" :key="o.id" class="card card-link" role="link" tabindex="0" @click="$router.push('/order/'+o.unique_order_id)" @keyup.enter="$router.push('/order/'+o.unique_order_id)">
             <div class="card-body">
-              <div style="display:flex;justify-content:space-between;align-items:center">
-                <span style="font-weight:600;font-size:14px">#{{o.unique_order_id}}</span>
-                <span :style="{fontSize:'11px',padding:'3px 8px',borderRadius:'4px',fontWeight:600,background:statusColor(o.orderstatus_id),color:'#fff'}">{{statusText(o.orderstatus_id, o.ready_at)}}</span>
+              <div class="row-between">
+                <span class="mono">#{{o.unique_order_id}}</span>
+                <span class="status" :class="statusTone(o.orderstatus_id)">{{statusText(o.orderstatus_id, o.ready_at)}}</span>
               </div>
-              <div style="font-size:12px;color:var(--muted);margin-top:6px">{{o.restaurant ? o.restaurant.name : ''}}</div>
-              <div v-if="deliveryTypeLabel(o)" style="font-size:12px;color:var(--muted);margin-top:4px"><i :class="o.delivery_type==2?'fas fa-store':'fas fa-motorcycle'"></i> {{deliveryTypeLabel(o)}}</div>
-              <div v-if="o.eta_at" style="font-size:12px;color:var(--muted);margin-top:4px"><i class="fas fa-clock"></i> Llegada estimada: {{new Date(o.eta_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}}</div>
-              <div style="display:flex;justify-content:space-between;margin-top:8px">
-                <span style="font-size:13px;color:var(--muted)">{{formatDate(o.created_at)}}</span>
-                <span style="font-weight:600;font-size:14px">{{Store.formatPrice(o.total)}}</span>
+              <div class="li-title mt-8">{{o.restaurant ? o.restaurant.name : ''}}</div>
+              <div v-if="deliveryTypeLabel(o)" class="order-meta"><i :class="o.delivery_type==2?'fas fa-store':'fas fa-motorcycle'"></i> {{deliveryTypeLabel(o)}}</div>
+              <div v-if="o.eta_at" class="order-meta"><i class="fas fa-clock"></i> Llegada estimada: <span class="num">{{new Date(o.eta_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}}</span></div>
+              <div class="row-between mt-12">
+                <span class="li-sub">{{formatDate(o.created_at)}}</span>
+                <span class="num">{{Store.formatPrice(o.total)}}</span>
               </div>
             </div>
           </div>
@@ -891,7 +890,7 @@ const OrdersPage = {
   methods: {
     deliveryTypeLabel,
     statusText(id, readyAt) { if (id === 3 && readyAt) return 'Listo para recojo'; return {1:'Recibida',2:'Aceptado',3:'En camino',4:'En camino',5:'Entregado',6:'Cancelado',7:'Listo para recojo',8:'Pago pendiente',9:'Pago fallido',10:'Programado',11:'Confirmado',12:'En preparacion',13:'Listo para recojo',14:'Pedido recogido'}[id] || 'Desconocido'; },
-    statusColor(id) { return {1:'#2196f3',2:'#ff9800',3:'#ff9800',4:'#ff9800',5:'#4caf50',6:'#f44336',7:'#4caf50',8:'#9e9e9e',9:'#f44336',10:'#9c27b0',11:'#2196f3',12:'#ff9800',13:'#4caf50'}[id] || '#9e9e9e'; },
+    statusTone(id) { return OrderStatus.tone(id); },
     formatDate(d) { if (!d) return ''; return new Date(d).toLocaleDateString('es', { day:'numeric', month:'short', year:'numeric' }); }
   }
 };
@@ -899,62 +898,67 @@ const OrdersPage = {
 // ==================== 14. ORDER DETAIL / RUNNING ORDER ====================
 const OrderDetailPage = {
   template: `
-    <div class="page" style="background:var(--white);min-height:100vh">
-      <app-header :title="'Orden #'+(order?order.unique_order_id:'')" :back="'/orders'"></app-header>
+    <div class="page">
+      <app-header :title="'Pedido #'+(order?order.unique_order_id:'')" :back="'/orders'"></app-header>
       <div v-if="loading" class="loading"><div class="spinner"></div></div>
       <template v-else-if="order">
-        <div style="padding:16px;text-align:center">
-          <div :style="{display:'inline-block',padding:'6px 16px',borderRadius:'20px',fontSize:'13px',fontWeight:600,color:'#fff',background:statusColor(order.orderstatus_id)}">{{statusText(order.orderstatus_id, order.ready_at)}}</div>
-          <div v-if="deliveryTypeLabel(order)" style="font-size:13px;color:var(--muted);margin-top:8px"><i :class="order.delivery_type==2?'fas fa-store':'fas fa-motorcycle'"></i> {{deliveryTypeLabel(order)}}</div>
-          <div v-if="order.eta_at && isRunning" style="font-size:13px;color:var(--muted);margin-top:8px"><i class="fas fa-clock"></i> Llegada estimada: {{new Date(order.eta_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}}</div>
+        <div class="order-ticket">
+          <div class="ticket-line"><span>Estado</span><span class="status lg" :class="statusTone(order.orderstatus_id)">{{statusText(order.orderstatus_id, order.ready_at)}}</span></div>
+          <div v-if="deliveryTypeLabel(order)" class="ticket-line"><span>Entrega</span><span>{{deliveryTypeLabel(order)}}</span></div>
+          <div v-if="order.eta_at && isRunning" class="ticket-line"><span>Llegada estimada</span><span>{{new Date(order.eta_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}}</span></div>
+          <template v-if="showPin">
+            <hr class="ticket-cut">
+            <div class="ticket-pin"><div class="ticket-pin-code">{{order.delivery_pin}}</div><div class="ticket-pin-hint">PIN de entrega. Dáselo al repartidor al recibir.</div></div>
+          </template>
         </div>
-        <div v-if="showPin" style="margin:0 16px 16px;padding:12px;border-radius:12px;background:#fff8e1;text-align:center"><div style="font-size:12px;color:var(--muted)">PIN de entrega (dáselo al repartidor al recibir)</div><div style="font-size:28px;font-weight:700;letter-spacing:6px">{{order.delivery_pin}}</div></div>
-        <div id="orderMap" style="width:calc(100% - 32px);height:250px;background:#eee;border-radius:12px;margin:0 16px 16px"></div>
+        <div id="orderMap" class="order-map"></div>
         <div class="bill">
           <div v-for="item in order.orderitems" :key="item.id">
             <div class="bill-row"><span>{{item.quantity}}x {{item.name}}</span><span>{{Store.formatPrice(item.price * item.quantity)}}</span></div>
-            <div v-if="item.order_item_addons && item.order_item_addons.length" style="padding-left:24px;margin-bottom:4px"><div v-for="a in item.order_item_addons" :key="a.id" style="font-size:11px;color:var(--muted)">+ {{a.addon_name}} ({{Store.formatPrice(a.addon_price)}})</div></div>
+            <div v-if="item.order_item_addons && item.order_item_addons.length"><div v-for="a in item.order_item_addons" :key="a.id" class="bill-row sub"><span>+ {{a.addon_name}}</span><span>{{Store.formatPrice(a.addon_price)}}</span></div></div>
           </div>
-          <div class="bill-row" style="border-top:1px solid var(--border);padding-top:8px;margin-top:4px"><span>Subtotal</span><span>{{Store.formatPrice(order.sub_total || order.total)}}</span></div>
-          <div class="bill-row"><span>Envio</span><span>{{Store.formatPrice(order.delivery_charge || 0)}}</span></div>
+          <div class="bill-row plain"><span>Subtotal</span><span>{{Store.formatPrice(order.sub_total || order.total)}}</span></div>
+          <div class="bill-row"><span>Envío</span><span>{{Store.formatPrice(order.delivery_charge || 0)}}</span></div>
           <div v-if="order.restaurant_charge > 0" class="bill-row"><span>Cargo servicio</span><span>{{Store.formatPrice(order.restaurant_charge)}}</span></div>
           <div v-if="order.tax_amount > 0" class="bill-row"><span>Impuesto</span><span>{{Store.formatPrice(order.tax_amount)}}</span></div>
-          <div v-if="order.coupon_amount > 0" class="bill-row"><span>Cupon</span><span style="color:green">-{{Store.formatPrice(order.coupon_amount)}}</span></div>
+          <div v-if="order.coupon_amount > 0" class="bill-row"><span>Cupón</span><span class="neg">-{{Store.formatPrice(order.coupon_amount)}}</span></div>
           <div class="bill-row total"><span>Total</span><span>{{Store.formatPrice(order.total)}}</span></div>
         </div>
-        <div style="padding:0 16px">
-          <div style="background:var(--bg);border-radius:8px;padding:12px;margin-bottom:12px"><div style="font-size:12px;color:var(--muted)">Comercio</div><div style="font-size:14px;font-weight:500">{{order.restaurant ? order.restaurant.name : '-'}}</div></div>
-          <div style="background:var(--bg);border-radius:8px;padding:12px;margin-bottom:12px"><div style="font-size:12px;color:var(--muted)">Pago</div><div style="font-size:14px;font-weight:500">{{order.payment_mode || 'COD'}}</div></div>
-          <div v-if="orderPickupAddress(order)" style="background:var(--bg);border-radius:8px;padding:12px;margin-bottom:12px"><div style="font-size:12px;color:var(--muted)">Dirección de la tienda para recoger</div><div style="font-size:14px">{{orderPickupAddress(order)}}</div></div>
-          <div v-if="orderAddressText(order)" style="background:var(--bg);border-radius:8px;padding:12px;margin-bottom:12px"><div style="font-size:12px;color:var(--muted)">Direccion</div><div style="font-size:14px">{{orderAddressText(order)}}</div></div>
+        <div class="pad-x">
+          <div class="info-box"><div class="info-label">Comercio</div><div class="info-value">{{order.restaurant ? order.restaurant.name : '-'}}</div></div>
+          <div class="info-box"><div class="info-label">Pago</div><div class="info-value">{{order.payment_mode || 'COD'}}</div></div>
+          <div v-if="orderPickupAddress(order)" class="info-box"><div class="info-label">Dirección de la tienda para recoger</div><div class="info-value">{{orderPickupAddress(order)}}</div></div>
+          <div v-if="orderAddressText(order)" class="info-box"><div class="info-label">Dirección</div><div class="info-value">{{orderAddressText(order)}}</div></div>
         </div>
-        <div v-if="canCancel" style="padding:16px"><button style="width:100%;padding:12px;border-radius:8px;background:#ffebee;color:#c62828;font-weight:600;font-size:14px" @click="showCancelModal=true">Cancelar Orden</button></div>
+        <div v-if="canCancel" class="pad"><button class="btn-primary btn-danger" @click="showCancelModal=true">Cancelar pedido</button></div>
         <div v-if="showCancelModal" class="modal-overlay" @click.self="closeCancelModal">
-          <div class="modal-content" role="dialog" aria-modal="true" style="box-sizing:border-box">
-            <div class="modal-title">Cancelar orden</div>
-            <p style="font-size:14px;color:var(--muted);margin-bottom:16px">Seguro que quieres cancelar esta orden? Esta accion no se puede deshacer.</p>
-            <button :disabled="cancelling" style="width:100%;padding:12px;border-radius:8px;background:#c62828;color:#fff;font-weight:600;font-size:14px;margin-bottom:8px" @click="cancelOrder">{{cancelling ? 'Cancelando...' : 'Si, cancelar orden'}}</button>
-            <button :disabled="cancelling" style="width:100%;padding:12px;border-radius:8px;background:var(--bg);font-weight:600;font-size:14px" @click="closeCancelModal">Volver</button>
-          </div>
-        </div>
-        <div v-if="canRate" style="padding:0 16px 16px"><button class="btn-primary" @click="$router.push('/rate/'+order.id)">Calificar Orden</button></div>
-        <div v-if="isRunning && (pushState === 'default' || pushMsg)" style="padding:0 16px 16px">
-          <div style="display:flex;align-items:center;gap:8px;background:#e3f2fd;border-radius:8px;padding:8px 12px;font-size:12px;color:#1565c0">
-            <span style="flex:1">{{ pushMsg || 'Activa las notificaciones para enterarte cuando un repartidor tome tu pedido y cuando te escriba.' }}</span>
-            <button type="button" style="background:#1976d2;color:#fff;padding:6px 12px;border-radius:6px;font-size:12px" @click="enablePush">Activar</button>
-          </div>
-        </div>
-        <div v-if="[3,4].includes(order.orderstatus_id)" style="padding:0 16px 16px">
-          <div style="font-size:14px;font-weight:600;margin-bottom:8px"><i class="fas fa-comments" style="color:var(--primary)"></i> Chat con el repartidor</div>
-          <div style="background:var(--bg);border-radius:8px;padding:12px;max-height:250px;overflow-y:auto;margin-bottom:8px">
-            <div v-if="!messages.length" style="text-align:center;color:var(--muted);font-size:12px;padding:20px">Sin mensajes aun</div>
-            <div v-for="m in messages" :key="m.id" :style="{marginBottom:'8px',display:'flex',justifyContent:m.sender_id==Store.user.id?'flex-end':'flex-start'}">
-              <div :style="{maxWidth:'75%',padding:'8px 12px',borderRadius:'12px',fontSize:'13px',background:m.sender_id==Store.user.id?'var(--primary)':'var(--white)',color:m.sender_id==Store.user.id?'#fff':'var(--text)',boxShadow:'0 1px 3px rgba(0,0,0,.1)'}">{{m.message}}<div :style="{fontSize:'10px',marginTop:'4px',opacity:.7}">{{formatTime(m.created_at)}}</div></div>
+          <div class="modal-content" role="dialog" aria-modal="true">
+            <div class="modal-title">Cancelar pedido</div>
+            <p class="modal-text">¿Seguro que quieres cancelar este pedido? Esta acción no se puede deshacer.</p>
+            <div class="modal-actions">
+              <button class="btn-primary btn-danger" :disabled="cancelling" @click="cancelOrder">{{cancelling ? 'Cancelando' : 'Sí, cancelar pedido'}}</button>
+              <button class="btn-secondary" :disabled="cancelling" @click="closeCancelModal">Volver</button>
             </div>
           </div>
-          <div style="display:flex;gap:8px">
-            <input v-model="chatMsg" @keyup.enter="sendMessage" placeholder="Escribe un mensaje..." style="flex:1;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:14px">
-            <button @click="sendMessage" style="padding:10px 14px;border-radius:8px;background:var(--primary);color:#fff"><i class="fas fa-paper-plane"></i></button>
+        </div>
+        <div v-if="canRate" class="pad"><button class="btn-primary" @click="$router.push('/rate/'+order.id)">Calificar pedido</button></div>
+        <div v-if="isRunning && (pushState === 'default' || pushMsg)" class="pad-x mb-16">
+          <div class="notice notice-info notice-action mb-0">
+            <span class="grow">{{ pushMsg || 'Activa las notificaciones para enterarte cuando un repartidor tome tu pedido y cuando te escriba.' }}</span>
+            <button type="button" class="btn-primary btn-sm" @click="enablePush">Activar</button>
+          </div>
+        </div>
+        <div v-if="[3,4].includes(order.orderstatus_id)" class="pad-x mb-16">
+          <div class="chat-title"><i class="fas fa-comments"></i> Chat con el repartidor</div>
+          <div class="chat-box">
+            <div v-if="!messages.length" class="chat-empty">Aún no hay mensajes</div>
+            <div v-for="m in messages" :key="m.id" class="chat-msg" :class="{mine: m.sender_id==Store.user.id}">
+              <div class="chat-bubble">{{m.message}}<div class="chat-time">{{formatTime(m.created_at)}}</div></div>
+            </div>
+          </div>
+          <div class="chat-form">
+            <input v-model="chatMsg" @keyup.enter="sendMessage" placeholder="Escribe un mensaje" aria-label="Mensaje" class="input">
+            <button class="icon-btn" aria-label="Enviar mensaje" @click="sendMessage"><i class="fas fa-paper-plane"></i></button>
           </div>
         </div>
       </template>
@@ -1019,6 +1023,7 @@ const OrderDetailPage = {
       window.__gmapsLoaded = () => { this.googleLoaded = true; this.$nextTick(() => this.initMap()); };
       document.head.appendChild(s);
     },
+    brandColor() { return getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#ff5722'; },
     mapDot(position, title, color, kind) {
       const paths = {
         store: '<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 6 0 2.5 2.5 0 0 0 5 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-4h4v4"/>',
@@ -1059,9 +1064,9 @@ const OrderDetailPage = {
       this.map = Vue.markRaw(new google.maps.Map(mapEl, { zoom: 14, center: pts[0] || { lat: 0, lng: 0 }, mapId: Store.settings.googleMapId || 'DEMO_MAP_ID', disableDefaultUI: true, zoomControl: true }));
       const rest = this.order.restaurant;
       const hasStore = rest && rest.latitude !== null && rest.longitude !== null && isFinite(parseFloat(rest.latitude)) && isFinite(parseFloat(rest.longitude));
-      if (hasStore) this.mapDot({ lat: parseFloat(rest.latitude), lng: parseFloat(rest.longitude) }, 'Tienda', '#4caf50', 'store');
+      if (hasStore) this.mapDot({ lat: parseFloat(rest.latitude), lng: parseFloat(rest.longitude) }, 'Tienda', 'var(--ink)', 'store');
       const dest = pts[hasStore ? 1 : 0];
-      if (dest) this.mapDot(dest, 'Dirección de envío', '#2196f3', 'home');
+      if (dest) this.mapDot(dest, 'Dirección de envío', 'var(--primary)', 'home');
       this.fitMap();
       this._mapFitted = true;
       this.updateMap();
@@ -1074,7 +1079,7 @@ const OrderDetailPage = {
           if (gps && gps.delivery_lat && gps.delivery_long) {
             const pos = { lat: parseFloat(gps.delivery_lat), lng: parseFloat(gps.delivery_long) };
             if (this.deliveryMarker) { this.deliveryMarker.position = pos; }
-            else { this.deliveryMarker = Vue.markRaw(new google.maps.marker.AdvancedMarkerElement({ position: pos, map: this.map, title: 'Repartidor', content: window.motoIcon('#ff5722', 'Repartidor') })); }
+            else { this.deliveryMarker = Vue.markRaw(new google.maps.marker.AdvancedMarkerElement({ position: pos, map: this.map, title: 'Repartidor', content: window.motoIcon(this.brandColor(), 'Repartidor') })); }
             // Draw route when picked up (status 4)
             if (this.order.orderstatus_id === 4) {
               let loc = null;
@@ -1090,7 +1095,7 @@ const OrderDetailPage = {
       new google.maps.DirectionsService().route({ origin, destination: dest, travelMode: google.maps.TravelMode.DRIVING }, (result, status) => {
         if (status === 'OK') {
           if (this.routeLine) this.routeLine.setMap(null);
-          this.routeLine = Vue.markRaw(new google.maps.Polyline({ path: result.routes[0].overview_path, strokeColor: '#ff5722', strokeWeight: 4, strokeOpacity: 0.8, map: this.map }));
+          this.routeLine = Vue.markRaw(new google.maps.Polyline({ path: result.routes[0].overview_path, strokeColor: this.brandColor(), strokeWeight: 4, strokeOpacity: 0.8, map: this.map }));
         }
       });
     },
@@ -1098,7 +1103,7 @@ const OrderDetailPage = {
     orderAddressText,
     orderPickupAddress,
     statusText(id, readyAt) { if (id === 3 && readyAt) return 'Listo para recojo'; return {1:'Recibida',2:'Aceptado',3:'En camino',4:'En camino',5:'Entregado',6:'Cancelado',7:'Listo para recojo',8:'Pago pendiente',9:'Pago fallido',10:'Programado',11:'Confirmado',12:'En preparacion',13:'Listo para recojo',14:'Pedido recogido'}[id] || ''; },
-    statusColor(id) { return {1:'#2196f3',2:'#ff9800',3:'#ff9800',4:'#ff9800',5:'#4caf50',6:'#f44336',7:'#4caf50',8:'#9e9e9e',9:'#f44336',10:'#9c27b0',11:'#2196f3',12:'#ff9800',13:'#4caf50'}[id] || '#9e9e9e'; },
+    statusTone(id) { return OrderStatus.tone(id); },
     closeCancelModal() { if (!this.cancelling) this.showCancelModal = false; },
     async cancelOrder() { this.cancelling = true; try { await API.cancelOrder(Store.user.auth_token, Store.user.id, this.order.id); this.order.orderstatus_id = 6; } catch(e) {} this.cancelling = false; this.showCancelModal = false; },
     addMessage(m) { if (!m || this.messages.some((x) => String(x.id) === String(m.id))) return; this.messages = [...this.messages, m].sort((a, b) => Number(a.id) - Number(b.id)); },
@@ -1134,43 +1139,43 @@ function loadAddressMaps() {
 
 const AddressesPage = {
   template: `
-    <div class="page" style="background:var(--white);min-height:100vh">
-      <app-header title="Mis Direcciones" :back="true"></app-header>
+    <div class="page">
+      <app-header title="Mis direcciones" :back="true"></app-header>
       <div v-if="loading" class="loading"><div class="spinner"></div></div>
       <template v-else>
-        <div v-if="!addresses.length" class="empty-state"><i class="fas fa-map-marker-alt"></i><p>No tienes direcciones guardadas</p></div>
-        <div v-for="a in addresses" :key="a.id" class="location-item" @click="setDefault(a)">
-          <i class="fas fa-map-marker-alt" :style="{color: a.id === defaultId ? 'var(--primary)' : 'var(--muted)'}"></i>
-          <div style="flex:1">
-            <div style="font-size:14px" :style="{fontWeight: a.id===defaultId?'600':'400'}">{{a.tag || ''}} {{a.house || ''}}</div>
-            <div style="font-size:12px;color:var(--muted)">{{a.address}}</div>
+        <div v-if="!addresses.length" class="empty-state compact"><div class="empty-title">Aún no tienes direcciones guardadas</div><p>Agrega una abajo para recibir tus pedidos donde estés.</p></div>
+        <div v-for="a in addresses" :key="a.id" class="location-item" :class="{'is-default': a.id === defaultId}" role="button" tabindex="0" @click="setDefault(a)" @keyup.enter="setDefault(a)">
+          <i class="fas fa-map-marker-alt"></i>
+          <div class="grow">
+            <div class="li-title">{{a.tag || ''}} {{a.house || ''}}</div>
+            <div class="li-sub">{{a.address}}</div>
           </div>
-          <button v-if="a.id !== defaultId" @click.stop="deleteAddr(a.id)" style="background:none;color:#e53935;font-size:16px"><i class="fas fa-trash"></i></button>
-          <i v-else class="fas fa-check-circle" style="color:var(--primary)"></i>
+          <button v-if="a.id !== defaultId" class="icon-btn icon-btn-danger" aria-label="Eliminar dirección" @click.stop="deleteAddr(a.id)"><i class="fas fa-trash"></i></button>
+          <i v-else class="fas fa-check-circle is-on" aria-label="Dirección principal"></i>
         </div>
-        <div style="padding:16px">
-          <div style="font-size:14px;font-weight:600;margin-bottom:12px">Agregar dirección</div>
+        <div class="pad">
+          <div class="section-title flush">Agregar dirección</div>
           <form @submit.prevent="saveAddr">
-            <button type="button" @click="useMyLocation" :disabled="busy" style="width:100%;padding:10px;border:1px solid var(--primary);border-radius:8px;background:none;color:var(--primary);font-size:14px;font-weight:600;margin-bottom:8px"><i class="fas fa-crosshairs"></i> Usar mi ubicación actual</button>
+            <button type="button" class="btn-secondary mb-8" :disabled="busy" @click="useMyLocation"><i class="fas fa-crosshairs"></i> Usar mi ubicación actual</button>
             <div v-show="mapReady">
-              <div ref="addrMap" style="width:100%;height:220px;border-radius:8px;margin-bottom:4px"></div>
-              <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Toca el mapa o arrastra el pin para fijar la ubicación exacta.</div>
+              <div ref="addrMap" class="addr-map"></div>
+              <div class="li-sub mb-8">Toca el mapa o arrastra el pin para fijar la ubicación exacta.</div>
             </div>
-            <div v-if="mapNote" style="font-size:12px;color:var(--muted);margin-bottom:8px">{{mapNote}}</div>
-            <div v-if="coords" style="font-size:12px;color:#2e7d32;margin-bottom:8px">{{coordsLabel}}. Si editas el texto, se buscará la ubicación de la nueva dirección.</div>
-            <input :value="newAddr.address" @input="onAddressInput($event.target.value)" placeholder="Escribe tu dirección" required style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;font-size:14px">
+            <div v-if="mapNote" class="li-sub mb-8">{{mapNote}}</div>
+            <div v-if="coords" class="hint-ok">{{coordsLabel}}. Si editas el texto, se buscará la ubicación de la nueva dirección.</div>
+            <input :value="newAddr.address" @input="onAddressInput($event.target.value)" placeholder="Escribe tu dirección" aria-label="Dirección" required class="input mb-8">
             <template v-if="!coords">
-              <div v-for="s in suggestions" :key="s.place_id" @click="!busy && pickSuggestion(s)" style="display:flex;align-items:center;gap:10px;padding:8px 4px;cursor:pointer">
-                <i class="fas fa-map-marker-alt" style="color:var(--muted)"></i>
-                <div><div style="font-size:14px">{{s.main_text || s.description}}</div><div v-if="s.secondary_text" style="font-size:12px;color:var(--muted)">{{s.secondary_text}}</div></div>
+              <div v-for="s in suggestions" :key="s.place_id" class="suggest" role="button" tabindex="0" @click="!busy && pickSuggestion(s)" @keyup.enter="!busy && pickSuggestion(s)">
+                <i class="fas fa-map-marker-alt ic"></i>
+                <div><div class="li-title">{{s.main_text || s.description}}</div><div v-if="s.secondary_text" class="li-sub">{{s.secondary_text}}</div></div>
               </div>
             </template>
-            <div style="display:flex;gap:8px;margin-bottom:8px">
-              <input v-model="newAddr.house" placeholder="Casa/Depto" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:14px">
-              <input v-model="newAddr.tag" placeholder="Nombre o referencia (ej. Casa de mamá, Oficina Juan)" maxlength="100" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:14px">
+            <div class="row mb-8">
+              <input v-model="newAddr.house" placeholder="Casa/Depto" aria-label="Casa o departamento" class="input grow">
+              <input v-model="newAddr.tag" placeholder="Nombre o referencia (ej. Casa de mamá, Oficina Juan)" aria-label="Nombre o referencia" maxlength="100" class="input grow">
             </div>
-            <div v-if="error" style="font-size:13px;color:#e53935;margin-bottom:8px">{{error}}</div>
-            <button type="submit" class="btn-primary" :disabled="busy || !newAddr.address.trim()">{{saving ? 'Guardando...' : 'Guardar'}}</button>
+            <div v-if="error" role="alert" class="notice notice-danger">{{error}}</div>
+            <button type="submit" class="btn-primary" :disabled="busy || !newAddr.address.trim()">{{saving ? 'Guardando' : 'Guardar'}}</button>
           </form>
         </div>
       </template>
@@ -1344,24 +1349,24 @@ const AddressesPage = {
 // ==================== 16. WALLET ====================
 const WalletPage = {
   template: `
-    <div class="page" style="background:var(--white);min-height:100vh">
-      <app-header title="Mi Billetera" :back="true"></app-header>
-      <div v-if="!Store.isLoggedIn" class="empty-state"><i class="fas fa-wallet"></i><p>Inicia sesión</p></div>
+    <div class="page">
+      <app-header title="Mi billetera" :back="true"></app-header>
+      <div v-if="!Store.isLoggedIn" class="empty-state"><div class="empty-title">Inicia sesión para ver tu billetera</div><button class="btn-primary btn-inline" @click="$router.push('/login')">Iniciar sesión</button></div>
       <template v-else>
-        <div style="padding:20px 16px;text-align:center;background:linear-gradient(135deg,var(--primary),#ff8a65);color:#fff;margin:16px;border-radius:var(--radius)">
-          <div style="font-size:13px;opacity:.8">Saldo disponible</div>
-          <div style="font-size:28px;font-weight:700;margin-top:4px">{{Store.formatPrice(balance)}}</div>
+        <div class="wallet-card">
+          <div class="wallet-label">Saldo disponible</div>
+          <div class="wallet-amount">{{Store.formatPrice(balance)}}</div>
         </div>
         <div v-if="loading" class="loading"><div class="spinner"></div></div>
         <template v-else>
           <div class="section-title">Transacciones</div>
-          <div v-if="!transactions.length" class="empty-state" style="padding:20px"><p>Sin transacciones</p></div>
-          <div v-for="t in transactions" :key="t.id" style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+          <div v-if="!transactions.length" class="empty-state compact"><p>Aún no tienes transacciones</p></div>
+          <div v-for="t in transactions" :key="t.id" class="tx-row">
             <div>
-              <div style="font-size:13px;font-weight:500">{{t.meta ? (JSON.parse(t.meta).description || 'Transacción') : 'Transacción'}}</div>
-              <div style="font-size:11px;color:var(--muted)">{{formatDate(t.created_at)}}</div>
+              <div class="li-title">{{t.meta ? (JSON.parse(t.meta).description || 'Transacción') : 'Transacción'}}</div>
+              <div class="li-sub">{{formatDate(t.created_at)}}</div>
             </div>
-            <div :style="{fontWeight:600,fontSize:'14px',color:t.type==='deposit'?'#4caf50':'#f44336'}">{{t.type==='deposit'?'+':'-'}}{{Store.formatPrice(t.amount)}}</div>
+            <div class="tx-amount" :class="t.type==='deposit'?'tx-in':'tx-out'">{{t.type==='deposit'?'+':'-'}}{{Store.formatPrice(t.amount)}}</div>
           </div>
         </template>
       </template>
@@ -1387,25 +1392,25 @@ const WalletPage = {
 // ==================== 17. RATE ORDER ====================
 const RateOrderPage = {
   template: `
-    <div class="page" style="background:var(--white);min-height:100vh">
-      <app-header title="Calificar Orden" :back="true"></app-header>
-      <div style="padding:24px 16px;text-align:center">
-        <div style="font-size:16px;font-weight:600;margin-bottom:20px">¿Cómo fue tu experiencia?</div>
-        <div style="margin-bottom:20px">
-          <div style="font-size:13px;color:var(--muted);margin-bottom:8px">Comercio</div>
-          <div style="display:flex;justify-content:center;gap:8px">
-            <i v-for="s in 5" :key="'store'+s" class="fas fa-star" :style="{fontSize:'28px',cursor:'pointer',color:s<=storeRating?'#ffc107':'#ddd'}" @click="storeRating=s"></i>
+    <div class="page">
+      <app-header title="Calificar pedido" :back="true"></app-header>
+      <div class="form-pad center">
+        <div class="auth-title mb-16">¿Cómo fue tu experiencia?</div>
+        <div class="rate-block">
+          <div class="li-sub mb-8">Comercio</div>
+          <div class="rate-stars">
+            <button v-for="s in 5" :key="'store'+s" type="button" class="star-btn" :class="{on: s<=storeRating}" :aria-label="s + ' de 5 estrellas para el comercio'" @click="storeRating=s"><i class="fas fa-star"></i></button>
           </div>
         </div>
-        <div style="margin-bottom:20px">
-          <div style="font-size:13px;color:var(--muted);margin-bottom:8px">Repartidor</div>
-          <div style="display:flex;justify-content:center;gap:8px">
-            <i v-for="s in 5" :key="'del'+s" class="fas fa-star" :style="{fontSize:'28px',cursor:'pointer',color:s<=deliveryRating?'#ffc107':'#ddd'}" @click="deliveryRating=s"></i>
+        <div class="rate-block">
+          <div class="li-sub mb-8">Repartidor</div>
+          <div class="rate-stars">
+            <button v-for="s in 5" :key="'del'+s" type="button" class="star-btn" :class="{on: s<=deliveryRating}" :aria-label="s + ' de 5 estrellas para el repartidor'" @click="deliveryRating=s"><i class="fas fa-star"></i></button>
           </div>
         </div>
-        <textarea v-model="comment" placeholder="Comentario (opcional)" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:14px;min-height:80px;margin-bottom:16px"></textarea>
-        <div v-if="success" style="background:#e8f5e9;color:#2e7d32;padding:10px;border-radius:8px;font-size:13px;margin-bottom:16px">¡Gracias por tu calificación!</div>
-        <button class="btn-primary" @click="submit" :disabled="submitting || success">{{submitting ? 'Enviando...' : 'Enviar Calificación'}}</button>
+        <textarea v-model="comment" placeholder="Comentario (opcional)" aria-label="Comentario" class="input mb-16"></textarea>
+        <div v-if="success" role="status" class="notice notice-ok">Gracias por tu calificación</div>
+        <button class="btn-primary" @click="submit" :disabled="submitting || success">{{submitting ? 'Enviando' : 'Enviar calificación'}}</button>
       </div>
     </div>`,
   components: { AppHeader },
