@@ -1214,7 +1214,7 @@ const AddressesPage = {
       const pos = { lat: c.lat, lng: c.lng };
       if (!this._pin) {
         this._pin = Vue.markRaw(new google.maps.marker.AdvancedMarkerElement({ map: this._map, position: pos, gmpDraggable: true, title: 'Arrastra para ajustar' }));
-        this._pin.addListener('dragend', () => {
+        this._pin.addEventListener('gmp-dragend', () => {
           const p = this._pin.position;
           if (p) this.pickPin(typeof p.lat === 'function' ? p.lat() : p.lat, typeof p.lng === 'function' ? p.lng() : p.lng);
         });
