@@ -145,6 +145,31 @@ class ApiTest {
     }
 
     @Test
+    fun placeOrderCommentIsTrimmedAndCappedAt500() = runTest {
+        suspend fun sent(comment: String?): JsonObject {
+            var seen: JsonObject? = null
+            val a = api { req ->
+                seen = req.bodyJson()
+                respond("""{"success":true,"data":{"id":5,"unique_order_id":"OD-1","orderstatus_id":1,"total":"1.00"}}""", HttpStatusCode.OK, json)
+            }
+            val line = CartLine(itemId = 4, restaurantId = 2, name = "Pizza", basePrice = 10.0, quantity = 1, addons = emptyList())
+            a.placeOrder(
+                PlaceOrderRequest(
+                    lines = listOf(line), method = "COD", deliveryType = 1, addressId = 6, lat = -12.0, lng = -77.0, address = "Av. 1",
+                    coupon = null, tip = null, cashChange = null, comment = comment, paymentToken = null, partialWallet = false,
+                    scheduleDate = null, scheduleSlot = null,
+                ),
+            )
+            return seen!!
+        }
+        assertEquals(500, sent("a".repeat(500))["order_comment"]!!.jsonPrimitive.content.length)
+        assertEquals(500, sent("a".repeat(501))["order_comment"]!!.jsonPrimitive.content.length)
+        assertEquals("hola", sent("  hola  ")["order_comment"]!!.jsonPrimitive.content)
+        assertTrue(sent("   ")["order_comment"] == null)
+        assertTrue(sent(null)["order_comment"] == null)
+    }
+
+    @Test
     fun placeOrderFailureReturnsServerMessage() = runTest {
         val res = api { respond("""{"success":false,"message":"Saldo insuficiente en la billetera"}""", HttpStatusCode.OK, json) }.placeOrder(
             PlaceOrderRequest(listOf(), "WALLET", 1, 1, null, null, null, null, null, null, null, null, false, null, null),

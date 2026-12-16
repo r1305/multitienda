@@ -279,7 +279,7 @@ private fun CheckoutContent(data: CheckoutData) {
                 if (isCash) Field(cashText, { cashText = it }, "¿Con cuánto pagas? (opcional)", Modifier.padding(top = 8.dp), KeyboardType.Decimal)
                 Field(tipText, { tipText = it }, "Propina (opcional)", Modifier.padding(top = 8.dp), KeyboardType.Decimal)
                 if (tip == null) ErrorText("Propina inválida")
-                Field(comment, { comment = it }, app.t("cartSuggestionPlaceholder", "Comentario para tu orden"), Modifier.padding(top = 8.dp), singleLine = false)
+                Field(comment, { comment = it.take(500) }, app.t("cartSuggestionPlaceholder", "Comentario para tu orden"), Modifier.padding(top = 8.dp), singleLine = false)
             }
 
             SectionTitle("Resumen")

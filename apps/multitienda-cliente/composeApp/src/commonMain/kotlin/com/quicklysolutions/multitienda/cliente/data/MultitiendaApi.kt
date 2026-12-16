@@ -202,7 +202,7 @@ class MultitiendaApi(val client: ApiClient) {
             req.coupon?.let { put("coupon", it) }
             req.tip?.takeIf { it > 0 }?.let { put("tipAmount", it) }
             req.cashChange?.takeIf { it > 0 }?.let { put("cash_change_amount", it) }
-            req.comment?.takeIf { it.isNotBlank() }?.let { put("order_comment", it) }
+            req.comment?.trim()?.take(500)?.takeIf { it.isNotEmpty() }?.let { put("order_comment", it) }
             put("payment_token", req.paymentToken.orEmpty())
             put("pending_payment", false)
             put("partial_wallet", req.partialWallet)
