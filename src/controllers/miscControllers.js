@@ -99,7 +99,9 @@ exports.promoSlider = async (req, res) => {
   try {
     const [sliders] = await sequelize.query('SELECT * FROM promo_sliders WHERE image IS NOT NULL ORDER BY id DESC');
     let slides = [];
-    try { [slides] = await sequelize.query('SELECT * FROM slides WHERE image IS NOT NULL ORDER BY sort_position ASC'); } catch (_) { slides = []; }
+    // Los slides heredados no tienen posición propia: toman position_id y size de su slider padre.
+    try { [slides] = await sequelize.query('SELECT s.*, p.position_id, p.size FROM slides s LEFT JOIN promo_sliders p ON p.id = s.promo_slider_id WHERE s.image IS NOT NULL ORDER BY s.sort_position ASC'); }
+    catch (_) { try { [slides] = await sequelize.query('SELECT * FROM slides WHERE image IS NOT NULL ORDER BY sort_position ASC'); } catch (_e) { slides = []; } }
     res.json([...sliders, ...slides]);
   } catch (err) {
     console.error('[promoSlider]', err.message);

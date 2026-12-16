@@ -67,3 +67,26 @@ test('inicio web: los sliders se ubican por position_id y toman el tamaño de si
   assert.deepStrictEqual(['0', '1', '2', 1, 2, null].map((z) => ctx.sliderSizeClass({ size: z })), ['', 'is-small', 'is-large', 'is-small', 'is-large', '']);
   for (const pos of [0, 1, 2]) assert.match(src, new RegExp(`<promo-slider-row :items="slidersAt\\(${pos}\\)"`));
 });
+
+test('promo-slider: Top y Bottom van a zonas distintas y los slides heredados siguen al padre', async () => {
+  const fs = require('fs');
+  const vm = require('vm');
+  const modelsFile = require.resolve(path.join(__dirname, '..', 'src/models'));
+  const sliderRows = [{ id: 1, image: '/t.png', position_id: 1 }, { id: 2, image: '/b.png', position_id: 2 }];
+  const sequelize = { async query(sql) {
+    if (/FROM promo_sliders WHERE/.test(sql)) return [sliderRows];
+    if (/JOIN promo_sliders/.test(sql)) return [[{ id: 9, image: '/s.png', promo_slider_id: 2, position_id: 2, size: null }]];
+    return [[]];
+  } };
+  require.cache[modelsFile] = { id: modelsFile, filename: modelsFile, loaded: true, exports: { sequelize } };
+  const misc = require('../src/controllers/miscControllers');
+  let body;
+  await misc.promoSlider({ body: {} }, { json(b) { body = b; }, status() { return this; } });
+  const ctx = { window: {}, localStorage: { getItem: () => null } };
+  vm.createContext(ctx);
+  assert.throws(() => vm.runInContext(fs.readFileSync(path.join(__dirname, '../public/app/js/pages.js'), 'utf8'), ctx), /is not defined/);
+  const at = (pos) => body.filter((s) => ctx.sliderPosition(s) === pos).map((s) => s.image);
+  assert.deepStrictEqual(at(0), []);
+  assert.deepStrictEqual(at(1), ['/t.png']);
+  assert.deepStrictEqual(at(2), ['/b.png', '/s.png']);
+});
