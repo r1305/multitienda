@@ -43,7 +43,7 @@ const HomePage = {
                   <div class="store-card-desc">{{s.description}}</div>
                   <span v-if="s.is_featured" class="tag">Destacado</span> <span v-if="s.is_pureveg" class="tag tag-ok"><i class="fas fa-leaf"></i> Vegetariano</span>
                   <div class="store-card-meta">
-                    <span><i class="fas fa-star"></i> {{s.avgRating || s.rating || '-'}}</span>
+                    <span><i class="fas fa-star"></i> {{s.avgRating || s.rating || '-'}}<template v-if="s.ratings_count"> ({{Store.formatCount(s.ratings_count)}})</template></span>
                     <span><i class="fas fa-clock"></i> {{s.delivery_time || '?'}} min</span>
                     <span v-if="s.price_range"><i class="fas fa-wallet"></i> {{s.price_range}}</span>
                   </div>
@@ -196,7 +196,7 @@ const StoreDetailPage = {
             <div class="store-hero-desc">{{restaurant.description}}</div>
             <div v-if="restaurant.is_featured || restaurant.is_pureveg"><span v-if="restaurant.is_featured" class="tag">Destacado</span> <span v-if="restaurant.is_pureveg" class="tag tag-ok"><i class="fas fa-leaf"></i> Vegetariano</span></div>
             <div class="store-hero-meta">
-              <span><i class="fas fa-star"></i> {{restaurant.avgRating || restaurant.rating || '-'}}</span>
+              <span><i class="fas fa-star"></i> {{restaurant.avgRating || restaurant.rating || '-'}}<template v-if="restaurant.ratings_count"> ({{Store.formatCount(restaurant.ratings_count)}})</template></span>
               <span><i class="fas fa-clock"></i> {{restaurant.delivery_time}} min</span>
               <span><i class="fas fa-motorcycle"></i> {{Store.formatPrice(restaurant.delivery_charges || 0)}}</span>
             </div>
@@ -519,7 +519,7 @@ const FavoritesPage = {
             <img :src="Store.imageUrl(s.image)" class="store-card-img" alt="">
             <div class="store-card-info"><div class="store-card-name">{{s.name}}</div><div class="store-card-desc">{{s.description}}</div>
               <span v-if="s.is_featured" class="tag">Destacado</span> <span v-if="s.is_pureveg" class="tag tag-ok"><i class="fas fa-leaf"></i> Vegetariano</span>
-              <div class="store-card-meta"><span><i class="fas fa-star"></i> {{s.avgRating || s.rating || '-'}}</span><span><i class="fas fa-clock"></i> {{s.delivery_time}} min</span></div>
+              <div class="store-card-meta"><span><i class="fas fa-star"></i> {{s.avgRating || s.rating || '-'}}<template v-if="s.ratings_count"> ({{Store.formatCount(s.ratings_count)}})</template></span><span><i class="fas fa-clock"></i> {{s.delivery_time}} min</span></div>
             </div>
           </div>
         </div>

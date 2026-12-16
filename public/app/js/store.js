@@ -61,6 +61,12 @@ const Store = Vue.reactive({
   getItemQty(itemId) { const item = this.cart.find(i => i.id === itemId); return item ? item.quantity : 0; },
   saveCart() { localStorage.setItem('appCart', JSON.stringify(this.cart)); localStorage.setItem('appCoupon', JSON.stringify(this.appliedCoupon)); },
   hasPrice(val) { return parseFloat(val || 0) > 0; },
+  formatCount(val) {
+    const n = Math.max(0, Math.floor(Number(val) || 0));
+    if (n < 1000) return String(n);
+    const k = Math.round(n / 100) / 10;
+    return k >= 1000 ? '1M' : k + 'k';
+  },
   formatPrice(val) { const n = parseFloat(val || 0).toFixed(2); return this.currencyAlign === 'left' ? this.currency + n : n + this.currency; },
 
   /** Normalize image paths from API (Laravel /uploads /storage / absolute URL) */

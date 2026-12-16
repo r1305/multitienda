@@ -58,3 +58,9 @@ test('slider: la ruta interna guardada con /multitienda se normaliza', () => {
   assert.strictEqual(resolveSliderUrl('/multitienda/store/abc', '/multitienda'), '/store/abc');
   assert.strictEqual(resolveSliderUrl('/store/abc', ''), '/store/abc');
 });
+
+test('formatCount compacta cantidades de valoraciones', () => {
+  const S = loadStore();
+  const casos = [[0, '0'], [7, '7'], [999, '999'], [1000, '1k'], [1500, '1.5k'], [1450, '1.5k'], [1950, '2k'], [2000, '2k'], [12345, '12.3k']];
+  for (const [n, esperado] of casos) assert.strictEqual(S.formatCount(n), esperado);
+});
