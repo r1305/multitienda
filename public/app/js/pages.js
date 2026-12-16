@@ -755,6 +755,10 @@ const CheckoutPage = {
           </div>
         </div>
         <div v-if="minOrder > 0" role="alert" class="min-order" :class="{'is-below': belowMin}">Pedido mínimo: {{Store.formatPrice(minOrder)}}<span v-if="belowMin"> (te faltan {{Store.formatPrice(minOrder - Store.cartTotal)}})</span></div>
+        <div class="section-block">
+          <label for="checkout-note" class="info-label mb-8">Nota para la tienda (opcional)</label>
+          <textarea id="checkout-note" v-model="orderComment" rows="3" maxlength="500" class="input" placeholder="Ej.: sin cebolla, tocar el timbre, etc."></textarea>
+        </div>
         <div class="section-title">Método de pago</div>
         <div class="pad-x">
           <div v-for="gw in gateways" :key="gw.id" class="option-wrap">
@@ -792,7 +796,7 @@ const CheckoutPage = {
     </div>`,
   components: { AppHeader },
   setup() { return { Store }; },
-  data() { return { gateways: [], walletBalance: 0, processing: false, error: '', deliveryCharge: 0, restaurantCharge: 0, addresses: [], selectedAddress: null, isScheduled: false, scheduleDate: '', scheduleTime: '', scheduleDays: [], storeIsSchedulable: false, storeDeliveryType: null, storeAddress: '', minOrder: 0, copied: false, discount: 0, couponMsg: '', method: 'COD', useWallet: false }; },
+  data() { return { gateways: [], walletBalance: 0, processing: false, error: '', deliveryCharge: 0, restaurantCharge: 0, addresses: [], selectedAddress: null, isScheduled: false, scheduleDate: '', scheduleTime: '', scheduleDays: [], storeIsSchedulable: false, storeDeliveryType: null, storeAddress: '', minOrder: 0, copied: false, discount: 0, couponMsg: '', method: 'COD', useWallet: false, orderComment: '' }; },
   computed: {
     deliveryType() { return checkoutDeliveryType(appDeliveryMode(), this.storeDeliveryType); },
     walletCoversAll() { return this.walletBalance > 0 && this.walletBalance >= this.total; },
@@ -856,7 +860,7 @@ const CheckoutPage = {
           location: loc,
           total: { totalPrice: Store.cartTotal }, method, payment_token: '',
           delivery_type: this.deliveryType, partial_wallet: this.partialWallet, dis: 0, pending_payment: false,
-          tipAmount: null, cash_change_amount: null, order_comment: '', coupon: Store.appliedCoupon,
+          tipAmount: null, cash_change_amount: null, order_comment: this.orderComment.trim().slice(0, 500), coupon: Store.appliedCoupon,
           schedule_date: this.isScheduled ? this.scheduleDate : null,
           schedule_slot: this.isScheduled ? this.scheduleTime : null
         });

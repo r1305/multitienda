@@ -81,6 +81,7 @@ exports.placeOrder = async (req, res) => {
     const requestedMethod = rules.assertMethodAllowed(method, await catalog.getAllowedPaymentMethods());
     const usePartialWallet = requestedMethod !== rules.WALLET_METHOD && [true, 'true', 1, '1'].includes(partial_wallet);
     const tip = rules.parseTip(tipAmount);
+    const orderComment = rules.parseOrderComment(order_comment);
     let mpConfig = null;
     if (mp.isMercadoPago(requestedMethod)) {
       mpConfig = await mp.getConfig();
@@ -171,7 +172,7 @@ exports.placeOrder = async (req, res) => {
         ? { lat: parseFloat(deliveryAddress.latitude), lng: parseFloat(deliveryAddress.longitude), address: deliveryAddress.address || '', address_id: deliveryAddress.id }
         : location), delivery_type: deliveryType,
       delivery_pin: require('crypto').randomInt(10000, 100000).toString(),
-      order_comment, distance, cash_change_amount: cash_change_amount || null,
+      order_comment: orderComment, distance, cash_change_amount: cash_change_amount || null,
       is_scheduled, schedule_date: is_scheduled ? JSON.stringify(schedule_date.trim()) : null,
       schedule_slot: is_scheduled ? JSON.stringify(schedule_slot.trim()) : null,
       zone_id: restaurant.zone_id || null, payable,

@@ -126,3 +126,13 @@ test('escapeHtml', () => {
   assert.strictEqual(escapeHtml(null), '');
   assert.strictEqual(escapeHtml(0), '0');
 });
+
+test('nota para la tienda: recorta espacios, vacío = sin nota y límite de 500', () => {
+  assert.strictEqual(rules.parseOrderComment(undefined), null);
+  assert.strictEqual(rules.parseOrderComment(null), null);
+  assert.strictEqual(rules.parseOrderComment('   '), null);
+  assert.strictEqual(rules.parseOrderComment('  sin cebolla \n'), 'sin cebolla');
+  assert.strictEqual(rules.parseOrderComment('  ' + 'a'.repeat(500) + '  '), 'a'.repeat(500));
+  assert.throws(() => rules.parseOrderComment('a'.repeat(501)), rules.OrderValidationError);
+  assert.throws(() => rules.parseOrderComment({ x: 1 }), rules.OrderValidationError);
+});

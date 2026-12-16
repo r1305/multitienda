@@ -415,6 +415,7 @@ const StoreOwnerOrdersPage = {
                 <div class="so-meta">{{o.orderitems ? o.orderitems.length : 0}} productos</div>
                 <div v-if="deliveryTypeLabel(o)" class="so-meta"><i :class="o.delivery_type==2?'fas fa-store':'fas fa-motorcycle'"></i> {{deliveryTypeLabel(o)}}</div>
                 <div v-if="scheduleLabel(o)" class="so-meta so-meta-warn"><i class="fas fa-clock"></i> Programado: {{scheduleLabel(o)}}</div>
+                <div v-if="o.order_comment" class="so-note so-note-sm"><span class="so-note-label"><i class="fas fa-comment-dots"></i> Nota del cliente</span>{{o.order_comment}}</div>
               </div>
               <div class="so-right">
                 <span class="so-badge" :class="statusClass(o.orderstatus_id)">{{statusText(o.orderstatus_id)}}</span>
@@ -475,6 +476,7 @@ const StoreOwnerOrderDetailPage = {
             <div v-if="deliveryTypeLabel(order)" class="so-meta"><i :class="order.delivery_type==2?'fas fa-store':'fas fa-motorcycle'"></i> {{deliveryTypeLabel(order)}}</div>
             <div v-if="scheduleLabel(order)" class="so-meta so-meta-warn"><i class="fas fa-clock"></i> Programado: {{scheduleLabel(order)}}</div>
           </div>
+          <div v-if="order.order_comment" class="so-note" role="note"><span class="so-note-label"><i class="fas fa-comment-dots"></i> Nota del cliente</span>{{order.order_comment}}</div>
           <div class="so-card" v-if="order.customer">
             <div class="so-card-header">Cliente</div>
             <div class="so-card-body">
@@ -499,7 +501,6 @@ const StoreOwnerOrderDetailPage = {
                   <div v-if="order.distance"><span class="so-field-label">Distancia</span><p class="so-field-value">{{order.distance}} km</p></div>
                 </template>
               </div>
-              <div v-if="order.order_comment" class="so-note">{{order.order_comment}}</div>
             </div>
           </div>
           <div class="so-card" v-if="order.delivery_address">

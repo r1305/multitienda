@@ -158,7 +158,9 @@
 .so-amount { font-size: 14px; font-weight: 500; margin-top: 4px; }
 .so-strike { text-decoration: line-through; }
 .so-status-head { text-align: center; margin-bottom: 16px; }
-.so-note { margin-top: 12px; background: var(--so-warn-bg); color: var(--so-warn); padding: 12px; border-radius: 8px; font-size: 14px; }
+.so-note { margin: 0 0 16px; background: var(--so-warn-bg); color: var(--so-warn); border: 1px solid currentColor; border-left-width: 4px; padding: 12px; border-radius: 8px; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.so-note-label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; white-space: normal; }
+.so-note-sm { margin: 8px 0 0; padding: 8px; font-size: 13px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .so-thumb { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex: none; background: var(--so-hover); }
 .so-thumb-lg { width: 80px; height: 80px; margin-top: 8px; }
 .so-ok { color: var(--so-ok); }

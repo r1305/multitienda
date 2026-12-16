@@ -27,6 +27,7 @@ const sequelize = {
     }
     if (/FROM items WHERE id = \? AND restaurant_id/.test(sql)) return [state.ownItem ? [{ id: opts.replacements[0] }] : []];
     if (/^UPDATE orders/.test(sql)) return [undefined, state.affected];
+    if (/is_scheduled = 1/.test(sql)) return [];
     return [[], 0];
   },
 };
@@ -34,7 +35,7 @@ const sequelize = {
 stub('src/models', {
   sequelize,
   User: {}, Orderitem: {}, OrderItemAddon: {}, Item: {}, ItemCategory: {}, Restaurant: {}, Rating: {},
-  Order: { async findOne() { return state.order; } },
+  Order: { async findOne() { return state.order; }, async findAll(q) { state.findAll = q; return state.orders || []; } },
   Wallet: { async findOne() { return null; }, async create() { return { id: 1, async increment() {} }; } },
   Transaction: { async create() {} },
 });
@@ -258,4 +259,13 @@ test('autorecojo: recogido solo desde 7 (409 si ya cambió) y entregado solo des
   await controller.markSelfpickupOrderCompleted({ user, body: { order_id: 53 } }, done);
   assert.strictEqual(done.statusCode, 409);
   assert.deepStrictEqual(state.events, []);
+});
+
+test('getOrders de la tienda devuelve order_comment (no se excluye de los atributos)', async () => {
+  state.sql = []; state.orders = [{ id: 1, unique_order_id: 'OD-1', order_comment: 'Sin cebolla' }];
+  const res = fakeRes();
+  await controller.getOrders({ user, body: {} }, res);
+  assert.strictEqual(res.body[0].order_comment, 'Sin cebolla');
+  assert.ok(!(state.findAll.attributes.exclude || []).includes('order_comment'));
+  state.orders = null;
 });

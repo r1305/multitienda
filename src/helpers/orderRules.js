@@ -1,6 +1,7 @@
 const MAX_QUANTITY = 99;
 const MAX_LINES = 100;
 const MAX_TIP = 10000;
+const MAX_ORDER_COMMENT = 500;
 const WALLET_METHOD = 'WALLET';
 const DEFAULT_CASH_METHOD = 'COD';
 const PENDING_PAYMENT_METHODS = ['MERCADOPAGO', 'PAYTM', 'RAZORPAY'];
@@ -57,6 +58,16 @@ function parseTip(tip) {
     throw new OrderValidationError('Propina inválida');
   }
   return toMoney(n);
+}
+
+function parseOrderComment(comment) {
+  if (comment === undefined || comment === null) return null;
+  if (typeof comment !== 'string') throw new OrderValidationError('Nota para la tienda inválida');
+  const text = comment.trim();
+  if (text.length > MAX_ORDER_COMMENT) {
+    throw new OrderValidationError(`La nota para la tienda no puede superar ${MAX_ORDER_COMMENT} caracteres`);
+  }
+  return text || null;
 }
 
 function normalizeLines(orderItems) {
@@ -233,6 +244,7 @@ function pickDeliveryAddress(savedAddresses, { addressId, lat, lng, defaultAddre
 module.exports = {
   shouldNotifyDelivery,
   MAX_QUANTITY,
+  MAX_ORDER_COMMENT,
   WALLET_METHOD,
   DEFAULT_CASH_METHOD,
   PENDING_PAYMENT_METHODS,
@@ -244,6 +256,7 @@ module.exports = {
   assertMethodAllowed,
   parseQuantity,
   parseTip,
+  parseOrderComment,
   normalizeLines,
   collectIds,
   priceLines,
