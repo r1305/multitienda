@@ -1,0 +1,1 @@
+Pides, suena en la tienda, llega. Multitienda junta al cliente, al panel de la tienda y al repartidor en un mismo pedido, con PIN de entrega y estado que se actualiza solo. Node.js + MySQL, listo para tu cPanel.
