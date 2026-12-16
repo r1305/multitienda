@@ -54,3 +54,22 @@ test('get-store-status devuelve cerrada con mensaje y 404 si no existe', async (
   await ctrl.getStoreStatus({ params: { id: 99 } }, res);
   assert.equal(out.code, 404);
 });
+
+test('listado por ubicación: mayor valoración primero, empate por cantidad y distancia, sin valoraciones al final', async () => {
+  const shop = (id, extra) => ({ ...base, id, name: 'T' + id, is_active: 1, latitude: '-12.0', longitude: '-77.0', ...extra });
+  const shops = [shop(1), shop(2), shop(3), shop(4), shop(5, { latitude: '-12.05' }), shop(6)];
+  const stats = [
+    { restaurant_id: 2, avgRating: '4.5', ratingsCount: 3 },
+    { restaurant_id: 3, avgRating: '4.8', ratingsCount: 1 },
+    { restaurant_id: 4, avgRating: '4.5', ratingsCount: 10 },
+    { restaurant_id: 5, avgRating: '4.5', ratingsCount: 3 },
+  ];
+  sequelize.query = async (sql, opts) => {
+    if (sql.includes('FROM ratings')) return [stats];
+    return [opts.replacements[0] === 1 ? shops : []];
+  };
+  const list = await rq.getRestaurantsForLocation({ deliveryTypes: [1, 3], latitude: -12.0, longitude: -77.0, cachePrefix: 'restaurants:rating' });
+  assert.deepEqual(list.map((r) => r.id), [3, 4, 2, 5, 1, 6]);
+  assert.equal(list[0].ratings_count, 1);
+  assert.equal(list[4].ratings_count, 0);
+});

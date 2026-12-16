@@ -171,6 +171,11 @@ function splitWalletPayment({ method, total, walletBalance, partialWallet }) {
   return { walletAmount: 0, payable: t };
 }
 
+// Regla: si el saldo usado como pago parcial cubre todo el pedido, el pedido queda pagado con billetera.
+function paymentModeFor(method, { walletAmount, payable }) {
+  return toMoney(walletAmount) > 0 && toMoney(payable) === 0 ? WALLET_METHOD : method;
+}
+
 function refundableAmount(order) {
   return toMoney(order && order.wallet_amount ? order.wallet_amount : 0);
 }
@@ -245,6 +250,7 @@ module.exports = {
   evaluateCoupon,
   computeTotal,
   splitWalletPayment,
+  paymentModeFor,
   refundableAmount,
   computeDeliveryEarning,
   computeDeliveryPayout,

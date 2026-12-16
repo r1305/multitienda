@@ -1007,7 +1007,7 @@ const StoreOwnerMenuPage = {
           <div class="so-form-group"><label>Descripción</label><textarea v-model="form.description" rows="2"></textarea></div>
           <div class="so-form-group"><label>Categoría</label><select v-model="form.item_category_id"><option :value="null">Sin categoría</option><option v-for="c in categories" :key="c.id" :value="c.id">{{c.name}}</option></select></div>
           <div class="so-form-group"><label>Categorías de complementos</label><div v-for="ac in addonCats" :key="ac.id"><label class="so-check"><input type="checkbox" :value="ac.id" v-model="form.addon_category_ids"> {{ac.name}}</label></div></div>
-          <div class="so-form-group"><label>Imagen</label><input type="file" accept="image/*" @change="onFile"></div>
+          <div class="so-form-group"><label>Imagen (tamaño sugerido: 600 × 600 px)</label><input type="file" accept="image/*" @change="onFile"></div>
           <div class="so-form-group"><label class="so-check"><input type="checkbox" v-model="form.is_recommended"> Recomendado</label></div>
           <div class="so-actions">
             <button class="so-btn so-btn-primary" @click="save" :disabled="saving">{{saving?'Guardando':'Guardar'}}</button>

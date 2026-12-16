@@ -151,6 +151,8 @@ input, select, textarea { font-family: inherit; font-size: 16px; }
 .slider::-webkit-scrollbar { display: none; }
 .slider-item { flex-shrink: 0; scroll-snap-align: start; border-radius: var(--radius); overflow: hidden; width: 260px; height: 128px; background: var(--surface-2); }
 .slider-item img { width: 100%; height: 100%; object-fit: cover; }
+.slider-item.is-small { width: 180px; height: 90px; }
+.slider-item.is-large { width: 100%; max-width: 448px; height: 224px; }
 
 /* Chips */
 .chip-row { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 12px; max-width: 100%; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
@@ -359,6 +361,8 @@ textarea.input { min-height: 96px; resize: vertical; }
 .star-btn { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--line-strong); }
 .star-btn i { font-size: 28px !important; pointer-events: none; }
 .star-btn.on { color: var(--primary-ink); }
+.rated-stars { display: flex; gap: 4px; margin-top: 4px; color: var(--line-strong); }
+.rated-stars .on { color: var(--primary-ink); }
 
 /* Chat */
 .chat-title { font-size: 14px; font-weight: 500; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }

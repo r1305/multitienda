@@ -20,6 +20,8 @@ const state = {
   queries: [],
   txs: [],
   notified: [],
+  wallet: null,
+  walletTx: [],
   config: { id: 9, is_active: 1, secrets: { access_token: 'TEST-token-0000', public_key: 'TEST-pk-0000', webhook_secret: 'whsec-test' } },
 };
 
@@ -66,8 +68,8 @@ stub('src/models', {
   },
   Address: { async findAll() { return []; } },
   Item: {},
-  Wallet: { async findOne() { return null; } },
-  Transaction: {},
+  Wallet: { async findOne() { return state.wallet || null; } },
+  Transaction: { async create(d) { state.walletTx.push(d); return d; } },
   Setting: { async findAll() { return []; } },
 });
 stub('src/helpers/cache', { async get() { return {}; }, async set() {} });
@@ -340,4 +342,82 @@ test('un pedido ya reembolsado o sin pago no vuelve a llamar a la API de reembol
   assert.strictEqual(mp.needsRefund({ payment_mode: 'MERCADOPAGO', transaction_id: null }), false);
   assert.strictEqual(mp.needsRefund({ payment_mode: 'COD', transaction_id: 'mp:1' }), false);
   assert.strictEqual(mp.needsRefund({ payment_mode: 'MERCADOPAGO', transaction_id: 'mp:1' }), true);
+});
+
+function walletWith(balance) {
+  return { id: 7, balance: balance.toFixed(2), async decrement(_f, { by }) { this.balance = (parseFloat(this.balance) - by).toFixed(2); } };
+}
+
+async function placeWithWallet(body) {
+  const res = fakeRes();
+  await orderController.placeOrder({ user: { id: 3 }, body: { order: [{ id: 1, restaurant_id: 5, quantity: 1, price: 1 }], delivery_type: 2, ...body } }, res);
+  return res;
+}
+
+test('pago parcial con billetera: Mercado Pago cobra solo la diferencia y la billetera se descuenta una vez', async () => {
+  resetOrder();
+  state.restaurant = { id: 5, auto_acceptable: false };
+  state.wallet = walletWith(8);
+  state.walletTx = [];
+  const fetch = mockFetch(() => ({ status: 201, json: { id: 'pref-2', init_point: 'https://www.mercadopago.com.pe/checkout/v1/redirect?pref_id=pref-2' } }));
+  const prev = globalThis.fetch;
+  globalThis.fetch = fetch;
+  try {
+    const res = await placeWithWallet({ method: 'MERCADOPAGO', partial_wallet: true });
+    assert.strictEqual(res.body.success, true, JSON.stringify(res.body));
+    assert.strictEqual(state.created.payment_mode, 'MERCADOPAGO');
+    assert.strictEqual(state.created.total, 20);
+    assert.strictEqual(state.created.wallet_amount, 8);
+    assert.strictEqual(state.created.payable, 12);
+    assert.strictEqual(state.created.orderstatus_id, 8);
+    assert.strictEqual(fetch.calls[0].body.items[0].unit_price, 12);
+    assert.strictEqual(state.walletTx.length, 1);
+    assert.strictEqual(state.walletTx[0].amount, 8);
+    assert.strictEqual(state.wallet.balance, '0.00');
+  } finally {
+    globalThis.fetch = prev;
+    state.wallet = null;
+  }
+});
+
+test('pago parcial con billetera que cubre todo el pedido queda como pago con billetera, sin Mercado Pago', async () => {
+  resetOrder();
+  state.restaurant = { id: 5, auto_acceptable: false };
+  state.wallet = walletWith(50);
+  state.walletTx = [];
+  const fetch = mockFetch(() => ({ status: 500 }));
+  const prev = globalThis.fetch;
+  globalThis.fetch = fetch;
+  try {
+    const res = await placeWithWallet({ method: 'MERCADOPAGO', partial_wallet: true });
+    assert.strictEqual(res.body.success, true, JSON.stringify(res.body));
+    assert.strictEqual(res.body.init_point, undefined);
+    assert.strictEqual(fetch.calls.length, 0);
+    assert.strictEqual(state.created.payment_mode, 'WALLET');
+    assert.strictEqual(state.created.wallet_amount, 20);
+    assert.strictEqual(state.created.payable, 0);
+    assert.strictEqual(state.created.orderstatus_id, 1);
+    assert.strictEqual(state.walletTx.length, 1);
+    assert.strictEqual(state.wallet.balance, '30.00');
+  } finally {
+    globalThis.fetch = prev;
+    state.wallet = null;
+  }
+});
+
+test('partial_wallet "false" no toca la billetera y el efectivo cobra el total', async () => {
+  resetOrder();
+  state.restaurant = { id: 5, auto_acceptable: false };
+  state.wallet = walletWith(50);
+  state.walletTx = [];
+  try {
+    const res = await placeWithWallet({ method: 'COD', partial_wallet: 'false' });
+    assert.strictEqual(res.body.success, true, JSON.stringify(res.body));
+    assert.strictEqual(state.created.payment_mode, 'COD');
+    assert.strictEqual(state.created.wallet_amount, null);
+    assert.strictEqual(state.created.payable, 20);
+    assert.strictEqual(state.walletTx.length, 0);
+  } finally {
+    state.wallet = null;
+  }
 });

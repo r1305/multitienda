@@ -36,11 +36,11 @@ if (typeof editSlider !== 'undefined' && editSlider) {
         <div class="row">
           <div class="col-md-6">
             <div class="form-group"><label>Nombre del slider *</label><input type="text" name="name" class="form-control" value="${esc(editSlider.name)}" required><small class="form-text text-muted">Solo para reconocerlo en el panel.</small></div>
-            <div class="form-group"><label>Imagen del slider</label><input type="file" name="image" class="form-control-file" accept="image/*">${editSlider.image ? `<img src="${esc(editSlider.image)}" width="120" class="mt-2" style="border-radius:6px">` : ''}</div>
+            <div class="form-group"><label>Imagen del slider (tamaño sugerido: 1040 × 520 px)</label><input type="file" name="image" class="form-control-file" accept="image/*">${editSlider.image ? `<img src="${esc(editSlider.image)}" width="120" class="mt-2" style="border-radius:6px">` : ''}</div>
           </div>
           <div class="col-md-6">
-            <div class="form-group"><label>Position</label><select name="position_id" class="form-control"><option value="0" ${esc(editSlider.position_id==0?'selected':'')}>Main</option><option value="1" ${esc(editSlider.position_id==1?'selected':'')}>Top</option><option value="2" ${esc(editSlider.position_id==2?'selected':'')}>Bottom</option></select></div>
-            <div class="form-group"><label>Size</label><select name="size" class="form-control"><option value="0" ${esc(editSlider.size==0?'selected':'')}>Default</option><option value="1" ${esc(editSlider.size==1?'selected':'')}>Small</option><option value="2" ${esc(editSlider.size==2?'selected':'')}>Large</option></select></div>
+            <div class="form-group"><label>Position</label><select name="position_id" class="form-control"><option value="0" ${esc(editSlider.position_id==0?'selected':'')}>Main</option><option value="1" ${esc(editSlider.position_id==1?'selected':'')}>Top</option><option value="2" ${esc(editSlider.position_id==2?'selected':'')}>Bottom</option></select><small class="form-text text-muted">Main: arriba del inicio. Top: antes de la lista de comercios. Bottom: después de la lista.</small></div>
+            <div class="form-group"><label>Size</label><select name="size" class="form-control"><option value="0" ${esc(editSlider.size==0?'selected':'')}>Default</option><option value="1" ${esc(editSlider.size==1?'selected':'')}>Small</option><option value="2" ${esc(editSlider.size==2?'selected':'')}>Large</option></select><small class="form-text text-muted">Default: 260 × 128 px en pantalla. Small: 180 × 90 px. Large: ancho completo, 224 px de alto.</small></div>
             ${categoryField(editSlider.restaurant_category_id)}
             ${destinoFields(editSlider.url)}
           </div>
@@ -117,9 +117,9 @@ var body = `
                 <div class="modal-header"><h5>Nuevo slider</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
                 <div class="modal-body">
                     <div class="form-group"><label>Nombre del slider *</label><input type="text" name="name" class="form-control" required><small class="form-text text-muted">Solo para reconocerlo en el panel.</small></div>
-                    <div class="form-group"><label>Imagen del slider *</label><input type="file" name="image" class="form-control-file" accept="image/*" required></div>
-                    <div class="form-group"><label>Position</label><select name="position_id" class="form-control"><option value="0">Main</option><option value="1">Top</option><option value="2">Bottom</option></select></div>
-                    <div class="form-group"><label>Size</label><select name="size" class="form-control"><option value="0">Default</option><option value="1">Small</option><option value="2">Large</option></select></div>
+                    <div class="form-group"><label>Imagen del slider * (tamaño sugerido: 1040 × 520 px)</label><input type="file" name="image" class="form-control-file" accept="image/*" required></div>
+                    <div class="form-group"><label>Position</label><select name="position_id" class="form-control"><option value="0">Main</option><option value="1">Top</option><option value="2">Bottom</option></select><small class="form-text text-muted">Main: arriba del inicio. Top: antes de la lista de comercios. Bottom: después de la lista.</small></div>
+                    <div class="form-group"><label>Size</label><select name="size" class="form-control"><option value="0">Default</option><option value="1">Small</option><option value="2">Large</option></select><small class="form-text text-muted">Default: 260 × 128 px en pantalla. Small: 180 × 90 px. Large: ancho completo, 224 px de alto.</small></div>
                     ${categoryField('')}
                     ${destinoFields('')}
                 </div>

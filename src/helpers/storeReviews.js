@@ -1,3 +1,4 @@
+const { QueryTypes } = require('sequelize');
 const { sequelize } = require('../models');
 const { storeAvgRating } = require('./utils');
 
@@ -31,4 +32,21 @@ async function listStoreReviews(restaurantId) {
   })));
 }
 
-module.exports = { listStoreReviews, summarizeReviews };
+// Pone en order.rating.reply la respuesta de la tienda (para que el cliente la vea junto a su valoración).
+async function attachRatingReplies(orders) {
+  const rated = (orders || []).filter((o) => o && o.rating);
+  if (!rated.length) return orders;
+  let byOrder = new Map();
+  try {
+    const rows = await sequelize.query('SELECT order_id, reply FROM ratings WHERE order_id IN (?)', {
+      replacements: [rated.map((o) => o.id)], type: QueryTypes.SELECT,
+    });
+    byOrder = new Map(rows.map((r) => [Number(r.order_id), r.reply || null]));
+  } catch (e) {
+    console.warn('[storeReviews] respuestas no disponibles:', e.message);
+  }
+  rated.forEach((o) => { o.rating.reply = byOrder.get(Number(o.id)) || null; });
+  return orders;
+}
+
+module.exports = { listStoreReviews, summarizeReviews, attachRatingReplies };

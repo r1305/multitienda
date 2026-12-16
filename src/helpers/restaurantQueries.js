@@ -50,6 +50,7 @@ function mapRow(r, latitude, longitude) {
     image: r.image,
     rating: r.rating,
     avgRating: avg,
+    ratings_count: Number(r.ratings_count) || 0,
     delivery_time: r.delivery_time,
     price_range: r.price_range,
     slug: r.slug,
@@ -64,23 +65,43 @@ function mapRow(r, latitude, longitude) {
   };
 }
 
-async function loadAvgRatings(restaurantIds) {
+async function loadRatingStats(restaurantIds) {
   const map = {};
   if (!restaurantIds.length) return map;
   try {
     const placeholders = restaurantIds.map(() => '?').join(',');
     const [rows] = await sequelize.query(
-      `SELECT restaurant_id, ROUND(AVG(rating_store), 1) AS avgRating
+      `SELECT restaurant_id, ROUND(AVG(rating_store), 1) AS avgRating, COUNT(rating_store) AS ratingsCount
        FROM ratings
        WHERE restaurant_id IN (${placeholders})
        GROUP BY restaurant_id`,
       { replacements: restaurantIds }
     );
-    rows.forEach((row) => { map[row.restaurant_id] = row.avgRating; });
+    rows.forEach((row) => { map[row.restaurant_id] = { avg: row.avgRating, count: Number(row.ratingsCount) || 0 }; });
   } catch (err) {
     console.warn('[restaurantQueries] ratings aggregate skipped:', err.message);
   }
   return map;
+}
+
+async function loadAvgRatings(restaurantIds) {
+  const stats = await loadRatingStats(restaurantIds);
+  return Object.fromEntries(Object.entries(stats).map(([id, s]) => [id, s.avg]));
+}
+
+// Regla: primero las tiendas con valoraciones, por promedio desc; empate: más valoraciones, luego más cerca.
+// Sin valoraciones van al final en su orden del admin (order_column; el sort es estable).
+function compareByRating(a, b) {
+  const ac = Number(a.ratings_count) || 0;
+  const bc = Number(b.ratings_count) || 0;
+  if (!ac !== !bc) return ac ? -1 : 1;
+  if (!ac) return 0;
+  const diff = (parseFloat(b.avgRating) || 0) - (parseFloat(a.avgRating) || 0);
+  if (diff) return diff;
+  if (bc !== ac) return bc - ac;
+  const ad = a.distance == null ? Infinity : a.distance;
+  const bd = b.distance == null ? Infinity : b.distance;
+  return ad === bd ? 0 : (ad < bd ? -1 : 1);
 }
 
 async function queryRestaurants(deliveryTypes, isActive) {
@@ -93,11 +114,11 @@ async function queryRestaurants(deliveryTypes, isActive) {
      ORDER BY r.order_column ASC`,
     { replacements: [isActive ? 1 : 0, ...types] }
   );
-  const avgMap = await loadAvgRatings(rows.map((r) => r.id));
-  return rows.map((r) => ({
-    ...r,
-    avgRating: avgMap[r.id] != null ? avgMap[r.id] : r.rating,
-  }));
+  const stats = await loadRatingStats(rows.map((r) => r.id));
+  return rows.map((r) => {
+    const s = stats[r.id];
+    return { ...r, avgRating: s && s.avg != null ? s.avg : r.rating, ratings_count: s ? s.count : 0 };
+  });
 }
 
 function isOpenNow(r) {
@@ -112,7 +133,7 @@ async function getRestaurantsForLocation({ deliveryTypes, latitude, longitude, c
   const latKey = cache.roundCoord(latitude);
   const lngKey = cache.roundCoord(longitude);
   const typesKey = deliveryTypes.join('-');
-  const cacheKey = `${cachePrefix}:v2:${typesKey}:${latKey}:${lngKey}`;
+  const cacheKey = `${cachePrefix}:v3:${typesKey}:${latKey}:${lngKey}`;
 
   const cached = await cache.get(cacheKey);
   if (cached) return openOnly(cached);
@@ -130,7 +151,7 @@ async function getRestaurantsForLocation({ deliveryTypes, latitude, longitude, c
     }));
 
   const ttl = parseInt(process.env.CACHE_RESTAURANTS_TTL || '120', 10);
-  const result = [...mapForLocation(activeRows), ...mapForLocation(inactiveRows)];
+  const result = [...mapForLocation(activeRows), ...mapForLocation(inactiveRows)].sort(compareByRating);
   await cache.set(cacheKey, result, ttl);
   return openOnly(result);
 }
@@ -159,6 +180,7 @@ async function getAvgRatingForRestaurant(restaurantId) {
 
 module.exports = {
   checkOperation,
+  compareByRating,
   formatAvgRating,
   getRestaurantsForLocation,
   isOpenNow,

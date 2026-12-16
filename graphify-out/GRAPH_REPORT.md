@@ -1,17 +1,17 @@
-# Graph Report - multitienda-node  (2026-12-12)
+# Graph Report - multitienda-node  (2026-12-16)
 
 ## Corpus Check
-- 1627 files · ~1,543,624 words
+- 1640 files · ~1,559,249 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 201 file(s) not represented in the graph (top: .css 80, .scss 48, .ttf 11)
 
 ## Summary
-- 8049 nodes · 17715 edges · 1530 communities (217 shown, 1313 thin omitted)
-- Extraction: 85% EXTRACTED · 15% INFERRED · 0% AMBIGUOUS · INFERRED: 2638 edges (avg confidence: 0.85)
+- 8234 nodes · 18070 edges · 1545 communities (232 shown, 1313 thin omitted)
+- Extraction: 85% EXTRACTED · 15% INFERRED · 0% AMBIGUOUS · INFERRED: 2673 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e264b3c8`
+- Built from commit: `3bacfc0a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -64,24 +64,24 @@
 - chatRealtime.test.js
 - bootstrap.bundle.min.js
 - CHANGES.md
-- r
+- ae
 - master.ejs
 - noty.min.js
 - m
 - velocity.min.js
-- e
+- yn
 - full.min.js
 - HintPopover
 - o
 - cliente/ui/Components.kt
 - i
-- restaurantController.js
+- index.js
 - admin.js
 - select.js
-- t
 - r
+- jt
+- AppViewModel
 - package.json
-- WrappedRange
 - dependencies
 - Switchery
 - p
@@ -89,16 +89,16 @@
 - uniform.min.js
 - perfect_scrollbar.min.js
 - interaction/main.min.js
-- orderCancel.js
+- OrderFlow
 - pages.js
 - duallistbox.min.js
 - duallistbox_rtl.min.js
 - i18next.min.js
 - license.test.js
 - t
-- tanda4.test.js
+- cropper.min.js
 - FastClick
-- it
+- tn
 - d3_tooltip.js
 - Multitienda - Node.js Backend
 - select2.min.js
@@ -115,14 +115,14 @@
 - ancestor
 - t
 - timegrid/main.min.js
-- gps.js
+- AndroidPlatform
 - store-owner.js
 - spin.min.js
 - AddressPickerResult
 - n
-- jt
+- t
 - hi
-- package.json
+- src/app.js
 - pbckcode/README.md
 - summernote-ext-specialchars.js
 - bootbox.min.js
@@ -143,7 +143,7 @@
 - widgets.min.js
 - Events
 - b
-- storeReviews.test.js
+- pushTokenCleanup.test.js
 - promise.min.js
 - Te
 - ext-emmet.js
@@ -151,7 +151,7 @@
 - CodeView
 - mercadoPago.test.js
 - moment/main.min.js
-- cropper.min.js
+- PricingTest.kt
 - cPanel — Multitienda (5 apps en la misma cuenta)
 - dropzone.min.js
 - cookie.js
@@ -226,86 +226,102 @@
 - funnel.js
 - k.js
 - pushNotifications.js
-- miscControllers.test.js
+- AddressLocationTest
 - FORMATTING.md
-- OrderDetailScreen.kt
-- imageUrl.test.js
+- Format.kt
+- ref_path
 - storeOwnerController.test.js
-- helpers/chatRealtime.js
-- mailer.js
-- AppState
+- addressLocation.test.js
+- p
+- CheckoutScreen.kt
 - paymentSecrets.js
 - orderStates.test.js
-- ModelParsingTest.kt
+- MultitiendaApi.kt
 - spectrum
-- userController.js
-- .api
-- .failMessage
+- sortable.min.js
+- mercadoPago.js
+- worker-lua.js
 - DeliveryApi
-- orderRules.js
-- businessTypes.test.js
+- settlements.js
+- o
 - Screen
-- RestaurantInfo
+- CartLine
 - firebaseConfig.test.js
-- DeliveryApi.kt
-- migrate.js
-- be
-- scheduledOrders.js
-- sliderSlides.test.js
+- notifications.js
+- install.js
+- restaurantMode.test.js
+- orderRealtime.test.js
+- userController.js
 - adminUploadCsrf.test.js
 - gpsValidation.test.js
 - AddressPicker
-- CheckoutContent
+- settlementsPart1.test.js
 - data/Models.kt
 - wa
-- mercadoPagoController.js
-- be
+- rateLimit.js
+- closedStores.test.js
 - GeoPoint
 - Order
-- OrderFlow
+- addressLocation.test.js
+- DeliveryApi.kt
 - firebaseConfig.js
-- AndroidPlatform
-- routeAuthorization.test.js
-- mercadoPago.js
-- TrackingService.kt
-- worker-html.js
-- S
-- AndroidPlatform
-- mode-jsoniq.js
-- move
-- cliente/AndroidPlatform.kt
-- LocationResult
-- storeHours.js
 - ref_node_assert
-- AuthResult
-- OrderStatus
+- routeAuthorization.test.js
+- notificationWorker.js
+- TrackingService.kt
+- deliveryReviews.test.js
+- imageUrl.test.js
+- cliente/AndroidPlatform.kt
+- otp.js
+- initialize
+- .language
+- LocationResult
+- .api
+- miscControllers.test.js
+- sliderAdmin.test.js
+- addressPin.js
 - orderDetail.test.js
 - routes/api.js
-- authController.js
+- storeHours.js
 - Multitienda Cliente (Kotlin Multiplatform + Compose Multiplatform)
 - mercadoPagoAdmin.test.js
 - adminStoreEdit.test.js
 - Multitienda Delivery (repartidor) — Kotlin Multiplatform
-- StoreSummary
-- .image
-- .language
+- businessTypes.test.js
+- AppState
+- helpers/chatRealtime.js
 - redeploy.sh
-- Kind
+- restaurantQueries.js
 - js/orderRealtime.js
-- delivery/MainActivity.kt
-- la
+- ct
+- Statusbar
 - js/chatRealtime.js
-- c3.min.js
-- NotifView
-- AddressDto
+- RestaurantInfo
+- sliderCategoryView.test.js
+- adminCoupon.test.js
+- tanda4.test.js
+- delivery/MainActivity.kt
+- OrderStatus
+- ModelParsingTest.kt
+- mercadoPagoController.js
+- deliveryAccount.ejs
+- lockAll
+- sliders.ejs
+- scripts
+- viewPayout.ejs
+- la
+- secretBox.js
 - .onCreate
+- Multitienda - plan del video
+- PrefsStore
+- NotifView
 
 ## God Nodes (most connected - your core abstractions)
 1. `kl()` - 258 edges
 2. `xl()` - 171 edges
 3. `jl()` - 153 edges
 4. `Editor()` - 73 edges
-5. `MultitiendaApi` - 67 edges
+5. `MultitiendaApi` - 71 edges
 6. `t()` - 65 edges
 7. `z()` - 64 edges
 8. `n()` - 60 edges
@@ -317,37 +333,37 @@
   CPANEL.md → src/controllers/miscControllers.js
 - `Despliegue con cambios de base de datos` --references--> `deliverOrder()`  [INFERRED]
   README.md → src/controllers/miscControllers.js
+- `Estructura` --references--> `data()`  [INFERRED]
+  apps/multitienda-cliente/README.md → public/app/js/app.js
 - `Licencia` --references--> `ok()`  [INFERRED]
   CPANEL.md → public/assets/backend/global_assets/js/plugins/editors/summernote/summernote.js
 - `CKEditor 4.3` --references--> `draggable()`  [INFERRED]
   public/assets/backend/global_assets/js/plugins/editors/ckeditor/CHANGES.md → public/assets/backend/global_assets/js/plugins/pickers/color/spectrum.js
-- `u()` --indirect_call--> `Ft()`  [INFERRED]
-  public/assets/backend/global_assets/js/plugins/tables/datatables/extensions/pdfmake/pdfmake.min.js → public/assets/backend/global_assets/js/plugins/ui/moment/moment.min.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (1530 total, 1313 thin omitted)
+## Communities (1545 total, 1313 thin omitted)
 
 ### Community 0 - "plupload.full.min.js"
-Cohesion: 0.06
-Nodes (71): e(), n(), r(), t(), a(), d(), e(), f() (+63 more)
+Cohesion: 0.09
+Nodes (57): a(), a(), c(), d(), l(), m(), i(), u() (+49 more)
 
 ### Community 1 - "ckeditor.js"
 Cohesion: 0.10
-Nodes (71): J(), a(), p(), r(), aa(), b(), d(), g() (+63 more)
+Nodes (72): J(), a(), p(), r(), aa(), b(), d(), g() (+64 more)
 
 ### Community 2 - "miscControllers.js"
 Cohesion: 0.04
-Nodes (39): Despliegue con cambios de base de datos, Despliegue con cambios de base de datos, axios, addressToCoordinates(), bcrypt, changeUserPassword(), chatRealtime, cleanReview() (+31 more)
+Nodes (39): addressSuggestions(), bcrypt, changeUserPassword(), chatRealtime, cleanReview(), deliverPhoneOtp(), DELIVERY_ITEM_ATTRS, DELIVERY_ORDER_ATTRS (+31 more)
 
 ### Community 3 - "adminController.js"
 Cohesion: 0.02
-Nodes (50): acceptOrder(), businessTypes, cache, { cancelOrderWithRefund }, chatRealtime, createCategorySlide(), createItem(), createPaymentMethod() (+42 more)
+Nodes (64): bcryptjs, businessTypes, cache, { cancelOrderWithRefund }, categorySlider(), chatRealtime, createCategorySlide(), createItem() (+56 more)
 
 ### Community 4 - "orderController.js"
-Cohesion: 0.05
-Nodes (49): stores(), getDeliveryOrders(), { attachEta }, { buildReorder }, catalog, chatRealtime, { checkOperation }, computeDeliveryCharge() (+41 more)
+Cohesion: 0.04
+Nodes (61): addMoneyToWallet(), ajustarBilletera(), substractMoneyFromWallet(), { attachEta }, { attachRatingReplies }, { buildReorder }, catalog, chatRealtime (+53 more)
 
 ### Community 5 - "steps.min.js"
 Cohesion: 0.06
@@ -358,8 +374,8 @@ Cohesion: 0.03
 Nodes (45): ar(), be(), bn(), cn(), i(), dn(), dr(), er() (+37 more)
 
 ### Community 7 - "spectrum.js"
-Cohesion: 0.08
-Nodes (29): bind(), bound01(), boundAlpha(), clamp01(), convertDecimalToHex(), convertHexToDecimal(), convertToPercentage(), darken() (+21 more)
+Cohesion: 0.09
+Nodes (26): bind(), bound01(), boundAlpha(), clamp01(), convertDecimalToHex(), convertHexToDecimal(), convertToPercentage(), darken() (+18 more)
 
 ### Community 8 - "l"
 Cohesion: 0.12
@@ -367,23 +383,27 @@ Nodes (69): F(), P(), t(), i(), o(), t(), i(), n() (+61 more)
 
 ### Community 9 - "z"
 Cohesion: 0.06
-Nodes (87): a(), c(), d(), e(), fe(), i(), l(), o() (+79 more)
+Nodes (86): a(), c(), d(), e(), fe(), i(), l(), o() (+78 more)
 
 ### Community 10 - "moment.min.js"
-Cohesion: 0.08
-Nodes (52): he(), a(), Ae(), at(), b(), e(), c(), cn() (+44 more)
+Cohesion: 0.07
+Nodes (56): he(), a(), at(), b(), be(), e(), c(), ce() (+48 more)
 
 ### Community 11 - ".invoke"
+Cohesion: 0.05
+Nodes (19): attachEvents(), AutoSync(), Buttons(), Context(), detachEvents(), fail(), find(), from() (+11 more)
+
+### Community 12 - "OrderDetailScreen.kt"
 Cohesion: 0.06
-Nodes (16): attachEvents(), AutoSync(), Buttons(), Context(), detachEvents(), find(), HelpDialog(), html() (+8 more)
+Nodes (8): AddressMap(), userMessage(), AccountScreen(), MenuRow(), AuthScaffold(), walletDescription(), fmt4(), Stars()
 
 ### Community 13 - "z"
 Cohesion: 0.08
 Nodes (64): a(), b(), bt(), c(), ct(), d(), dt(), e() (+56 more)
 
 ### Community 14 - "summernote.js"
-Cohesion: 0.05
-Nodes (35): addCellInfoToVirtual(), adjustStartPoint(), and(), commonAncestor(), compact(), createVirtualTable(), eq(), init() (+27 more)
+Cohesion: 0.06
+Nodes (43): addCellInfoToVirtual(), adjustStartPoint(), commonAncestor(), createVirtualTable(), eq(), hasChildren(), init(), isCharPoint() (+35 more)
 
 ### Community 15 - "worker-javascript.js"
 Cohesion: 0.11
@@ -402,24 +422,24 @@ Cohesion: 0.06
 Nodes (36): $a(), b(), c(), a(), D(), Da(), ec(), f() (+28 more)
 
 ### Community 19 - "r"
-Cohesion: 0.11
-Nodes (51): Q(), a(), c(), o(), r(), d(), f(), g() (+43 more)
+Cohesion: 0.10
+Nodes (52): Q(), a(), c(), o(), r(), d(), f(), g() (+44 more)
 
 ### Community 20 - "handsontable.min.js"
 Cohesion: 0.06
 Nodes (38): ae(), ao(), at(), be(), co(), ee(), eo(), fo() (+30 more)
 
 ### Community 21 - "datatables.min.js"
-Cohesion: 0.10
-Nodes (53): aa(), Ab(), B(), ba(), Bb(), C(), Cb(), da() (+45 more)
+Cohesion: 0.08
+Nodes (65): aa(), Ab(), B(), ba(), Bb(), C(), Ca(), Cb() (+57 more)
 
 ### Community 22 - "worker-xquery.js"
 Cohesion: 0.09
 Nodes (54): ai(), al(), as(), b(), bi(), cl(), d(), di() (+46 more)
 
 ### Community 23 - "cache.js"
-Cohesion: 0.08
-Nodes (27): saveSettings(), getRedis(), getSettings(), del(), get(), { getRedis, isRedisAvailable }, invalidate(), memGet() (+19 more)
+Cohesion: 0.10
+Nodes (27): deliveryGuysLocations(), saveSettings(), getRedis(), getSettings(), setDeliveryGuyGpsLocation(), del(), get(), { getRedis, isRedisAvailable } (+19 more)
 
 ### Community 24 - "ql"
 Cohesion: 0.16
@@ -427,15 +447,15 @@ Nodes (52): af(), bf(), bl(), cf(), df(), Do(), dr(), ds() (+44 more)
 
 ### Community 25 - "core/main.min.js"
 Cohesion: 0.06
-Nodes (35): ae(), ar(), br(), bt(), ce(), cn(), de(), dn() (+27 more)
+Nodes (37): ar(), br(), bt(), ce(), cn(), de(), dn(), en() (+29 more)
 
 ### Community 26 - "t"
 Cohesion: 0.06
 Nodes (48): br(), c(), ce(), ct(), e(), cu(), e(), d() (+40 more)
 
 ### Community 27 - "storeOwnerController.js"
-Cohesion: 0.05
-Nodes (75): acceptOrder(), bcrypt, { buildStoreOrderExtras, STORE_ORDER_ATTRIBUTES }, businessTypes, cache, cancelOrder(), { cancelOrderWithRefund }, confirmScheduledOrder() (+67 more)
+Cohesion: 0.04
+Nodes (88): acceptOrder(), cancelOrder(), cancelOrder(), acceptOrder(), bcrypt, { buildStoreOrderExtras, STORE_ORDER_ATTRIBUTES }, businessTypes, cache (+80 more)
 
 ### Community 28 - "worker-css.js"
 Cohesion: 0.06
@@ -451,15 +471,15 @@ Nodes (45): at(), br(), bs(), co(), cs(), dt(), en(), fr() (+37 more)
 
 ### Community 31 - "Editor"
 Cohesion: 0.10
-Nodes (5): createImage(), debounce(), Editor(), fail(), readFileAsDataURL()
+Nodes (4): createImage(), debounce(), Editor(), readFileAsDataURL()
 
 ### Community 32 - "handlebars.min.js"
 Cohesion: 0.14
 Nodes (38): a(), b(), c(), d(), e(), c(), d(), c() (+30 more)
 
 ### Community 33 - "notifications.impl.js"
-Cohesion: 0.07
-Nodes (51): assignDelivery(), assignOrderToDeliveryGuy(), notifications(), reassignDelivery(), sendNotification(), acceptToDeliver(), deliveryRegister(), pickedupOrder() (+43 more)
+Cohesion: 0.14
+Nodes (30): notifications(), appPathPrefix(), broadcastToRole(), confirmDeadToken(), CUSTOMER_ORDER_EVENTS, deleteDeadTokens(), getAppBaseUrl(), getDeliveryPushStatus() (+22 more)
 
 ### Community 34 - "jl"
 Cohesion: 0.12
@@ -467,18 +487,18 @@ Nodes (40): au(), ba(), bt(), ca(), cr(), da(), du(), ea() (+32 more)
 
 ### Community 35 - "moment_locales.min.js"
 Cohesion: 0.05
-Nodes (28): A(), an(), bn(), da(), dn(), en(), ia(), j() (+20 more)
+Nodes (37): A(), an(), bn(), Ca(), da(), dn(), en(), f() (+29 more)
 
 ### Community 36 - ".update"
-Cohesion: 0.08
-Nodes (9): AirPopover(), Handle(), ImagePopover(), isControlSizing(), LinkPopover(), Placeholder(), posFromPlaceholder(), rect2bnd() (+1 more)
+Cohesion: 0.07
+Nodes (10): AirPopover(), Handle(), ImagePopover(), isCell(), isControlSizing(), LinkPopover(), Placeholder(), posFromPlaceholder() (+2 more)
 
 ### Community 37 - "customerPush.test.js"
-Cohesion: 0.04
-Nodes (22): admin, assert, clearTimeout(), { emitOrderEvent }, fs, impl, ORDER, path (+14 more)
+Cohesion: 0.06
+Nodes (12): admin, assert, { emitOrderEvent }, fs, impl, ORDER, path, query() (+4 more)
 
 ### Community 38 - ".assertEquals"
-Cohesion: 0.16
+Cohesion: 0.14
 Nodes (3): PlaceOrderRequest, ApiTest, PricingTest
 
 ### Community 39 - "o"
@@ -486,20 +506,20 @@ Cohesion: 0.08
 Nodes (36): a(), ao(), bo(), c(), eo(), er(), fo(), fs() (+28 more)
 
 ### Community 40 - "b"
-Cohesion: 0.31
+Cohesion: 0.32
 Nodes (30): i(), A(), a(), at(), b(), n(), c(), d() (+22 more)
 
 ### Community 41 - "jquery.min.js"
 Cohesion: 0.08
-Nodes (22): a(), ae(), C(), ct(), et(), fe(), ft(), G() (+14 more)
+Nodes (23): a(), ae(), C(), ct(), _e(), et(), fe(), ft() (+15 more)
 
 ### Community 42 - "kl"
 Cohesion: 0.12
 Nodes (37): aa(), ar(), bu(), cn(), cu(), dn(), eu(), fn() (+29 more)
 
 ### Community 43 - ".wrapBodyInlineWithPara"
-Cohesion: 0.14
-Nodes (17): appendChildNodes(), Bullet(), Clipboard(), clusterBy(), create(), from(), head(), insertAfter() (+9 more)
+Cohesion: 0.09
+Nodes (27): and(), appendChildNodes(), Bullet(), Clipboard(), clusterBy(), compact(), create(), head() (+19 more)
 
 ### Community 44 - "jquery-alphanum.js"
 Cohesion: 0.10
@@ -511,33 +531,33 @@ Nodes (16): getDb(), publishOrderState(), resolveKey(), write(), ACTOR_RULES, al
 
 ### Community 46 - "bootstrap.bundle.min.js"
 Cohesion: 0.13
-Nodes (30): Be(), bt(), ct(), dt(), e(), Fe(), ft(), Ge() (+22 more)
+Nodes (29): Be(), bt(), ct(), dt(), e(), Fe(), ft(), Ge() (+21 more)
 
 ### Community 47 - "CHANGES.md"
 Cohesion: 0.06
 Nodes (32): CKEditor 4.0, CKEditor 4.0.1.1, CKEditor 4.0.2, CKEditor 4.0.3, CKEditor 4.1, CKEditor 4.1.1, CKEditor 4.1.2, CKEditor 4.1.3 (+24 more)
 
-### Community 48 - "r"
+### Community 48 - "ae"
 Cohesion: 0.07
 Nodes (23): ae(), t(), bi(), ee(), e(), i(), r(), c() (+15 more)
 
 ### Community 49 - "master.ejs"
-Cohesion: 0.07
-Nodes (10): fdate(), money(), lock(), lockAll(), skip(), toggleTheme(), updateThemeIcon(), esc() (+2 more)
+Cohesion: 0.09
+Nodes (3): toggleTheme(), updateThemeIcon(), esc()
 
 ### Community 50 - "noty.min.js"
 Cohesion: 0.24
 Nodes (30): a(), b(), c(), d(), e(), f(), g(), h() (+22 more)
 
 ### Community 51 - "m"
-Cohesion: 0.29
-Nodes (29): eb(), fb(), O(), wb(), A(), B(), c(), d() (+21 more)
+Cohesion: 0.34
+Nodes (26): eb(), A(), B(), c(), d(), e(), f(), g() (+18 more)
 
 ### Community 52 - "velocity.min.js"
 Cohesion: 0.17
 Nodes (25): b(), c(), e(), a(), a(), l(), n(), f() (+17 more)
 
-### Community 53 - "e"
+### Community 53 - "yn"
 Cohesion: 0.09
 Nodes (24): at(), n(), et(), io(), kt(), ln(), ne(), nn() (+16 more)
 
@@ -546,24 +566,24 @@ Cohesion: 0.14
 Nodes (22): e(), n(), r(), i(), n(), s(), e(), i() (+14 more)
 
 ### Community 55 - "HintPopover"
-Cohesion: 0.11
-Nodes (8): AutoLink(), AutoReplace(), contains(), createText(), HintPopover(), isCustomStyleTag(), prev(), unique()
+Cohesion: 0.12
+Nodes (7): AutoLink(), AutoReplace(), contains(), createText(), HintPopover(), prev(), unique()
 
 ### Community 56 - "o"
 Cohesion: 0.20
 Nodes (27): bt(), ce(), de(), E(), f(), i(), r(), s() (+19 more)
 
 ### Community 57 - "cliente/ui/Components.kt"
-Cohesion: 0.06
-Nodes (48): App(), Router(), TabBar(), TabItem(), AppBar(), AppTheme(), Banner(), BillRow() (+40 more)
+Cohesion: 0.08
+Nodes (43): App(), Router(), TabBar(), TabItem(), AppBar(), AppTheme(), Banner(), BillRow() (+35 more)
 
 ### Community 58 - "i"
 Cohesion: 0.09
 Nodes (20): r(), iu(), r(), jt(), i(), rt(), a(), f() (+12 more)
 
-### Community 59 - "restaurantController.js"
-Cohesion: 0.04
-Nodes (51): sequelize, poolMax, poolMin, { Sequelize }, applyCoupon(), getPaymentGateways(), popularGeoLocations(), applyBusinessTypeFilter() (+43 more)
+### Community 59 - "index.js"
+Cohesion: 0.03
+Nodes (63): sequelize, bcrypt, { sequelize }, injectSettings(), poolMax, poolMin, { Sequelize }, addFavoriteStore() (+55 more)
 
 ### Community 60 - "admin.js"
 Cohesion: 0.05
@@ -573,21 +593,21 @@ Nodes (32): adminController, ALLOWED_IMG_EXTS, authController, { authRateLimit }
 Cohesion: 0.13
 Nodes (17): f(), g(), h(), k(), l(), m(), n(), p() (+9 more)
 
-### Community 62 - "t"
-Cohesion: 0.12
-Nodes (25): at(), be(), d(), E(), ee(), ft(), i(), j() (+17 more)
-
-### Community 63 - "r"
+### Community 62 - "r"
 Cohesion: 0.21
 Nodes (25): a(), c(), cr(), dr(), f(), gn(), h(), hn() (+17 more)
 
-### Community 64 - "package.json"
-Cohesion: 0.07
-Nodes (27): description, devDependencies, nodemon, engines, node, main, name, optionalDependencies (+19 more)
+### Community 63 - "jt"
+Cohesion: 0.18
+Nodes (12): an(), b(), bn(), ei(), g(), it(), jt(), p() (+4 more)
 
-### Community 65 - "WrappedRange"
-Cohesion: 0.12
-Nodes (23): hasChildren(), isCharPoint(), isEdgePoint(), isEmpty$1(), isLeftEdgePoint(), isLeftEdgePointOf(), isRightEdgeOf(), isRightEdgePoint() (+15 more)
+### Community 64 - "AppViewModel"
+Cohesion: 0.07
+Nodes (22): AppSettings, AppViewModel, AuthState, BoardState, Detail, DetailState, EarningsState, Home (+14 more)
+
+### Community 65 - "package.json"
+Cohesion: 0.08
+Nodes (27): description, devDependencies, nodemon, engines, node, main, name, optionalDependencies (+19 more)
 
 ### Community 66 - "dependencies"
 Cohesion: 0.08
@@ -598,8 +618,8 @@ Cohesion: 0.32
 Nodes (19): c(), ct(), d(), f(), g(), h(), g(), k() (+11 more)
 
 ### Community 69 - "worker-lua.js"
-Cohesion: 0.07
-Nodes (84): a(), B(), c(), e(), f(), C(), k(), L() (+76 more)
+Cohesion: 0.19
+Nodes (48): a(), at(), b(), bt(), c(), ct(), d(), dt() (+40 more)
 
 ### Community 70 - "uniform.min.js"
 Cohesion: 0.17
@@ -613,13 +633,13 @@ Nodes (18): a(), b(), c(), d(), e(), f(), g(), i() (+10 more)
 Cohesion: 0.20
 Nodes (15): a(), c(), d(), E(), f(), g(), h(), i() (+7 more)
 
-### Community 73 - "orderCancel.js"
-Cohesion: 0.13
-Nodes (18): addMoneyToWallet(), ajustarBilletera(), cancelOrder(), substractMoneyFromWallet(), cancelOrder(), cancelOrderWithRefund(), { Order, sequelize }, rules (+10 more)
+### Community 73 - "OrderFlow"
+Cohesion: 0.15
+Nodes (8): Board, OrderAction, ACCEPT, DELIVER, PICKUP, OrderFlow, OrderStatus, OrderFlowTest
 
 ### Community 74 - "pages.js"
-Cohesion: 0.07
-Nodes (19): AccountPage, AddressesPage, CartPage, CheckoutPage, ExplorePage, FavoritesPage, ForgotPasswordPage, HomePage (+11 more)
+Cohesion: 0.06
+Nodes (20): AccountPage, AddressesPage, CartPage, CheckoutPage, ExplorePage, FavoritesPage, ForgotPasswordPage, HomePage (+12 more)
 
 ### Community 75 - "duallistbox.min.js"
 Cohesion: 0.29
@@ -641,11 +661,11 @@ Nodes (53): { describeLicense, submitToken }, page(), REJECT, save(), computeMod
 Cohesion: 0.16
 Nodes (18): an(), bn(), t(), cn(), dn(), fn(), he(), hn() (+10 more)
 
-### Community 80 - "tanda4.test.js"
-Cohesion: 0.06
-Nodes (20): addFavoriteStore(), findEnabledStore(), { QueryTypes }, rules, { sequelize, UserFavoriteStore }, UserFavoriteStore, assert, { buildReorder } (+12 more)
+### Community 80 - "cropper.min.js"
+Cohesion: 0.16
+Nodes (16): dt(), e(), Et(), G(), ht(), it(), K(), kt() (+8 more)
 
-### Community 83 - "it"
+### Community 83 - "tn"
 Cohesion: 0.15
 Nodes (14): bt(), de(), dt(), ge(), e(), it(), e(), r() (+6 more)
 
@@ -682,8 +702,8 @@ Cohesion: 0.25
 Nodes (11): e(), a(), d(), i(), l(), n(), o(), s() (+3 more)
 
 ### Community 92 - "nn"
-Cohesion: 0.23
-Nodes (16): ct(), dt(), et(), gt(), ht(), lt(), mn(), nn() (+8 more)
+Cohesion: 0.26
+Nodes (15): ct(), dt(), gt(), ht(), lt(), mn(), nn(), on() (+7 more)
 
 ### Community 93 - "fetch.min.js"
 Cohesion: 0.26
@@ -702,8 +722,8 @@ Cohesion: 0.33
 Nodes (12): a(), c(), i(), l(), m(), n(), o(), p() (+4 more)
 
 ### Community 97 - "ancestor"
-Cohesion: 0.27
-Nodes (4): ancestor(), listDescendant(), remove(), Table()
+Cohesion: 0.18
+Nodes (6): ancestor(), isElement(), remove(), removeWhile(), Style(), Table()
 
 ### Community 98 - "t"
 Cohesion: 0.46
@@ -713,33 +733,33 @@ Nodes (12): a(), c(), d(), h(), i(), l(), n(), o() (+4 more)
 Cohesion: 0.27
 Nodes (10): a(), c(), d(), h(), i(), l(), n(), o() (+2 more)
 
-### Community 100 - "gps.js"
-Cohesion: 0.15
-Nodes (15): deliveryGuysLocations(), setDeliveryGuyGpsLocation(), { DeliveryGuyDetail }, getDeliveryGps(), { getDistance }, getLivePosition(), { getRedis }, GPS_MIN_DISTANCE_KM (+7 more)
-
 ### Community 101 - "store-owner.js"
-Cohesion: 0.10
-Nodes (13): NEW_ORDER_STATUSES, StoreOwnerAddonsPage, StoreOwnerCategoriesPage, StoreOwnerCouponsPage, StoreOwnerDashboardPage, StoreOwnerEarningsPage, StoreOwnerHistoryPage, StoreOwnerLoginPage (+5 more)
+Cohesion: 0.09
+Nodes (14): NEW_ORDER_STATUSES, StoreOwnerAddonsPage, StoreOwnerCategoriesPage, StoreOwnerCouponsPage, StoreOwnerDashboardPage, StoreOwnerEarningsPage, StoreOwnerHistoryPage, StoreOwnerLoginPage (+6 more)
 
 ### Community 102 - "spin.min.js"
 Cohesion: 0.35
 Nodes (10): a(), u(), a(), e(), i(), n(), o(), r() (+2 more)
 
+### Community 104 - "AddressPickerResult"
+Cohesion: 0.17
+Nodes (4): AddressPickerResult(), AP, assert, test
+
 ### Community 105 - "n"
 Cohesion: 0.20
 Nodes (11): dt(), fe(), gt(), ht(), mt(), n(), un(), vt() (+3 more)
 
-### Community 106 - "jt"
-Cohesion: 0.18
-Nodes (12): an(), b(), bn(), ei(), g(), it(), jt(), p() (+4 more)
+### Community 106 - "t"
+Cohesion: 0.12
+Nodes (26): at(), be(), d(), E(), ee(), et(), ft(), i() (+18 more)
 
 ### Community 107 - "hi"
 Cohesion: 0.25
 Nodes (11): an(), ct(), ft(), gt(), hi(), mn(), on(), pt() (+3 more)
 
-### Community 108 - "package.json"
-Cohesion: 0.05
-Nodes (67): { createApp }, ready, { sequelize }, bull, compression, connect-redis, cors, express (+59 more)
+### Community 108 - "src/app.js"
+Cohesion: 0.09
+Nodes (33): { createApp }, ready, { sequelize }, compression, cors, helmet, { createApp, shutdown }, gracefulStop() (+25 more)
 
 ### Community 109 - "pbckcode/README.md"
 Cohesion: 0.18
@@ -758,7 +778,7 @@ Cohesion: 0.20
 Nodes (4): A(), C(), h, x()
 
 ### Community 113 - "select.min.js"
-Cohesion: 0.27
+Cohesion: 0.24
 Nodes (6): j(), o(), r(), u(), x(), z()
 
 ### Community 114 - "fr"
@@ -770,8 +790,8 @@ Cohesion: 0.27
 Nodes (6): c(), d(), i(), n(), o(), u()
 
 ### Community 116 - "Re"
-Cohesion: 0.33
-Nodes (9): s(), ce(), Ie(), m(), me(), Re(), ve(), xe() (+1 more)
+Cohesion: 0.29
+Nodes (10): i(), s(), ce(), Ie(), m(), me(), Re(), ve() (+2 more)
 
 ### Community 117 - "ext-language_tools.js"
 Cohesion: 0.31
@@ -790,12 +810,12 @@ Cohesion: 0.22
 Nodes (3): c(), d(), g()
 
 ### Community 121 - "e"
-Cohesion: 0.21
-Nodes (10): me(), n(), ot(), zn(), e(), n(), o(), r() (+2 more)
+Cohesion: 0.29
+Nodes (7): me(), e(), n(), o(), r(), s(), t()
 
 ### Community 122 - "oe"
-Cohesion: 0.24
-Nodes (12): i(), l(), n(), r(), be(), ge(), ne(), oe() (+4 more)
+Cohesion: 0.31
+Nodes (9): l(), n(), r(), ge(), ne(), oe(), t(), a() (+1 more)
 
 ### Community 123 - "worker-json.js"
 Cohesion: 0.25
@@ -817,17 +837,17 @@ Nodes (4): bind(), Events(), parse(), unbind()
 Cohesion: 0.28
 Nodes (9): b(), et(), gn(), k(), it(), nt(), qe(), tt() (+1 more)
 
-### Community 129 - "storeReviews.test.js"
-Cohesion: 0.17
-Nodes (12): storeReviews(), listStoreReviews(), { sequelize }, { storeAvgRating }, summarizeReviews(), storeAvgRating(), assert, { listStoreReviews, summarizeReviews } (+4 more)
+### Community 129 - "pushTokenCleanup.test.js"
+Cohesion: 0.09
+Nodes (10): clearTimeout(), setTimeout(), assert, fs, impl, path, query(), state (+2 more)
 
 ### Community 131 - "promise.min.js"
 Cohesion: 0.56
 Nodes (8): e(), f(), i(), n(), o(), r(), t(), u()
 
 ### Community 132 - "Te"
-Cohesion: 0.40
-Nodes (5): a(), Ee(), he(), se(), we()
+Cohesion: 0.32
+Nodes (8): a(), o(), be(), Ee(), he(), se(), Te(), we()
 
 ### Community 133 - "ext-emmet.js"
 Cohesion: 0.36
@@ -835,19 +855,19 @@ Nodes (4): a(), o(), t(), u()
 
 ### Community 136 - "mercadoPago.test.js"
 Cohesion: 0.05
-Nodes (13): assert, { cancelOrderWithRefund }, crypto, { handleWebhook }, mp, orderController, path, secretBox (+5 more)
+Nodes (15): assert, { cancelOrderWithRefund }, crypto, fakeRes(), { handleWebhook }, mp, orderController, path (+7 more)
 
 ### Community 137 - "moment/main.min.js"
 Cohesion: 0.43
 Nodes (6): d(), i(), l(), o(), r(), u()
 
-### Community 138 - "cropper.min.js"
-Cohesion: 0.16
-Nodes (16): dt(), e(), Et(), G(), ht(), it(), K(), kt() (+8 more)
+### Community 138 - "PricingTest.kt"
+Cohesion: 0.09
+Nodes (11): GeoLocation, AddressDto, Added, AddResult, Limit, OtherStore, resolveImageUrl(), siteBaseFromApi() (+3 more)
 
 ### Community 139 - "cPanel — Multitienda (5 apps en la misma cuenta)"
-Cohesion: 0.29
-Nodes (6): cPanel — Multitienda (5 apps en la misma cuenta), Licencia, Multitienda, PM2 en VPS (no cPanel), Reglas, ok()
+Cohesion: 0.25
+Nodes (7): cPanel — Multitienda (5 apps en la misma cuenta), Despliegue con cambios de base de datos, Licencia, Multitienda, PM2 en VPS (no cPanel), Reglas, ok()
 
 ### Community 140 - "dropzone.min.js"
 Cohesion: 0.39
@@ -870,16 +890,16 @@ Cohesion: 0.52
 Nodes (5): i(), n(), o(), r(), s()
 
 ### Community 146 - "ui/HomeScreen.kt"
-Cohesion: 0.04
-Nodes (43): App(), AppConfig, AppViewModel, AuthState, HomeTab, EARNINGS, HISTORY, ORDERS (+35 more)
+Cohesion: 0.06
+Nodes (33): App(), AppConfig, AuthFrame(), LoginScreen(), RegisterScreen(), SubmitButton(), Banner(), DeliveryTheme() (+25 more)
 
 ### Community 147 - "eventRiver.js"
 Cohesion: 0.57
 Nodes (6): a(), e(), r(), i(), n(), t()
 
 ### Community 148 - "app/js/app.js"
-Cohesion: 0.33
-Nodes (3): app, router, routes
+Cohesion: 0.22
+Nodes (5): app, close(), onKey(), router, routes
 
 ### Community 149 - "delivery.js"
 Cohesion: 0.33
@@ -927,7 +947,7 @@ Nodes (4): a(), i(), n(), t()
 
 ### Community 162 - "MultitiendaApi"
 Cohesion: 0.04
-Nodes (3): PlaceDto, MultitiendaApi, OpResult
+Nodes (4): PlaceDto, StoreSummary, MultitiendaApi, OpResult
 
 ### Community 163 - "c"
 Cohesion: 0.80
@@ -954,8 +974,8 @@ Cohesion: 0.70
 Nodes (4): a(), i(), n(), t()
 
 ### Community 175 - "components.js"
-Cohesion: 0.50
-Nodes (3): AppHeader, CartFloat, TabBar
+Cohesion: 0.40
+Nodes (4): AppHeader, CartFloat, OrderStatus, TabBar
 
 ### Community 191 - "ckeditor/README.md"
 Cohesion: 0.50
@@ -977,97 +997,105 @@ Nodes (3): l(), n(), u()
 Cohesion: 0.13
 Nodes (6): assert, controller, path, sequelize, state, test
 
-### Community 238 - "miscControllers.test.js"
-Cohesion: 0.13
-Nodes (6): assert, controller, path, sequelize, state, test
+### Community 238 - "AddressLocationTest"
+Cohesion: 0.23
+Nodes (4): isSameAddressInput(), isUsableCoordinate(), pinCoordinates(), AddressLocationTest
 
-### Community 1449 - "OrderDetailScreen.kt"
-Cohesion: 0.11
+### Community 1449 - "Format.kt"
+Cohesion: 0.10
 Nodes (16): agoText(), distanceKm(), fixed2(), formatDate(), formatMoney(), formatTime(), hhmm(), parseInstant() (+8 more)
 
-### Community 1450 - "imageUrl.test.js"
-Cohesion: 0.13
-Nodes (15): resolveSliderUrl(), sliderUrlFromForm(), storeSliderUrl(), assert, fs, path, { resolveSliderUrl }, { rewriteRootPathsInHtml } (+7 more)
+### Community 1450 - "ref_path"
+Cohesion: 0.06
+Nodes (24): content, file, fs, path, fs, p, path, s (+16 more)
 
 ### Community 1451 - "storeOwnerController.test.js"
 Cohesion: 0.12
 Nodes (8): assert, controller, links(), path, sequelize, state, test, user
 
-### Community 1452 - "helpers/chatRealtime.js"
-Cohesion: 0.31
-Nodes (9): firebase-admin, assignDeliveryAccess(), grantCustomerAccess(), issueToken(), orderRealtime, publishChatMessage(), run(), uidFor() (+1 more)
+### Community 1452 - "addressLocation.test.js"
+Cohesion: 0.16
+Nodes (19): axios, addressToCoordinates(), coordinatesToAddress(), cache, getGoogleKey(), readDbKey(), TTL(), autocomplete() (+11 more)
 
-### Community 1453 - "mailer.js"
-Cohesion: 0.29
-Nodes (9): nodemailer, escapeHtml, getTransporter(), isValidEmail(), nodemailer, otpMessage(), sendMail(), sendOtpMail() (+1 more)
+### Community 1453 - "p"
+Cohesion: 0.18
+Nodes (14): be(), e(), Ee(), ge(), He(), je(), Ka(), le() (+6 more)
 
-### Community 1454 - "AppState"
-Cohesion: 0.07
-Nodes (22): AppState, GeoLocation, Added, AddResult, CartAddon, CartLine, CartRules, CartState (+14 more)
+### Community 1454 - "CheckoutScreen.kt"
+Cohesion: 0.10
+Nodes (7): toMoney(), CouponEval, Fail, Ok, Pricing, CheckoutContent(), slotLabel()
 
 ### Community 1455 - "paymentSecrets.js"
-Cohesion: 0.10
-Nodes (26): deletePaymentMethod(), paymentMethods(), renderPaymentMethods(), saveMercadoPago(), togglePaymentMethod(), canActivate(), describeSecrets(), ensureGateway() (+18 more)
+Cohesion: 0.14
+Nodes (17): deletePaymentMethod(), togglePaymentMethod(), canActivate(), describeSecrets(), ensureGateway(), findGateway(), hint(), isReservedGatewayName() (+9 more)
 
 ### Community 1456 - "orderStates.test.js"
-Cohesion: 0.06
-Nodes (25): createLimiter(), { createLimiter }, crypto, evaluateOtp(), generateCode(), idLimiter, ipLimiter, issueOtp() (+17 more)
+Cohesion: 0.09
+Nodes (15): assert, { cancelOrderWithRefund }, { createLimiter }, { emitOrderEvent }, fakeTx(), otp, path, pushed (+7 more)
+
+### Community 1457 - "MultitiendaApi.kt"
+Cohesion: 0.14
+Nodes (7): AuthResult, CouponResult, EmailOrPhoneUsed, Fail, Ok, PlaceOrderResult, finishAuth()
 
 ### Community 1458 - "spectrum"
-Cohesion: 0.18
-Nodes (32): getOffset(), hideAll(), paletteTemplate(), spectrum(), addColorToSelectionPalette(), applyOptions(), clickout(), disable() (+24 more)
+Cohesion: 0.17
+Nodes (25): getOffset(), hideAll(), inputTypeColorSupport(), paletteTemplate(), spectrum(), applyOptions(), destroy(), dragStart() (+17 more)
 
-### Community 1459 - "userController.js"
+### Community 1459 - "sortable.min.js"
 Cohesion: 0.11
-Nodes (19): deliveryLogin(), login(), axios, bcrypt, buildUserResponse(), { generateToken }, getDefaultAddress(), login() (+11 more)
+Nodes (14): e(), n(), r(), t(), a(), d(), e(), f() (+6 more)
 
-### Community 1461 - ".failMessage"
-Cohesion: 0.11
-Nodes (8): Detail, DetailState, Home, ListState, Login, Notifications, Register, Screen
+### Community 1460 - "mercadoPago.js"
+Cohesion: 0.17
+Nodes (21): applyApprovedPayment(), assertReady(), buildManifest(), buildPreference(), createPreference(), crypto, formatTransaction(), getConfig() (+13 more)
+
+### Community 1461 - "worker-lua.js"
+Cohesion: 0.06
+Nodes (94): a(), B(), c(), e(), f(), C(), k(), L() (+86 more)
 
 ### Community 1462 - "DeliveryApi"
-Cohesion: 0.15
-Nodes (6): ApiResult, Ok, DeliveryApi, Raw, Rejected, Pendiente conocido
+Cohesion: 0.11
+Nodes (14): ApiResult, Fail, Kind, CONFLICT, FORBIDDEN, HTTP, INVALID, NETWORK (+6 more)
 
-### Community 1463 - "orderRules.js"
-Cohesion: 0.07
-Nodes (53): rejectPayout(), updatePayout(), adminId(), closeCash(), deliveryAccount(), findDeliveryGuy(), flashError(), payDeliveryEarnings() (+45 more)
+### Community 1463 - "settlements.js"
+Cohesion: 0.06
+Nodes (64): Despliegue con cambios de base de datos, dashboard(), rejectPayout(), updatePayout(), adminId(), closeCash(), deliveryAccount(), findDeliveryGuy() (+56 more)
 
-### Community 1464 - "businessTypes.test.js"
-Cohesion: 0.05
-Nodes (33): ejs, MAP, assert, bt, ejs, fs, path, sequelize (+25 more)
+### Community 1464 - "o"
+Cohesion: 0.38
+Nodes (4): b(), e(), n(), r()
 
 ### Community 1465 - "Screen"
 Cohesion: 0.09
 Nodes (21): Account, Addresses, Cart, Checkout, Favorites, ForgotPassword, Home, Location (+13 more)
 
-### Community 1466 - "RestaurantInfo"
-Cohesion: 0.18
-Nodes (8): FlexBool, flexDouble(), FlexDoubleN, FlexIntN, FlexStr, prim(), GpsPoint, RestaurantInfo
+### Community 1466 - "CartLine"
+Cohesion: 0.16
+Nodes (13): CartAddon, CartLine, CartRules, CartState, LineStatus, matchAvailability(), repriceLines(), unitPriceOf() (+5 more)
 
 ### Community 1467 - "firebaseConfig.test.js"
 Cohesion: 0.10
 Nodes (16): admin, assert, cache, cfg, CRED, ENV_CRED, failingSave(), fakeReq() (+8 more)
 
-### Community 1468 - "DeliveryApi.kt"
-Cohesion: 0.09
-Nodes (7): ApiClient, ApiException, asObject(), decode(), decodeOrNull(), errorMessage(), RawResponse
+### Community 1468 - "notifications.js"
+Cohesion: 0.13
+Nodes (21): assignDelivery(), assignOrderToDeliveryGuy(), reassignDelivery(), sendNotification(), acceptToDeliver(), deliveryRegister(), pickedupOrder(), saveFCMToken() (+13 more)
 
-### Community 1469 - "migrate.js"
-Cohesion: 0.10
-Nodes (22): columnExists(), columns, ES_TRANSLATION_SQL, indexes, indexExists(), run(), { sequelize }, tables (+14 more)
+### Community 1469 - "install.js"
+Cohesion: 0.11
+Nodes (21): columnExists(), columns, ES_TRANSLATION_SQL, indexes, indexExists(), run(), { sequelize }, tables (+13 more)
 
-### Community 1470 - "be"
-Cohesion: 0.17
-Nodes (15): _e(), be(), e(), Ee(), ge(), He(), je(), Ka() (+7 more)
+### Community 1470 - "restaurantMode.test.js"
+Cohesion: 0.15
+Nodes (7): assert, calls, ctrl, path, real, rq, test
 
-### Community 1471 - "scheduledOrders.js"
-Cohesion: 0.27
-Nodes (9): { emitOrderEvent }, isDue(), parseScheduledAt(), { QueryTypes }, releaseDueScheduledOrders(), { sequelize }, states, THROTTLE_MS (+1 more)
+### Community 1471 - "orderRealtime.test.js"
+Cohesion: 0.15
+Nodes (9): assert, firebaseConfig, order, path, query(), realtime, state, states (+1 more)
 
-### Community 1472 - "sliderSlides.test.js"
-Cohesion: 0.04
-Nodes (40): content, file, fs, path, fs, p, path, s (+32 more)
+### Community 1472 - "userController.js"
+Cohesion: 0.12
+Nodes (18): deliveryLogin(), login(), axios, bcrypt, buildUserResponse(), { generateToken }, getDefaultAddress(), { getDeliveryStats } (+10 more)
 
 ### Community 1473 - "adminUploadCsrf.test.js"
 Cohesion: 0.16
@@ -1077,81 +1105,89 @@ Nodes (9): cookie-parser, adminRouter, assert, cookieParser, express, fs, path, 
 Cohesion: 0.15
 Nodes (5): assert, controller, path, state, test
 
-### Community 1476 - "CheckoutContent"
-Cohesion: 0.24
-Nodes (7): toMoney(), CouponEval, Fail, Ok, Pricing, CheckoutContent(), slotLabel()
+### Community 1476 - "settlementsPart1.test.js"
+Cohesion: 0.07
+Nodes (21): ejs, assert, ejs, file, path, test, assert, ejs (+13 more)
 
 ### Community 1478 - "data/Models.kt"
-Cohesion: 0.22
-Nodes (28): FlexInt, Addon, AddonCategory, AppNotification, AvailabilityRow, BusinessType, ChatMessage, Coupon (+20 more)
+Cohesion: 0.20
+Nodes (31): FlexInt, Addon, AddonCategory, AppNotification, AvailabilityRow, BusinessType, ChatMessage, Coupon (+23 more)
 
 ### Community 1479 - "wa"
-Cohesion: 0.17
-Nodes (29): b(), c(), Ca(), d(), f(), fa(), g(), s() (+21 more)
+Cohesion: 0.28
+Nodes (19): b(), c(), d(), fa(), g(), s(), ga(), h() (+11 more)
 
-### Community 1480 - "mercadoPagoController.js"
-Cohesion: 0.60
-Nodes (4): handleWebhook(), mp, notificationData(), webhook()
+### Community 1480 - "rateLimit.js"
+Cohesion: 0.12
+Nodes (15): AUTH_MAX, authMap, authRateLimit(), checkAuthRate(), checkOtpRate(), checkRate(), { getRedis }, memoryMap (+7 more)
 
-### Community 1481 - "be"
-Cohesion: 0.29
-Nodes (10): be(), ce(), de(), fe(), ke(), Pe(), T(), Te() (+2 more)
+### Community 1481 - "closedStores.test.js"
+Cohesion: 0.12
+Nodes (9): assert, base, ctrl, path, rows, rq, sequelize, stored (+1 more)
 
 ### Community 1482 - "GeoPoint"
 Cohesion: 0.09
 Nodes (9): DeliveryApplication, Session, KeyValueStore, MapApp, GOOGLE_MAPS, WAZE, PlatformServices, AppContainer (+1 more)
 
 ### Community 1483 - "Order"
-Cohesion: 0.13
-Nodes (21): LenientDouble, LenientInt, LenientString, AddonLine, AppNotification, AppSettings, Balance, BalanceResponse (+13 more)
+Cohesion: 0.17
+Nodes (17): LenientDouble, LenientInt, LenientString, AddonLine, AppNotification, Balance, BalanceResponse, CashClosing (+9 more)
 
-### Community 1484 - "OrderFlow"
-Cohesion: 0.12
-Nodes (9): Board, GpsThrottle, OrderAction, ACCEPT, DELIVER, PICKUP, OrderFlow, OrderStatus (+1 more)
+### Community 1484 - "addressLocation.test.js"
+Cohesion: 0.11
+Nodes (11): assert, axios, controller, created, db, googleKey, path, places (+3 more)
+
+### Community 1485 - "DeliveryApi.kt"
+Cohesion: 0.08
+Nodes (7): ApiClient, ApiException, asObject(), decode(), decodeOrNull(), errorMessage(), RawResponse
 
 ### Community 1486 - "firebaseConfig.js"
-Cohesion: 0.09
-Nodes (24): checkInput(), crypto, decodeCredential(), describeStored(), envCredential(), fingerprintOf(), fs, getConfig() (+16 more)
+Cohesion: 0.18
+Nodes (15): checkInput(), crypto, decodeCredential(), describeStored(), envCredential(), fingerprintOf(), fs, getConfig() (+7 more)
+
+### Community 1487 - "ref_node_assert"
+Cohesion: 0.06
+Nodes (22): assert, base, settlements, test, assert, modelsFile, path, REQUIRED_COLUMNS (+14 more)
 
 ### Community 1488 - "routeAuthorization.test.js"
 Cohesion: 0.15
 Nodes (9): adminRouter, apiRouter, assert, calls, dispatch(), fakeRes(), path, realMisc (+1 more)
 
-### Community 1489 - "mercadoPago.js"
-Cohesion: 0.17
-Nodes (21): applyApprovedPayment(), assertReady(), buildManifest(), buildPreference(), createPreference(), crypto, formatTransaction(), getConfig() (+13 more)
-
-### Community 1491 - "worker-html.js"
+### Community 1489 - "notificationWorker.js"
 Cohesion: 0.19
-Nodes (48): a(), at(), b(), bt(), c(), ct(), d(), dt() (+40 more)
+Nodes (16): bull, ioredis, closeRedis(), createRedisClient(), initRedis(), isRedisAvailable(), attachProcessor(), closeQueue() (+8 more)
 
-### Community 1492 - "S"
-Cohesion: 0.28
-Nodes (9): Ca(), F(), J(), Ja(), ka(), N(), S(), Z() (+1 more)
+### Community 1491 - "deliveryReviews.test.js"
+Cohesion: 0.14
+Nodes (10): assert, { getDeliveryStats, listDeliveryReviews }, gpsUser, misc, models, path, sequelize, state (+2 more)
 
-### Community 1494 - "mode-jsoniq.js"
-Cohesion: 0.39
-Nodes (10): a(), c(), d(), f(), h(), l(), o(), r() (+2 more)
+### Community 1492 - "imageUrl.test.js"
+Cohesion: 0.14
+Nodes (15): resolveSliderUrl(), sliderUrlFromForm(), storeSliderUrl(), assert, fs, path, { resolveSliderUrl }, { rewriteRootPathsInHtml } (+7 more)
 
-### Community 1495 - "move"
-Cohesion: 0.36
-Nodes (9): nextOrderAlert(), StoreOrderAlerts, CKEditor 4.3, draggable(), move(), prevent(), start(), stop() (+1 more)
+### Community 1494 - "otp.js"
+Cohesion: 0.17
+Nodes (10): createLimiter(), { createLimiter }, crypto, evaluateOtp(), generateCode(), idLimiter, ipLimiter, issueOtp() (+2 more)
+
+### Community 1495 - "initialize"
+Cohesion: 0.20
+Nodes (19): nextOrderAlert(), StoreOrderAlerts, CKEditor 4.3, draggable(), move(), prevent(), start(), stop() (+11 more)
 
 ### Community 1497 - "LocationResult"
-Cohesion: 0.17
-Nodes (8): Found, KeyValueStore, LocationResult, PermissionDenied, PlatformBackHandler(), PlatformServices, ServicesOff, Unavailable
+Cohesion: 0.16
+Nodes (9): AddressMap(), Found, KeyValueStore, LocationResult, PermissionDenied, PlatformBackHandler(), PlatformServices, ServicesOff (+1 more)
 
-### Community 1498 - "storeHours.js"
-Cohesion: 0.38
-Nodes (11): availableDays(), closedMessage(), DAYS, fmt(), isValidSlot(), limaDate(), nextTransition(), parseSchedule() (+3 more)
+### Community 1499 - "miscControllers.test.js"
+Cohesion: 0.13
+Nodes (6): assert, controller, path, sequelize, state, test
 
-### Community 1499 - "ref_node_assert"
-Cohesion: 0.04
-Nodes (32): admin, assert, calls, file, path, rules, sequelize, test (+24 more)
+### Community 1500 - "sliderAdmin.test.js"
+Cohesion: 0.15
+Nodes (8): admin, assert, db, fs, os, path, sequelize, test
 
-### Community 1500 - "AuthResult"
-Cohesion: 0.22
-Nodes (7): AuthResult, CouponResult, EmailOrPhoneUsed, Fail, Ok, PlaceOrderResult, finishAuth()
+### Community 1501 - "addressPin.js"
+Cohesion: 0.31
+Nodes (5): isCurrentResult(), isSameAddressInput(), isUsableCoordinate(), pinCoordinates(), sameCoords()
 
 ### Community 1502 - "orderDetail.test.js"
 Cohesion: 0.16
@@ -1161,13 +1197,13 @@ Nodes (12): buildStoreOrderExtras(), GPS_STATUSES, num(), parseLocation(), STORE
 Cohesion: 0.04
 Nodes (43): jsonwebtoken, chatRealtimeToken(), getUserRoles(), jwt, jwtAuth, jwtAuthPermitirInactivo, optionalAuth(), { QueryTypes } (+35 more)
 
-### Community 1504 - "authController.js"
-Cohesion: 0.22
-Nodes (5): bcryptjs, createUser(), updateUser(), bcrypt, { sequelize }
+### Community 1504 - "storeHours.js"
+Cohesion: 0.38
+Nodes (11): availableDays(), closedMessage(), DAYS, fmt(), isValidSlot(), limaDate(), nextTransition(), parseSchedule() (+3 more)
 
 ### Community 1505 - "Multitienda Cliente (Kotlin Multiplatform + Compose Multiplatform)"
-Cohesion: 0.33
-Nodes (4): Compilar, Estructura, Multitienda Cliente (Kotlin Multiplatform + Compose Multiplatform), Pendiente
+Cohesion: 0.25
+Nodes (5): Compilar, Estructura, Multitienda Cliente (Kotlin Multiplatform + Compose Multiplatform), Pendiente, data()
 
 ### Community 1506 - "mercadoPagoAdmin.test.js"
 Cohesion: 0.20
@@ -1181,41 +1217,81 @@ Nodes (7): admin, assert, lastUpdate(), path, sequelize, state, test
 Cohesion: 0.33
 Nodes (5): Añadir iOS, Comandos, Configuración, Estructura, Multitienda Delivery (repartidor) — Kotlin Multiplatform
 
-### Community 1519 - "Kind"
-Cohesion: 0.25
-Nodes (8): Fail, Kind, CONFLICT, FORBIDDEN, HTTP, INVALID, NETWORK, UNAUTHORIZED
+### Community 1511 - "businessTypes.test.js"
+Cohesion: 0.07
+Nodes (19): MAP, assert, bt, ejs, fs, path, sequelize, state (+11 more)
 
-### Community 1523 - "la"
+### Community 1513 - "helpers/chatRealtime.js"
+Cohesion: 0.31
+Nodes (9): firebase-admin, assignDeliveryAccess(), grantCustomerAccess(), issueToken(), orderRealtime, publishChatMessage(), run(), uidFor() (+1 more)
+
+### Community 1519 - "restaurantQueries.js"
+Cohesion: 0.14
+Nodes (20): stores(), cache, checkOperation(), compareByRating(), { DEFAULT_BUSINESS_TYPE_LABEL }, formatAvgRating(), getAvgRatingForRestaurant(), { getDistance } (+12 more)
+
+### Community 1522 - "ct"
+Cohesion: 0.62
+Nodes (7): Ae(), ct(), Ee(), Ge(), Ie(), tn(), Ve()
+
+### Community 1525 - "RestaurantInfo"
+Cohesion: 0.18
+Nodes (8): FlexBool, flexDouble(), FlexDoubleN, FlexIntN, FlexStr, prim(), GpsPoint, RestaurantInfo
+
+### Community 1526 - "sliderCategoryView.test.js"
+Cohesion: 0.18
+Nodes (9): assert, categories, common, ejs, esc, path, sliders, test (+1 more)
+
+### Community 1527 - "adminCoupon.test.js"
+Cohesion: 0.18
+Nodes (8): admin, assert, calls, file, path, rules, sequelize, test
+
+### Community 1528 - "tanda4.test.js"
+Cohesion: 0.06
+Nodes (23): nodemailer, escapeHtml, getTransporter(), isValidEmail(), nodemailer, otpMessage(), sendMail(), sendOtpMail() (+15 more)
+
+### Community 1532 - "mercadoPagoController.js"
+Cohesion: 0.60
+Nodes (4): handleWebhook(), mp, notificationData(), webhook()
+
+### Community 1535 - "lockAll"
+Cohesion: 0.67
+Nodes (3): lock(), lockAll(), skip()
+
+### Community 1537 - "scripts"
+Cohesion: 0.22
+Nodes (9): scripts, dev, install:cpanel, install:full, start, start:cpanel, start:pm2, start:worker (+1 more)
+
+### Community 1539 - "la"
 Cohesion: 0.43
 Nodes (8): at(), Ce(), ie(), la(), Ne(), Re(), Te(), ua()
 
-### Community 1525 - "c3.min.js"
-Cohesion: 0.38
-Nodes (4): b(), e(), n(), r()
+### Community 1540 - "secretBox.js"
+Cohesion: 0.46
+Nodes (6): crypto, decrypt(), encrypt(), getKey(), isConfigured(), SecretBoxError
 
-### Community 1527 - "AddressDto"
-Cohesion: 0.25
-Nodes (4): AddressDto, ScheduleDay, ScheduleSlots, CheckoutData
+### Community 1542 - "Multitienda - plan del video"
+Cohesion: 0.29
+Nodes (6): Datos ficticios (sustituyen cualquier dato real), Identidad visual (del proyecto), Multitienda - plan del video, Poster, Sonido, Storyboard (20.0 s)
 
 ## Knowledge Gaps
 - **33 isolated node(s):** `Search`, `Store`, `Wallet`, `PermissionDenied`, `ServicesOff` (+28 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3269 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3371 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **1313 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `deliverOrder()` connect `miscControllers.js` to `storeOwnerController.js`, `orderRules.js`?**
-  _High betweenness centrality (0.208) - this node is a cross-community bridge._
+- **Why does `AddressPicker()` connect `AddressPicker` to `AddressPickerResult`?**
+  _High betweenness centrality (0.128) - this node is a cross-community bridge._
 - **What connects `Search`, `Store`, `Wallet` to the rest of the system?**
   _33 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `plupload.full.min.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.056767676767676765 - nodes in this community are weakly interconnected._
-- **Why does `cPanel — Multitienda (5 apps en la misma cuenta)` connect `cPanel — Multitienda (5 apps en la misma cuenta)` to `miscControllers.js`?**
-  _High betweenness centrality (0.206) - this node is a cross-community bridge._
+  _Cohesion score 0.09033691225472047 - nodes in this community are weakly interconnected._
+- **Why does `CKEditor 4.0.1` connect `AddressPicker` to `CHANGES.md`?**
+  _High betweenness centrality (0.128) - this node is a cross-community bridge._
 - **Should `ckeditor.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.10020590253946465 - nodes in this community are weakly interconnected._
-- **Why does `Despliegue con cambios de base de datos` connect `miscControllers.js` to `cPanel — Multitienda (5 apps en la misma cuenta)`?**
-  _High betweenness centrality (0.206) - this node is a cross-community bridge._
+  _Cohesion score 0.09854423292273236 - nodes in this community are weakly interconnected._
+- **Why does `setTimeout()` connect `pushTokenCleanup.test.js` to `customerPush.test.js`, `pdfmake.min.js`?**
+  _High betweenness centrality (0.115) - this node is a cross-community bridge._
 - **Should `miscControllers.js` be split into smaller, more focused modules?**
   _Cohesion score 0.038630377524143986 - nodes in this community are weakly interconnected._

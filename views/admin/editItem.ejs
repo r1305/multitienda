@@ -26,7 +26,7 @@ if (typeof item !== 'undefined' && item) {
           <div class="col-md-6">
             <div class="form-group"><label>Price *</label><input type="number" step="0.01" name="price" class="form-control" value="${esc(item.price)}" required></div>
             <div class="form-group"><label>Old Price</label><input type="number" step="0.01" name="old_price" class="form-control" value="${esc(item.old_price || 0)}"></div>
-            <div class="form-group"><label>Image</label><input type="file" name="image" class="form-control-file" accept="image/*">${item.image ? `<img src="${esc(item.image)}" width="100" class="mt-2">` : ''}</div>
+            <div class="form-group"><label>Image (tamaño sugerido: 600 × 600 px)</label><input type="file" name="image" class="form-control-file" accept="image/*">${item.image ? `<img src="${esc(item.image)}" width="100" class="mt-2">` : ''}</div>
             <div class="form-check mb-2"><input type="checkbox" class="form-check-input" name="is_recommended" value="true" ${esc(item.is_recommended ? 'checked' : '')}><label class="form-check-label">Recommended</label></div>
             <div class="form-check mb-2"><input type="checkbox" class="form-check-input" name="is_popular" value="true" ${esc(item.is_popular ? 'checked' : '')}><label class="form-check-label">Popular</label></div>
             <div class="form-check mb-2"><input type="checkbox" class="form-check-input" name="is_new" value="true" ${esc(item.is_new ? 'checked' : '')}><label class="form-check-label">New</label></div>

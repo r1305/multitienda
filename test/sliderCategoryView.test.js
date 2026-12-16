@@ -55,3 +55,15 @@ test('sliders: un slider es una imagen con destino; sin formulario de slides y c
   assert.ok(!html.includes('Slides heredados'));
   assert.ok(!html.includes('/slide/'));
 });
+
+test('inicio web: los sliders se ubican por position_id y toman el tamaño de size', () => {
+  const fs = require('fs');
+  const vm = require('vm');
+  const src = fs.readFileSync(path.join(__dirname, '../public/app/js/pages.js'), 'utf8');
+  const ctx = { window: {}, localStorage: { getItem: () => null } };
+  vm.createContext(ctx);
+  assert.throws(() => vm.runInContext(src, ctx), /is not defined/);
+  assert.deepStrictEqual([0, 1, 2, '1', '2', null, undefined, 7].map((p) => ctx.sliderPosition({ position_id: p })), [0, 1, 2, 1, 2, 0, 0, 0]);
+  assert.deepStrictEqual(['0', '1', '2', 1, 2, null].map((z) => ctx.sliderSizeClass({ size: z })), ['', 'is-small', 'is-large', 'is-small', 'is-large', '']);
+  for (const pos of [0, 1, 2]) assert.match(src, new RegExp(`<promo-slider-row :items="slidersAt\\(${pos}\\)"`));
+});

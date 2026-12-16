@@ -1,4 +1,16 @@
 // ==================== 1. HOME ====================
+// promo_sliders.position_id: 0 Main (arriba), 1 Top (antes de la lista), 2 Bottom (después). size: 0 Default, 1 Small, 2 Large.
+function sliderPosition(s) { const p = Number(s && s.position_id); return p === 1 || p === 2 ? p : 0; }
+function sliderSizeClass(s) { const z = Number(s && s.size); return z === 1 ? 'is-small' : (z === 2 ? 'is-large' : ''); }
+
+const PromoSliderRow = {
+  props: { items: { type: Array, default: () => [] } },
+  emits: ['open'],
+  setup() { return { Store }; },
+  methods: { sliderSizeClass },
+  template: `<div v-if="items.length" class="slider"><div v-for="(s, i) in items" :key="'sl' + i" class="slider-item" :class="[sliderSizeClass(s), {'is-link': s.url}]" @click="$emit('open', s)"><img :src="Store.imageUrl(s.image)" :alt="s.name || ''"></div></div>`
+};
+
 const HomePage = {
   template: `
     <div class="page">
@@ -11,9 +23,7 @@ const HomePage = {
           <button class="btn-primary btn-inline" @click="$router.push('/location')"><i class="fas fa-map-marker-alt"></i> Seleccionar ubicación</button>
         </div>
         <template v-else>
-          <div v-if="sliders.length" class="slider">
-            <div v-for="(s, i) in sliders" :key="'sl' + i" class="slider-item" :class="{'is-link': s.url}" @click="openSlider(s)"><img :src="Store.imageUrl(s.image)" :alt="s.name || ''"></div>
-          </div>
+          <promo-slider-row :items="slidersAt(0)" @open="openSlider"></promo-slider-row>
           <div class="delivery-toggle">
             <button :class="{active: mode==='delivery'}" @click="setMode('delivery')">Delivery</button>
             <button :class="{active: mode==='pickup'}" @click="setMode('pickup')">Recoger</button>
@@ -22,6 +32,7 @@ const HomePage = {
             <button class="chip" :class="{active: !businessTypeId}" @click="selectBusinessType(null)">Todos</button>
             <button v-for="t in businessTypes" :key="t.id" class="chip" :class="{active: businessTypeId === t.id}" @click="selectBusinessType(t.id)">{{t.name}}</button>
           </div>
+          <promo-slider-row :items="slidersAt(1)" @open="openSlider"></promo-slider-row>
           <div class="section-title" v-if="stores.length">{{stores.length}} {{stores.length === 1 ? 'comercio' : 'comercios'}}</div>
           <div class="pad-x">
             <div v-for="s in sortedStores" :key="s.id" class="store-card" :class="{'store-closed':!s.is_active}">
@@ -43,6 +54,7 @@ const HomePage = {
               </button>
             </div>
           </div>
+          <promo-slider-row :items="slidersAt(2)" @open="openSlider"></promo-slider-row>
           <div v-if="!stores.length && !loading" class="empty-state">
             <div class="empty-title">Aún no hay comercios en tu zona</div>
             <p>Prueba con otra dirección o cambia entre delivery y recoger.</p>
@@ -52,7 +64,7 @@ const HomePage = {
       </template>
       <cart-float></cart-float>
     </div>`,
-  components: { AppHeader, CartFloat },
+  components: { AppHeader, CartFloat, PromoSliderRow },
   data() { return { loading: false, stores: [], sliders: [], businessTypes: [], businessTypeId: null, mode: appDeliveryMode(), favorites: JSON.parse(localStorage.getItem('appFavorites') || '[]') }; },
   setup() { return { Store }; },
   computed: {
@@ -67,6 +79,7 @@ const HomePage = {
   },
   async mounted() { if (Store.location) { await this.loadBusinessTypes(); await this.loadStores(); await this.loadSliders(); } },
   methods: {
+    slidersAt(pos) { return this.sliders.filter((s) => sliderPosition(s) === pos); },
     async loadSliders() {
       try { const res = await API.getPromoSliders(Store.location.lat, Store.location.lng); this.sliders = Array.isArray(res) ? res.filter(s => s.image) : []; } catch(e) {}
     },
@@ -755,7 +768,7 @@ const CheckoutPage = {
               <div v-if="gw.phone_number" class="option-extra"><span>Cel: <span class="mono">{{gw.phone_number}}</span></span><button type="button" class="btn-link small" @click.stop="copyText(gw.phone_number)"><i class="fas fa-copy"></i> Copiar</button></div>
             </template>
           </div>
-          <div v-if="walletBalance > 0" class="option" :class="{'is-selected': method === 'WALLET'}" role="radio" :aria-checked="method === 'WALLET'" tabindex="0" @click="method = 'WALLET'" @keyup.enter="method = 'WALLET'">
+          <div v-if="walletCoversAll" class="option" :class="{'is-selected': method === 'WALLET'}" role="radio" :aria-checked="method === 'WALLET'" tabindex="0" @click="method = 'WALLET'" @keyup.enter="method = 'WALLET'">
             <i class="fas fa-wallet"></i>
             <span class="grow li-title">Billetera (saldo {{Store.formatPrice(walletBalance)}})</span>
             <i v-if="method === 'WALLET'" class="fas fa-check-circle is-on"></i>
@@ -765,11 +778,13 @@ const CheckoutPage = {
             <span class="grow li-title">Pago en efectivo</span>
             <i v-if="method === 'COD'" class="fas fa-check-circle is-on"></i>
           </div>
+          <label v-if="walletBalance > 0 && !walletCoversAll" class="row sched-toggle mt-12"><input type="checkbox" v-model="useWallet"> Usar mi saldo de billetera ({{Store.formatPrice(walletBalance)}}) y pagar el resto con el método elegido</label>
         </div>
         <div v-if="copied" role="status" class="coupon-msg ok center">Copiado</div>
         <div class="bill">
           <div v-if="discount > 0" class="bill-row"><span>Cupón {{Store.appliedCoupon ? Store.appliedCoupon.code : ''}}</span><span class="neg">-{{Store.formatPrice(discount)}}</span></div>
-          <div class="bill-row total"><span>Total a pagar</span><span>{{Store.formatPrice(total)}}</span></div>
+          <div v-if="walletUsed > 0" class="bill-row"><span>Saldo de billetera</span><span class="neg">-{{Store.formatPrice(walletUsed)}}</span></div>
+          <div class="bill-row total"><span>Total a pagar</span><span>{{Store.formatPrice(total - walletUsed)}}</span></div>
           <div v-if="error" role="alert" class="notice notice-danger mt-16 mb-0">{{error}}</div>
           <button class="btn-primary mt-16" :disabled="belowMin" @click="pay(method)">Confirmar pedido</button>
         </div>
@@ -777,9 +792,12 @@ const CheckoutPage = {
     </div>`,
   components: { AppHeader },
   setup() { return { Store }; },
-  data() { return { gateways: [], walletBalance: 0, processing: false, error: '', deliveryCharge: 0, restaurantCharge: 0, addresses: [], selectedAddress: null, isScheduled: false, scheduleDate: '', scheduleTime: '', scheduleDays: [], storeIsSchedulable: false, storeDeliveryType: null, storeAddress: '', minOrder: 0, copied: false, discount: 0, couponMsg: '', method: 'COD' }; },
+  data() { return { gateways: [], walletBalance: 0, processing: false, error: '', deliveryCharge: 0, restaurantCharge: 0, addresses: [], selectedAddress: null, isScheduled: false, scheduleDate: '', scheduleTime: '', scheduleDays: [], storeIsSchedulable: false, storeDeliveryType: null, storeAddress: '', minOrder: 0, copied: false, discount: 0, couponMsg: '', method: 'COD', useWallet: false }; },
   computed: {
     deliveryType() { return checkoutDeliveryType(appDeliveryMode(), this.storeDeliveryType); },
+    walletCoversAll() { return this.walletBalance > 0 && this.walletBalance >= this.total; },
+    partialWallet() { return this.useWallet && this.method !== 'WALLET' && this.walletBalance > 0 && !this.walletCoversAll; },
+    walletUsed() { return this.partialWallet ? Math.min(this.walletBalance, this.total) : 0; },
     belowMin() { return this.minOrder > 0 && Store.cartTotal < this.minOrder; },
     total() { return Math.max(0, Store.cartTotal - this.discount + (this.deliveryType === 2 ? 0 : this.deliveryCharge) + this.restaurantCharge); },
     daySlots() { const d = this.scheduleDays.find(x => x.date === this.scheduleDate); return d ? d.slots : []; }
@@ -837,7 +855,7 @@ const CheckoutPage = {
           order: Store.cart.map(i => ({ id: i.id, quantity: i.quantity, restaurant_id: i.restaurant_id, name: i.name, price: i.addonTotal || i.price, selectedaddons: (i.selectedaddons || []).map(a => ({ addon_id: a.id, addon_name: a.name, addon_category_name: a.addon_category_name || '', price: a.price })) })),
           location: loc,
           total: { totalPrice: Store.cartTotal }, method, payment_token: '',
-          delivery_type: this.deliveryType, partial_wallet: false, dis: 0, pending_payment: false,
+          delivery_type: this.deliveryType, partial_wallet: this.partialWallet, dis: 0, pending_payment: false,
           tipAmount: null, cash_change_amount: null, order_comment: '', coupon: Store.appliedCoupon,
           schedule_date: this.isScheduled ? this.scheduleDate : null,
           schedule_slot: this.isScheduled ? this.scheduleTime : null
@@ -942,6 +960,17 @@ const OrderDetailPage = {
           </div>
         </div>
         <div v-if="canRate" class="pad"><button class="btn-primary" @click="$router.push('/rate/'+order.id)">Calificar pedido</button></div>
+        <div v-if="order.rating" class="pad-x">
+          <div class="info-box">
+            <div class="info-label">Tu calificación del comercio</div>
+            <div class="info-value rated-stars" :aria-label="Number(order.rating.rating_store) + ' de 5 estrellas'"><i v-for="s in 5" :key="'rs'+s" class="fas fa-star" :class="{on: s <= Number(order.rating.rating_store)}" aria-hidden="true"></i></div>
+            <div v-if="order.rating.review_store" class="info-value mt-8">{{order.rating.review_store}}</div>
+          </div>
+          <div v-if="order.rating.reply" class="info-box">
+            <div class="info-label"><i class="fas fa-reply" aria-hidden="true"></i> Respuesta de {{order.restaurant ? order.restaurant.name : 'la tienda'}}</div>
+            <div class="info-value">{{order.rating.reply}}</div>
+          </div>
+        </div>
         <div v-if="isRunning && (pushState === 'default' || pushMsg)" class="pad-x mb-16">
           <div class="notice notice-info notice-action mb-0">
             <span class="grow">{{ pushMsg || 'Activa las notificaciones para enterarte cuando un repartidor tome tu pedido y cuando te escriba.' }}</span>
@@ -970,7 +999,7 @@ const OrderDetailPage = {
     isRunning() { return this.order && [1,2,3,4,7,8,12,13].includes(this.order.orderstatus_id); },
     canCancel() { return this.order && [1,10].includes(this.order.orderstatus_id); },
     showPin() { return this.isRunning && !!this.order.delivery_pin && this.order.delivery_type != 2 && String(Store.settings.enableDeliveryPin) === 'true'; },
-    canRate() { return this.order && this.order.orderstatus_id === 5; }
+    canRate() { return this.order && this.order.orderstatus_id === 5 && !this.order.rating; }
   },
   async mounted() {
     await this.loadOrder();
@@ -1394,7 +1423,9 @@ const RateOrderPage = {
   template: `
     <div class="page">
       <app-header title="Calificar pedido" :back="true"></app-header>
-      <div class="form-pad center">
+      <div v-if="loading" class="loading"><div class="spinner"></div></div>
+      <div v-else-if="!ratable" class="empty-state"><div class="empty-title">Este pedido ya fue calificado o aún no se puede calificar</div><p>Puedes ver tu calificación y la respuesta del comercio en el detalle del pedido.</p><button class="btn-primary btn-inline" @click="$router.push('/orders')">Ver mis pedidos</button></div>
+      <div v-else class="form-pad center">
         <div class="auth-title mb-16">¿Cómo fue tu experiencia?</div>
         <div class="rate-block">
           <div class="li-sub mb-8">Comercio</div>
@@ -1410,20 +1441,29 @@ const RateOrderPage = {
         </div>
         <textarea v-model="comment" placeholder="Comentario (opcional)" aria-label="Comentario" class="input mb-16"></textarea>
         <div v-if="success" role="status" class="notice notice-ok">Gracias por tu calificación</div>
+        <div v-if="error" role="alert" class="notice notice-danger">{{error}}</div>
         <button class="btn-primary" @click="submit" :disabled="submitting || success">{{submitting ? 'Enviando' : 'Enviar calificación'}}</button>
       </div>
     </div>`,
   components: { AppHeader },
-  data() { return { storeRating: 0, deliveryRating: 0, comment: '', submitting: false, success: false }; },
+  data() { return { storeRating: 0, deliveryRating: 0, comment: '', submitting: false, success: false, error: '', loading: true, ratable: false }; },
+  async mounted() {
+    try { this.ratable = !!(Store.isLoggedIn && await API.getRatableOrder(Store.user.auth_token, this.$route.params.id)); } catch(e) { this.ratable = false; }
+    this.loading = false;
+  },
+  beforeUnmount() { if (this._doneTimer) clearTimeout(this._doneTimer); },
   methods: {
     async submit() {
       if (!this.storeRating) return;
-      this.submitting = true;
+      this.submitting = true; this.error = '';
       try {
         await API.rateOrder(Store.user.auth_token, { order_id: this.$route.params.id, rating_store: this.storeRating, rating_delivery: this.deliveryRating, review_store: this.comment, review_delivery: '' });
         this.success = true;
-        setTimeout(() => this.$router.push('/orders'), 2000);
-      } catch(e) {}
+        this._doneTimer = setTimeout(() => this.$router.push('/orders'), 2000);
+      } catch(e) {
+        if (e && e.status === 409) this.ratable = false;
+        else this.error = (e && e.status && e.message) || 'No se pudo enviar la calificación';
+      }
       this.submitting = false;
     }
   }

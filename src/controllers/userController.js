@@ -218,7 +218,7 @@ exports.updateUserInfo = async (req, res) => {
     if (req.body.unique_order_id) {
       runningOrder = await Order.findOne({
         where: { user_id: user.id, unique_order_id: req.body.unique_order_id },
-        include: [{ association: 'restaurant' }, { association: 'orderitems' }],
+        include: [{ association: 'restaurant' }, { association: 'orderitems' }, { association: 'rating' }],
       });
     } else {
       runningOrder = await Order.findOne({
@@ -247,6 +247,7 @@ exports.updateUserInfo = async (req, res) => {
     let runningOrderOut = runningOrder;
     if (runningOrder) {
       runningOrderOut = runningOrder.toJSON();
+      await require('../helpers/storeReviews').attachRatingReplies([runningOrderOut]);
       await require('../helpers/orderEta').attachEta(require('../models').sequelize, [runningOrderOut]);
     }
 

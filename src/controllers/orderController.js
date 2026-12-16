@@ -14,6 +14,7 @@ const chatRealtime = require('../helpers/chatRealtime');
 const firebaseConfig = require('../helpers/firebaseConfig');
 const storeHours = require('../helpers/storeHours');
 const { checkOperation } = require('../helpers/restaurantQueries');
+const { attachRatingReplies } = require('../helpers/storeReviews');
 
 async function getSettings() {
   const cache = require('../helpers/cache');
@@ -77,11 +78,11 @@ exports.placeOrder = async (req, res) => {
       return res.status(422).json({ success: false, message: offered === 1 ? 'Esta tienda solo ofrece entrega a domicilio' : 'Esta tienda solo ofrece recojo en tienda' });
     }
 
-    const paymentMethod = rules.assertMethodAllowed(method, await catalog.getAllowedPaymentMethods());
+    const requestedMethod = rules.assertMethodAllowed(method, await catalog.getAllowedPaymentMethods());
+    const usePartialWallet = requestedMethod !== rules.WALLET_METHOD && [true, 'true', 1, '1'].includes(partial_wallet);
     const tip = rules.parseTip(tipAmount);
-    const isMercadoPago = mp.isMercadoPago(paymentMethod);
     let mpConfig = null;
-    if (isMercadoPago) {
+    if (mp.isMercadoPago(requestedMethod)) {
       mpConfig = await mp.getConfig();
       mp.assertReady(mpConfig);
     }
@@ -93,20 +94,6 @@ exports.placeOrder = async (req, res) => {
     if (minOrder > 0 && sub_total < minOrder) {
       return res.status(422).json({ success: false, message: `El pedido mínimo de esta tienda es ${minOrder.toFixed(2)}. Agrega más artículos para continuar.` });
     }
-
-    let orderstatus_id = 1;
-    let is_scheduled = false;
-    if (pending_payment || rules.PENDING_PAYMENT_METHODS.includes(paymentMethod)) {
-      orderstatus_id = 8;
-    } else if (restaurant.auto_acceptable) {
-      orderstatus_id = 2;
-    }
-    if (wantsSchedule) {
-      is_scheduled = true;
-      // Programado: con autoaceptación queda confirmado (11) y se libera a los repartidores a su hora
-      orderstatus_id = restaurant.auto_acceptable ? 11 : 10;
-    }
-    if (isMercadoPago) orderstatus_id = 8;
 
     let delivery_charge = 0, actual_delivery_charge = 0, distance = 0;
     let deliveryAddress = null;
@@ -145,11 +132,27 @@ exports.placeOrder = async (req, res) => {
     const orderTotal = rules.computeTotal({ subTotal: sub_total, couponAmount: coupon_amount, deliveryCharge: delivery_charge, restaurantCharge: restaurant_charge, tip });
 
     let walletBalance = 0;
-    if (paymentMethod === rules.WALLET_METHOD || partial_wallet) {
+    if (requestedMethod === rules.WALLET_METHOD || usePartialWallet) {
       const wallet = await lockWallet(user.id, t);
       walletBalance = wallet ? rules.toMoney(wallet.balance) : 0;
     }
-    const { walletAmount, payable } = rules.splitWalletPayment({ method: paymentMethod, total: orderTotal, walletBalance, partialWallet: !!partial_wallet });
+    const { walletAmount, payable } = rules.splitWalletPayment({ method: requestedMethod, total: orderTotal, walletBalance, partialWallet: usePartialWallet });
+    const paymentMethod = rules.paymentModeFor(requestedMethod, { walletAmount, payable });
+    const isMercadoPago = mp.isMercadoPago(paymentMethod);
+
+    let orderstatus_id = 1;
+    let is_scheduled = false;
+    if (pending_payment || rules.PENDING_PAYMENT_METHODS.includes(paymentMethod)) {
+      orderstatus_id = 8;
+    } else if (restaurant.auto_acceptable) {
+      orderstatus_id = 2;
+    }
+    if (wantsSchedule) {
+      is_scheduled = true;
+      // Programado: con autoaceptación queda confirmado (11) y se libera a los repartidores a su hora
+      orderstatus_id = restaurant.auto_acceptable ? 11 : 10;
+    }
+    if (isMercadoPago) orderstatus_id = 8;
 
     const lastOrder = await Order.findOne({ order: [['id', 'DESC']], attributes: ['id'], transaction: t });
     const newId = lastOrder ? lastOrder.id + 1 : 1;
@@ -250,6 +253,7 @@ async function listUserOrders(userId, page, perPage) {
     obj.is_ratable = o.orderstatus_id == 5 && !o.rating;
     return obj;
   });
+  await attachRatingReplies(data);
   await attachEta(sequelize, data);
   return { data, total: count, per_page: perPage, current_page: page };
 }

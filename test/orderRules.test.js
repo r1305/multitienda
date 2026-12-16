@@ -99,6 +99,16 @@ test('billetera: sin cobro doble y saldo insuficiente', () => {
   assert.deepStrictEqual(rules.splitWalletPayment({ method: 'COD', total: 20, walletBalance: 50, partialWallet: false }), { walletAmount: 0, payable: 20 });
 });
 
+test('billetera parcial: el otro método cobra exactamente la diferencia y si cubre todo queda como WALLET', () => {
+  const split = rules.splitWalletPayment({ method: 'MERCADOPAGO', total: 33.35, walletBalance: 10.1, partialWallet: true });
+  assert.deepStrictEqual(split, { walletAmount: 10.1, payable: 23.25 });
+  assert.strictEqual(rules.toMoney(split.walletAmount + split.payable), 33.35);
+  assert.strictEqual(rules.paymentModeFor('MERCADOPAGO', split), 'MERCADOPAGO');
+  assert.strictEqual(rules.paymentModeFor('COD', { walletAmount: 20, payable: 0 }), 'WALLET');
+  assert.strictEqual(rules.paymentModeFor('COD', { walletAmount: 0, payable: 0 }), 'COD');
+  assert.strictEqual(rules.paymentModeFor('COD', { walletAmount: 0, payable: 20 }), 'COD');
+});
+
 test('reembolso solo de lo cobrado con billetera', () => {
   assert.strictEqual(rules.refundableAmount({ total: '100', wallet_amount: null, payment_mode: 'YAPE' }), 0);
   assert.strictEqual(rules.refundableAmount({ total: '100', wallet_amount: '30.00', payment_mode: 'COD' }), 30);
